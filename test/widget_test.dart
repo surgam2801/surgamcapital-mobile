@@ -36,6 +36,41 @@ void main() {
     expect(find.text('Your Investment Journey'), findsNothing);
     expect(find.text('Making Mutual Fund Investing Easier'), findsNothing);
     expect(find.text('Goals'), findsWidgets);
+    expect(find.byKey(const ValueKey('landing-sign-in')), findsOneWidget);
+    expect(find.byKey(const ValueKey('landing-sign-up')), findsOneWidget);
+    expect(find.byKey(const ValueKey('landing-nav-explore')), findsOneWidget);
+    expect(find.byKey(const ValueKey('landing-nav-goals')), findsOneWidget);
+    expect(find.byKey(const ValueKey('landing-nav-learn')), findsOneWidget);
+  });
+
+  testWidgets('landing feature cards use compact two-column grids on mobile', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(testApp());
+    await tester.pumpAndSettle();
+
+    final articleGrid = tester.widget<GridView>(
+      find.byKey(const ValueKey('landing-article-grid')),
+    );
+    final whyGrid = tester.widget<GridView>(
+      find.byKey(const ValueKey('landing-why-grid')),
+    );
+    expect(
+      (articleGrid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount)
+          .crossAxisCount,
+      2,
+    );
+    expect(
+      (whyGrid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount)
+          .crossAxisCount,
+      2,
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('mobile app applies compact readable typography', (tester) async {
@@ -52,7 +87,7 @@ void main() {
     expect(Theme.of(context).textTheme.headlineSmall?.fontSize, 22);
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text('Goals').last);
+    await tester.tap(find.byKey(const ValueKey('landing-nav-goals')));
     await tester.pumpAndSettle();
     expect(find.text('Plan Your Investments'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const Key('calculator-retirement')));
@@ -85,8 +120,7 @@ void main() {
   testWidgets('login form validates required fields', (tester) async {
     await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();
-    final login = find.text('Login');
-    await tester.tap(login.last);
+    await tester.tap(find.byKey(const ValueKey('landing-sign-in')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Login').last);
     await tester.pumpAndSettle();
@@ -99,7 +133,7 @@ void main() {
   ) async {
     await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Login').last);
+    await tester.tap(find.byKey(const ValueKey('landing-sign-in')));
     await tester.pumpAndSettle();
     final password = find.byKey(const Key('password-field'));
     expect(
@@ -123,7 +157,7 @@ void main() {
   testWidgets('landing navigates to registration entry', (tester) async {
     await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Get Started'));
+    await tester.tap(find.byKey(const ValueKey('landing-sign-up-hero')));
     await tester.pumpAndSettle();
     expect(find.text('Create your investor account'), findsOneWidget);
     expect(
@@ -178,7 +212,7 @@ void main() {
     );
   });
 
-  testWidgets('public scheme discovery is accessible without a session', (
+  testWidgets('public fund browsing follows the category hierarchy', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -195,7 +229,7 @@ void main() {
     );
     addTearDown(container.dispose);
     final router = container.read(appRouterProvider);
-    router.go(AppRoutes.schemeDiscovery);
+    router.go(AppRoutes.explore);
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -203,13 +237,42 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Explore mutual funds'), findsOneWidget);
-    expect(find.text('All AMCs'), findsOneWidget);
-    await tester.drag(
-      find.byKey(const ValueKey('explore-filter-controls')),
-      const Offset(-240, 0),
+    expect(find.text('Explore'), findsWidgets);
+    expect(find.byKey(const ValueKey('explore-search')), findsOneWidget);
+    expect(find.byKey(const ValueKey('explore-insurance')), findsOneWidget);
+    expect(find.byKey(const ValueKey('explore-fd-rd')), findsOneWidget);
+    expect(find.text('Coming soon'), findsNWidgets(2));
+    expect(find.text('Featured mutual funds'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('explore-mutual-funds')));
+    await tester.pumpAndSettle();
+    expect(find.text('Mutual Funds'), findsOneWidget);
+    expect(find.byKey(const ValueKey('scheme-search')), findsOneWidget);
+    expect(find.text('Featured mutual funds'), findsOneWidget);
+    expect(find.byKey(const ValueKey('browse-group-Equity')), findsOneWidget);
+    expect(find.text('Coming soon'), findsNWidgets(3));
+    await tester.tap(find.byKey(const ValueKey('browse-group-Equity')));
+    await tester.pumpAndSettle();
+    expect(find.text('Equity categories'), findsOneWidget);
+    expect(find.byKey(const ValueKey('scheme-search')), findsOneWidget);
+    expect(find.text('Featured mutual funds'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('browse-subcategory-Large Cap')),
+      findsOneWidget,
+    );
+    await tester.enterText(find.byKey(const ValueKey('scheme-search')), 'Axis');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(find.text('Search results'), findsOneWidget);
+    expect(find.text('Axis Large Cap Fund'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('scheme-search-clear')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('browse-subcategory-Large Cap')),
     );
     await tester.pumpAndSettle();
+    expect(find.text('Axis Large Cap Fund'), findsOneWidget);
+    expect(find.text('Taurus Large Cap Fund'), findsOneWidget);
+    expect(find.text('All AMCs'), findsOneWidget);
     expect(find.text('Filters'), findsOneWidget);
     expect(find.text('Explore'), findsOneWidget);
     expect(find.text('Portfolio'), findsOneWidget);
@@ -217,25 +280,55 @@ void main() {
     expect(find.text('Profile'), findsOneWidget);
     expect(find.text('Learn'), findsNothing);
     expect(find.text('Saved'), findsNothing);
-    expect(find.text('More categories'), findsOneWidget);
-    expect(
-      tester.getSize(find.byKey(const Key('category-all'))).width,
-      lessThan(130),
-    );
-    expect(
-      tester.getSize(find.byKey(const ValueKey('scheme-row-152076'))).height,
-      lessThan(180),
-    );
-    expect(find.text('Explore mutual funds'), findsOneWidget);
-    final childrenCategory = find.byKey(
-      const ValueKey("category-OPEN_ENDED:Children’s Fund - Childrens' Fund"),
-    );
-    expect(childrenCategory, findsOneWidget);
-    await tester.tap(childrenCategory);
-    await tester.pumpAndSettle();
-    expect(find.text("Children’s Fund - Childrens' Fund"), findsWidgets);
     expect(tester.takeException(), isNull);
     expect(find.text('Welcome back'), findsNothing);
+  });
+
+  testWidgets('Explore search opens matching schemes', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final container = ProviderContainer(
+      overrides: [
+        mutualFundRepositoryProvider.overrideWithValue(
+          MockMutualFundRepository(),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    final router = container.read(appRouterProvider);
+    router.go(AppRoutes.explore);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('explore-search')),
+      'Illustrative Equity Growth Fund',
+    );
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
+
+    expect(find.text('Search results'), findsOneWidget);
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const ValueKey('scheme-search')))
+          .controller
+          ?.text,
+      'Illustrative Equity Growth Fund',
+    );
+    expect(
+      find.text('[DEMO DATA] Illustrative Equity Growth Fund'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('scheme-search')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('calculators are public and have goal and investment tools', (
@@ -388,8 +481,15 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Categories could not be loaded.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('browse-group-Equity')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('browse-group-Equity')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('browse-subcategory-Large Cap')),
+    );
+    await tester.pumpAndSettle();
     expect(find.text('Unable to load schemes.'), findsOneWidget);
+    expect(find.text('Large Cap'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -561,7 +661,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Login'));
+    await tester.tap(find.byKey(const ValueKey('landing-sign-in')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('username-field')), 'investor');
     await tester.enterText(find.byKey(const Key('password-field')), 'example');
@@ -580,8 +680,8 @@ void main() {
     expect(find.text('Welcome to your investor home'), findsOneWidget);
     await tester.tap(find.text('Explore mutual funds'));
     await tester.pumpAndSettle();
-    expect(find.text('Explore mutual funds'), findsOneWidget);
-    expect(find.textContaining('DEMO DATA ONLY'), findsWidgets);
+    expect(find.text('Mutual Funds'), findsOneWidget);
+    expect(find.byKey(const ValueKey('browse-group-Equity')), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.tap(find.text('Start investor onboarding'));

@@ -5,6 +5,7 @@ class AppRoutes {
   static const forgotPassword = '/forgot-password';
   static const resetPassword = '/reset-password';
   static const registration = '/register';
+  static const explore = '/explore';
   static const dashboard = '/investor';
   static const onboarding = '/investor/onboarding';
   static const schemeDiscovery = '/investor/funds';

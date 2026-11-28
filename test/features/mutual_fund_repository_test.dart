@@ -4,6 +4,7 @@ import 'package:surgam_capital/features/mutual_funds/data/amfi_sample_mutual_fun
 import 'package:surgam_capital/features/mutual_funds/data/mock_mutual_fund_repository.dart';
 import 'package:surgam_capital/features/mutual_funds/data/mutual_fund_providers.dart';
 import 'package:surgam_capital/features/mutual_funds/domain/amfi_scheme_classification.dart';
+import 'package:surgam_capital/features/mutual_funds/domain/fund_browse_categories.dart';
 import 'package:surgam_capital/features/mutual_funds/domain/mutual_fund_scheme.dart';
 
 void main() {
@@ -44,6 +45,45 @@ void main() {
       },
     );
 
+    test(
+      'groups all captured schemes and filters Equity subcategories',
+      () async {
+        final allSchemes = await repository.search();
+
+        expect(allSchemes.items, hasLength(103));
+        expect(
+          allSchemes.items.every(
+            (scheme) => FundBrowseCategories.groups.contains(scheme.assetClass),
+          ),
+          isTrue,
+        );
+        final totalByGroup = <String, int>{};
+        for (final group in FundBrowseCategories.groups) {
+          final filtered = await repository.search(schemeClass: group);
+          totalByGroup[group] = filtered.totalElements;
+          expect(
+            filtered.items.every((scheme) => scheme.assetClass == group),
+            isTrue,
+          );
+        }
+        expect(totalByGroup['SIF'], 0);
+        expect(
+          totalByGroup.values.reduce((first, second) => first + second),
+          103,
+        );
+
+        final largeCap = await repository.search(
+          schemeClass: 'Equity',
+          subCategory: 'Large Cap',
+        );
+        expect(largeCap.items, hasLength(2));
+        expect(largeCap.items.map((scheme) => scheme.schemeName).toSet(), {
+          'Axis Large Cap Fund',
+          'Taurus Large Cap Fund',
+        });
+      },
+    );
+
     test('every AMFI category has one selectable captured scheme', () async {
       final categories = await repository.categories();
       final contraCategory = categories.singleWhere(
@@ -68,10 +108,7 @@ void main() {
 
       expect(equity.items, isNotEmpty);
       expect(
-        equity.items.every(
-          (scheme) =>
-              AmfiSchemeClassification.schemeClass(scheme.category) == 'Equity',
-        ),
+        equity.items.every((scheme) => scheme.assetClass == 'Equity'),
         isTrue,
       );
       expect(largeCap.items, isNotEmpty);
@@ -107,6 +144,25 @@ void main() {
   });
 
   group('AmfiSchemeClassification', () {
+    test('exposes the browse groups and Equity subcategories in order', () {
+      expect(FundBrowseCategories.groups, [
+        'Equity',
+        'Debt',
+        'Hybrid',
+        'SIF',
+        'Other',
+      ]);
+      expect(FundBrowseCategories.subcategories['Equity']!.take(6), [
+        'Large Cap',
+        'Mid Cap',
+        'Small Cap',
+        'Multi Cap',
+        'Flexi Cap',
+        'Large & Mid Cap',
+      ]);
+      expect(FundBrowseCategories.comingSoonGroups, {'Debt', 'Hybrid', 'SIF'});
+    });
+
     test('classifies AMFI scheme categories into requested groups', () {
       expect(
         AmfiSchemeClassification.schemeClass('Equity Scheme - ELSS'),
@@ -116,7 +172,11 @@ void main() {
         AmfiSchemeClassification.schemeClass('Overseas Fund'),
         'International',
       );
-      expect(AmfiSchemeClassification.schemeClass('Gold ETF'), 'Gold/Silver');
+      expect(AmfiSchemeClassification.schemeClass('Gold ETF'), 'Gold');
+      expect(
+        AmfiSchemeClassification.schemeClass('Debt Scheme - Liquid Fund'),
+        'Liquid',
+      );
       expect(AmfiSchemeClassification.schemeClass('Index Fund'), 'Index');
       expect(AmfiSchemeClassification.schemeClass('Hybrid ETF'), 'Hybrid');
       expect(AmfiSchemeClassification.schemeClass('Debt ETF'), 'Index');
@@ -131,6 +191,41 @@ void main() {
       expect(
         AmfiSchemeClassification.schemeClass('Hybrid Scheme - Balanced'),
         'Hybrid',
+      );
+      expect(
+        AmfiSchemeClassification.schemeClass(
+          'Growth',
+          schemeName: 'ICICI Prudential Blended Plan A',
+        ),
+        'Hybrid',
+      );
+      expect(
+        AmfiSchemeClassification.schemeClass(
+          'Income',
+          schemeName: 'ICICI Prudential Child Care -Study Plan',
+        ),
+        'Hybrid',
+      );
+      expect(
+        AmfiSchemeClassification.schemeClass(
+          'Other Scheme - FoF Domestic',
+          schemeName: 'Aditya Birla Sun Life Aggressive Hybrid Omni FOF',
+        ),
+        'Hybrid',
+      );
+      expect(
+        AmfiSchemeClassification.schemeClass(
+          'Other Scheme - Other ETFs',
+          schemeName: 'Nippon India ETF Nifty 1D Rate Liquid BeES',
+        ),
+        'Liquid',
+      );
+      expect(
+        AmfiSchemeClassification.schemeClass(
+          'Fund of Funds Scheme (Domestic)',
+          schemeName: 'Aditya Birla Sun Life Silver ETF FOF',
+        ),
+        'Gold',
       );
       expect(AmfiSchemeClassification.schemeClass('Other Scheme'), 'Other');
     });

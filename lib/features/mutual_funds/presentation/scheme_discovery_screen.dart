@@ -8,14 +8,18 @@ import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/routing/app_routes.dart';
+import '../../../core/widgets/app_action_tile.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../../../core/widgets/app_financial_widgets.dart';
 import '../data/mutual_fund_providers.dart';
-import '../domain/amfi_scheme_classification.dart';
+import '../domain/fund_browse_categories.dart';
 import '../domain/mutual_fund_scheme.dart';
+import 'featured_mutual_funds_section.dart';
 
 class SchemeDiscoveryScreen extends ConsumerStatefulWidget {
-  const SchemeDiscoveryScreen({super.key});
+  const SchemeDiscoveryScreen({super.key, this.initialQuery});
+
+  final String? initialQuery;
 
   @override
   ConsumerState<SchemeDiscoveryScreen> createState() =>
@@ -26,13 +30,9 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
   final _search = TextEditingController();
   Timer? _debounce;
   Future<SchemePage>? _results;
-  late Future<List<MutualFundFilterOption>> _categories;
-  String? _category;
-  String? _categoryName;
   final Set<String> _selectedAmcs = {};
   String? _risk;
   String? _schemeClass;
-  String? _marketCap;
   String? _subCategory;
   String? _planType;
   String? _optionType;
@@ -44,24 +44,24 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
   String _sortDirection = 'ASC';
   bool _loading = false;
 
+  @override
+  void initState() {
+    super.initState();
+    final initialQuery = widget.initialQuery?.trim() ?? '';
+    if (initialQuery.isNotEmpty) {
+      _search.text = initialQuery;
+      _load();
+    }
+  }
+
   int get _activeFilterCount =>
       (_risk == null ? 0 : 1) +
-      (_schemeClass == null ? 0 : 1) +
-      (_marketCap == null ? 0 : 1) +
-      (_subCategory == null ? 0 : 1) +
       (_planType == null ? 0 : 1) +
       (_optionType == null ? 0 : 1) +
       (_minExpenseRatio == null && _maxExpenseRatio == null ? 0 : 1);
 
   bool get _hasActiveFilters =>
-      _category != null || _selectedAmcs.isNotEmpty || _activeFilterCount > 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _categories = ref.read(mutualFundRepositoryProvider).categories();
-    _load();
-  }
+      _selectedAmcs.isNotEmpty || _activeFilterCount > 0;
 
   @override
   void dispose() {
@@ -78,10 +78,8 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
           .read(mutualFundRepositoryProvider)
           .search(
             query: _search.text,
-            category: _category,
             amcIds: _selectedAmcs.toList(growable: false),
             schemeClass: _schemeClass,
-            marketCap: _marketCap,
             risk: _risk,
             subCategory: _subCategory,
             planType: _planType,
@@ -116,7 +114,15 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 350), () {
       _page = 0;
-      _load();
+      if (_search.text.trim().isEmpty && _subCategory == null) {
+        setState(() {
+          _results = null;
+          _error = null;
+          _loading = false;
+        });
+      } else {
+        _load();
+      }
     });
   }
 
@@ -126,274 +132,308 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
     final comparison = ref.watch(comparisonSelectionProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Explore mutual funds'),
+        automaticallyImplyLeading: false,
+        leading: IconButton(
+          tooltip: 'Back',
+          onPressed: _stepBack,
+          icon: const Icon(Icons.arrow_back_rounded),
+        ),
+        title: Text(_screenTitle),
         actions: [
-          if (!isAmfiSampleMode)
+          if (_subCategory != null && !isAmfiSampleMode)
             IconButton(
               tooltip: 'Watchlist',
               onPressed: () => context.push(AppRoutes.watchlist),
               icon: const Icon(Icons.bookmark_border),
             ),
-          IconButton(
-            tooltip: 'Compare schemes',
-            onPressed: comparison.isEmpty
-                ? null
-                : () => context.push(AppRoutes.compareFunds),
-            icon: Badge(
-              isLabelVisible: comparison.isNotEmpty,
-              label: Text('${comparison.length}'),
-              child: const Icon(Icons.compare_arrows),
+          if (_subCategory != null)
+            IconButton(
+              tooltip: 'Compare schemes',
+              onPressed: comparison.isEmpty
+                  ? null
+                  : () => context.push(AppRoutes.compareFunds),
+              icon: Badge(
+                isLabelVisible: comparison.isNotEmpty,
+                label: Text('${comparison.length}'),
+                child: const Icon(Icons.compare_arrows),
+              ),
             ),
-          ),
         ],
       ),
       body: AppAdaptiveBody(
         selectedIndex: 0,
-        child: Column(
-          children: [
-            if (isAmfiSampleMode)
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  isMobile ? 16 : 20,
-                  isMobile ? 6 : 8,
-                  isMobile ? 16 : 20,
-                  0,
-                ),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1050),
-                    child: const AppSourceNote(
-                      source: 'AMFI category sample',
-                      caption:
-                          'One captured NAV per category · dated, not live.',
-                    ),
-                  ),
-                ),
-              ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                isMobile ? 16 : 20,
-                isMobile ? 8 : 10,
-                isMobile ? 16 : 20,
-                2,
-              ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1050),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Browse categories',
-                          style: Theme.of(context).textTheme.titleSmall
-                              ?.copyWith(fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: _selectCategory,
-                        child: const Text('All categories'),
-                      ),
-                    ],
-                  ),
-                ),
+        child: _subCategory == null && _search.text.trim().isEmpty
+            ? _browseCategoriesView(isMobile)
+            : _schemeResultsView(isMobile, comparison),
+      ),
+    );
+  }
+
+  String get _screenTitle {
+    if (_search.text.trim().isNotEmpty) return 'Search results';
+    if (_subCategory != null) return _subCategory!;
+    if (_schemeClass != null) {
+      return _schemeClass == 'Other'
+          ? 'Other categories'
+          : '$_schemeClass funds';
+    }
+    return 'Mutual Funds';
+  }
+
+  Widget _browseCategoriesView(bool isMobile) => Column(
+    children: [
+      if (isAmfiSampleMode)
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            isMobile ? 16 : 20,
+            isMobile ? 6 : 8,
+            isMobile ? 16 : 20,
+            0,
+          ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1050),
+              child: const AppSourceNote(
+                source: 'AMFI captured sample',
+                caption:
+                    'Dated examples only; not a complete or live scheme list.',
               ),
             ),
-            _categoryTiles(),
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                isMobile ? 16 : 20,
-                isMobile ? 6 : 8,
-                isMobile ? 16 : 20,
-                4,
-              ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1050),
-                  child: TextField(
-                    controller: _search,
-                    onChanged: _scheduleSearch,
-                    decoration: InputDecoration(
-                      hintText: 'Search scheme, AMC, category or scheme code',
-                      prefixIcon: const Icon(Icons.search_rounded),
-                      filled: true,
-                      fillColor: Colors.white,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                      suffixIcon: _search.text.isEmpty
-                          ? null
-                          : IconButton(
-                              onPressed: () {
-                                _search.clear();
-                                _load();
-                              },
-                              icon: const Icon(Icons.clear),
-                            ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(
-              height: 54,
-              child: ListView(
-                key: const ValueKey('explore-filter-controls'),
-                padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 16),
-                scrollDirection: Axis.horizontal,
+          ),
+        ),
+      _searchBar(isMobile),
+      Expanded(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            isMobile ? 16 : 20,
+            16,
+            isMobile ? 16 : 20,
+            24,
+          ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1050),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _filterChip(
-                    label: _categoryName ?? 'All categories',
-                    onTap: _selectCategory,
+                  Text(
+                    _schemeClass == null
+                        ? 'Browse mutual fund categories'
+                        : '$_schemeClass categories',
+                    style: Theme.of(context).textTheme.titleLarge,
                   ),
-                  _filterChip(
-                    label: _selectedAmcs.isEmpty
-                        ? 'All AMCs'
-                        : 'AMCs · ${_selectedAmcs.length}',
-                    onTap: _selectAmcs,
-                  ),
-                  _filterChip(
-                    label: _activeFilterCount == 0
-                        ? 'Filters'
-                        : 'Filters · $_activeFilterCount',
-                    onTap: _selectFilters,
-                  ),
-                  PopupMenuButton<String>(
-                    onSelected: (value) {
-                      final parts = value.split('|');
-                      setState(() {
-                        _sort = parts.first;
-                        _sortDirection = parts.last;
-                      });
-                      _load();
-                    },
-                    itemBuilder: (_) => const [
-                      PopupMenuItem(
-                        value: 'schemeName|ASC',
-                        child: Text('Name · A to Z'),
-                      ),
-                      PopupMenuItem(
-                        value: 'schemeName|DESC',
-                        child: Text('Name · Z to A'),
-                      ),
-                      PopupMenuItem(
-                        value: 'latestNavDate|DESC',
-                        child: Text('NAV date · newest first'),
-                      ),
-                      if (!isAmfiSampleMode)
-                        PopupMenuItem(
-                          value: 'expenseRatio|ASC',
-                          child: Text('Expense ratio · low to high'),
-                        ),
-                      if (!isAmfiSampleMode)
-                        PopupMenuItem(
-                          value: 'aum|DESC',
-                          child: Text('AUM · high to low'),
-                        ),
-                    ],
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 12),
-                      child: Row(
-                        children: [
-                          Icon(Icons.sort_rounded),
-                          SizedBox(width: 4),
-                          Text('Sort'),
-                        ],
-                      ),
-                    ),
-                  ),
+                  const SizedBox(height: 12),
+                  _categoryTiles(),
+                  if (_schemeClass == null || _schemeClass == 'Equity') ...[
+                    const SizedBox(height: 24),
+                    const FeaturedMutualFundsSection(),
+                  ],
                 ],
               ),
             ),
-            if (_hasActiveFilters)
-              SizedBox(
-                height: 42,
-                child: ListView(
-                  padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 16),
-                  scrollDirection: Axis.horizontal,
+          ),
+        ),
+      ),
+    ],
+  );
+
+  Widget _schemeResultsView(
+    bool isMobile,
+    List<MutualFundScheme> comparison,
+  ) => Column(
+    children: [
+      if (isAmfiSampleMode)
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            isMobile ? 16 : 20,
+            6,
+            isMobile ? 16 : 20,
+            0,
+          ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1050),
+              child: const AppSourceNote(
+                source: 'AMFI captured sample',
+                caption:
+                    'Dated examples only; not a complete or live scheme list.',
+              ),
+            ),
+          ),
+        ),
+      _searchBar(isMobile),
+      SizedBox(
+        height: 54,
+        child: ListView(
+          key: const ValueKey('explore-filter-controls'),
+          padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 16),
+          scrollDirection: Axis.horizontal,
+          children: [
+            _filterChip(
+              label: _selectedAmcs.isEmpty
+                  ? 'All AMCs'
+                  : 'AMCs · ${_selectedAmcs.length}',
+              onTap: _selectAmcs,
+            ),
+            _filterChip(
+              label: _activeFilterCount == 0
+                  ? 'Filters'
+                  : 'Filters · $_activeFilterCount',
+              onTap: _selectFilters,
+            ),
+            PopupMenuButton<String>(
+              onSelected: (value) {
+                final parts = value.split('|');
+                setState(() {
+                  _sort = parts.first;
+                  _sortDirection = parts.last;
+                });
+                _load();
+              },
+              itemBuilder: (_) => const [
+                PopupMenuItem(
+                  value: 'schemeName|ASC',
+                  child: Text('Name · A to Z'),
+                ),
+                PopupMenuItem(
+                  value: 'schemeName|DESC',
+                  child: Text('Name · Z to A'),
+                ),
+                PopupMenuItem(
+                  value: 'latestNavDate|DESC',
+                  child: Text('NAV date · newest first'),
+                ),
+                if (!isAmfiSampleMode)
+                  PopupMenuItem(
+                    value: 'expenseRatio|ASC',
+                    child: Text('Expense ratio · low to high'),
+                  ),
+                if (!isAmfiSampleMode)
+                  PopupMenuItem(
+                    value: 'aum|DESC',
+                    child: Text('AUM · high to low'),
+                  ),
+              ],
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
                   children: [
-                    if (_categoryName != null)
-                      _appliedFilterChip(_categoryName!, () {
-                        setState(() {
-                          _category = null;
-                          _categoryName = null;
-                          _subCategory = null;
-                        });
-                        _load();
-                      }),
-                    if (_selectedAmcs.isNotEmpty)
-                      _appliedFilterChip('AMCs · ${_selectedAmcs.length}', () {
-                        setState(_selectedAmcs.clear);
-                        _load();
-                      }),
-                    if (_schemeClass != null)
-                      _appliedFilterChip(_schemeClass!, () {
-                        setState(() => _schemeClass = null);
-                        _load();
-                      }),
-                    if (_marketCap != null)
-                      _appliedFilterChip(_marketCap!, () {
-                        setState(() => _marketCap = null);
-                        _load();
-                      }),
-                    if (_risk != null)
-                      _appliedFilterChip(
-                        'Risk: ${_risk!.replaceAll('_', ' ')}',
-                        () => setState(() {
-                          _risk = null;
-                          _load();
-                        }),
-                      ),
-                    if (_subCategory != null)
-                      _appliedFilterChip(
-                        'Subcategory: $_subCategory',
-                        () => setState(() {
-                          _subCategory = null;
-                          _load();
-                        }),
-                      ),
-                    if (_planType != null)
-                      _appliedFilterChip(
-                        '$_planType plan',
-                        () => setState(() {
-                          _planType = null;
-                          _load();
-                        }),
-                      ),
-                    if (_optionType != null)
-                      _appliedFilterChip(
-                        _optionType!,
-                        () => setState(() {
-                          _optionType = null;
-                          _load();
-                        }),
-                      ),
-                    if (_minExpenseRatio != null || _maxExpenseRatio != null)
-                      _appliedFilterChip(
-                        'Expense ${_minExpenseRatio ?? 0}%–${_maxExpenseRatio ?? 'any'}%',
-                        () => setState(() {
-                          _minExpenseRatio = null;
-                          _maxExpenseRatio = null;
-                          _load();
-                        }),
-                      ),
+                    Icon(Icons.sort_rounded),
+                    SizedBox(width: 4),
+                    Text('Sort'),
                   ],
                 ),
               ),
-            if (comparison.isNotEmpty)
-              MaterialBanner(
-                content: Text(
-                  '${comparison.length} selected for comparison (maximum 4)',
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () => context.push(AppRoutes.compareFunds),
-                    child: const Text('Compare'),
-                  ),
-                ],
-              ),
-            Expanded(child: _schemeList()),
+            ),
           ],
         ),
       ),
-    );
+      if (_hasActiveFilters)
+        SizedBox(
+          height: 42,
+          child: ListView(
+            padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 16),
+            scrollDirection: Axis.horizontal,
+            children: [
+              if (_selectedAmcs.isNotEmpty)
+                _appliedFilterChip('AMCs · ${_selectedAmcs.length}', () {
+                  setState(_selectedAmcs.clear);
+                  _load();
+                }),
+              if (_risk != null)
+                _appliedFilterChip(
+                  'Risk: ${_risk!.replaceAll('_', ' ')}',
+                  () => setState(() {
+                    _risk = null;
+                    _load();
+                  }),
+                ),
+              if (_planType != null)
+                _appliedFilterChip('$_planType plan', () {
+                  setState(() {
+                    _planType = null;
+                    _load();
+                  });
+                }),
+              if (_optionType != null)
+                _appliedFilterChip(_optionType!, () {
+                  setState(() {
+                    _optionType = null;
+                    _load();
+                  });
+                }),
+              if (_minExpenseRatio != null || _maxExpenseRatio != null)
+                _appliedFilterChip(
+                  'Expense ${_minExpenseRatio ?? 0}%–${_maxExpenseRatio ?? 'any'}%',
+                  () {
+                    setState(() {
+                      _minExpenseRatio = null;
+                      _maxExpenseRatio = null;
+                      _load();
+                    });
+                  },
+                ),
+            ],
+          ),
+        ),
+      if (comparison.isNotEmpty)
+        MaterialBanner(
+          content: Text(
+            '${comparison.length} selected for comparison (maximum 4)',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => context.push(AppRoutes.compareFunds),
+              child: const Text('Compare'),
+            ),
+          ],
+        ),
+      Expanded(child: _schemeList()),
+    ],
+  );
+
+  Widget _searchBar(bool isMobile) => Padding(
+    padding: EdgeInsets.fromLTRB(isMobile ? 16 : 20, 8, isMobile ? 16 : 20, 4),
+    child: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1050),
+        child: TextField(
+          key: const ValueKey('scheme-search'),
+          controller: _search,
+          textInputAction: TextInputAction.search,
+          onChanged: _scheduleSearch,
+          decoration: InputDecoration(
+            hintText: 'Search scheme, AMC, category or scheme code',
+            prefixIcon: const Icon(Icons.search_rounded),
+            filled: true,
+            fillColor: Colors.white,
+            contentPadding: const EdgeInsets.symmetric(vertical: 12),
+            suffixIcon: _search.text.isEmpty
+                ? null
+                : IconButton(
+                    key: const ValueKey('scheme-search-clear'),
+                    onPressed: _clearSearch,
+                    icon: const Icon(Icons.clear),
+                  ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  void _clearSearch() {
+    _debounce?.cancel();
+    _search.clear();
+    _page = 0;
+    if (_subCategory != null) {
+      _load();
+      return;
+    }
+    setState(() {
+      _results = null;
+      _error = null;
+      _loading = false;
+    });
   }
 
   Widget _schemeList() {
@@ -474,206 +514,92 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
         child: ActionChip(label: Text(label), onPressed: onTap),
       );
 
-  Widget _categoryTiles() => Padding(
-    padding: EdgeInsets.symmetric(
-      horizontal: AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width)
-          ? 16
-          : 20,
-    ),
-    child: Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1050),
-        child: FutureBuilder<List<MutualFundFilterOption>>(
-          future: _categories,
-          builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              return SizedBox(
-                height: 64,
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1050),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.warning_amber_rounded,
-                            color: AppColors.secondaryText,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 8),
-                          const Expanded(
-                            child: Text(
-                              'Categories could not be loaded.',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () => setState(
-                              () => _categories = ref
-                                  .read(mutualFundRepositoryProvider)
-                                  .categories(),
-                            ),
-                            child: const Text('Retry'),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            }
-            if (!snapshot.hasData) {
-              return const SizedBox(
-                height: 64,
-                child: Center(child: CircularProgressIndicator()),
-              );
-            }
-            final categories = snapshot.data!;
-            if (categories.isEmpty) {
-              return const SizedBox(
-                height: 64,
-                child: Center(
-                  child: Text('No categories are available for this data set.'),
-                ),
-              );
-            }
-            return LayoutBuilder(
-              builder: (context, constraints) {
-                final columns = constraints.maxWidth < 600
-                    ? 3
-                    : constraints.maxWidth < 900
-                    ? 4
-                    : 6;
-                final shownCategories = categories.take(5).toList();
-                const gap = 8.0;
-                final width =
-                    (constraints.maxWidth - gap * (columns - 1)) / columns;
-                return Wrap(
-                  spacing: gap,
-                  runSpacing: gap,
-                  children: [
-                    SizedBox(
-                      key: const ValueKey('category-all'),
-                      width: width,
-                      height: 64,
-                      child: _CategoryTile(
-                        name: 'All schemes',
-                        isAll: true,
-                        selected: _category == null,
-                        onTap: _clearCategory,
-                      ),
-                    ),
-                    for (final category in shownCategories)
-                      SizedBox(
-                        width: width,
-                        height: 64,
-                        child: _CategoryTile(
-                          key: ValueKey('category-${category.code}'),
-                          name: category.name,
-                          selected: _category == category.code,
-                          onTap: () => _applyCategory(category),
-                        ),
-                      ),
-                    SizedBox(
-                      key: const ValueKey('category-more'),
-                      width: width,
-                      height: 64,
-                      child: _CategoryTile(
-                        name: 'More categories',
-                        isMore: true,
-                        selected: false,
-                        onTap: _selectCategory,
-                      ),
-                    ),
-                  ],
-                );
-              },
-            );
-          },
-        ),
-      ),
-    ),
+  Widget _categoryTiles() => LayoutBuilder(
+    builder: (context, constraints) {
+      final columns = constraints.maxWidth >= 300 ? 3 : 2;
+      const gap = 8.0;
+      final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+      final groups = _schemeClass == null;
+      final values = groups
+          ? FundBrowseCategories.groups
+          : FundBrowseCategories.subcategories[_schemeClass] ??
+                const <String>[];
+      return Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [
+          for (final value in values)
+            SizedBox(
+              key: ValueKey(
+                groups ? 'browse-group-$value' : 'browse-subcategory-$value',
+              ),
+              width: width,
+              height: 120,
+              child: AppActionTile(
+                title: value,
+                icon: _browseCategoryIcon(value),
+                status:
+                    groups &&
+                        FundBrowseCategories.comingSoonGroups.contains(value)
+                    ? 'Coming soon'
+                    : null,
+                onTap: groups
+                    ? FundBrowseCategories.comingSoonGroups.contains(value)
+                          ? null
+                          : () => _selectGroup(value)
+                    : () => _selectSubcategory(value),
+              ),
+            ),
+        ],
+      );
+    },
   );
 
-  void _clearCategory() {
+  void _selectGroup(String group) {
     setState(() {
-      _category = null;
-      _categoryName = null;
+      _schemeClass = group;
       _subCategory = null;
-      _schemeClass = null;
-      _marketCap = null;
+      _search.clear();
+      _results = null;
+      _error = null;
+      _page = 0;
+    });
+  }
+
+  void _selectSubcategory(String subcategory) {
+    setState(() {
+      _subCategory = subcategory;
+      _search.clear();
       _page = 0;
     });
     _load();
   }
 
-  void _applyCategory(MutualFundFilterOption category) {
-    setState(() {
-      _category = category.code;
-      _categoryName = category.name;
-      _subCategory = null;
-      _schemeClass = null;
-      _marketCap = null;
-      _page = 0;
-    });
-    _load();
-  }
-
-  Future<void> _selectCategory() async {
-    try {
-      final categories = await ref
-          .read(mutualFundRepositoryProvider)
-          .categories();
-      if (!mounted) return;
-      final selected = await showModalBottomSheet<String?>(
-        context: context,
-        builder: (context) => SafeArea(
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              ListTile(
-                title: const Text('All categories'),
-                onTap: () => Navigator.pop(context, ''),
-              ),
-              for (final category in categories)
-                ListTile(
-                  title: Text(category.name),
-                  subtitle: category.assetClass == null
-                      ? null
-                      : Text(category.assetClass!),
-                  onTap: () => Navigator.pop(context, category.code),
-                ),
-            ],
-          ),
-        ),
-      );
-      if (selected != null) {
-        final option = categories.where((item) => item.code == selected);
-        setState(() {
-          _category = selected.isEmpty ? null : selected;
-          _categoryName = option.isEmpty ? null : option.first.name;
-          _schemeClass = null;
-          _marketCap = null;
-          _page = 0;
-        });
-        _load();
-      }
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.toString())));
-      }
+  void _stepBack() {
+    if (_subCategory != null) {
+      setState(() {
+        _subCategory = null;
+        _search.clear();
+        _results = null;
+        _error = null;
+      });
+      return;
+    }
+    if (_schemeClass != null) {
+      setState(() {
+        _schemeClass = null;
+        _subCategory = null;
+        _search.clear();
+        _results = null;
+        _error = null;
+        _loading = false;
+      });
+      return;
+    }
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(AppRoutes.explore);
     }
   }
 
@@ -769,47 +695,12 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
   }
 
   Future<void> _selectFilters() async {
-    late final List<MutualFundFilterOption> categoryOptions;
-    try {
-      categoryOptions = await _categories;
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.toString())));
-      }
-      return;
-    }
-    if (!mounted) return;
-    final schemeClassCounts = {
-      for (final value in AmfiSchemeClassification.schemeClasses)
-        value: categoryOptions
-            .where(
-              (option) =>
-                  AmfiSchemeClassification.schemeClass(option.name) == value,
-            )
-            .length,
-    };
-    final marketCapCounts = {
-      for (final value in AmfiSchemeClassification.marketCaps)
-        value: categoryOptions
-            .where(
-              (option) =>
-                  AmfiSchemeClassification.marketCap(option.name) == value,
-            )
-            .length,
-    };
-    final subCategoryController = TextEditingController(
-      text: _subCategory ?? '',
-    );
     final minExpenseController = TextEditingController(
       text: _minExpenseRatio?.toString() ?? '',
     );
     final maxExpenseController = TextEditingController(
       text: _maxExpenseRatio?.toString() ?? '',
     );
-    var schemeClass = _schemeClass ?? '';
-    var marketCap = _marketCap ?? '';
     var risk = _risk ?? '';
     var plan = _planType ?? '';
     var option = _optionType ?? '';
@@ -837,57 +728,6 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   const SizedBox(height: 16),
-                  DropdownButtonFormField<String>(
-                    initialValue: schemeClass,
-                    decoration: const InputDecoration(
-                      labelText: 'Scheme classification',
-                    ),
-                    items: [
-                      const DropdownMenuItem(
-                        value: '',
-                        child: Text('All classifications'),
-                      ),
-                      for (final value
-                          in AmfiSchemeClassification.schemeClasses)
-                        DropdownMenuItem(
-                          value: value,
-                          child: Text(
-                            '$value · ${schemeClassCounts[value]} categories',
-                          ),
-                        ),
-                    ],
-                    onChanged: (value) =>
-                        setSheetState(() => schemeClass = value ?? ''),
-                  ),
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<String>(
-                    initialValue: marketCap,
-                    decoration: const InputDecoration(
-                      labelText: 'Market-cap category style',
-                    ),
-                    items: [
-                      const DropdownMenuItem(
-                        value: '',
-                        child: Text('Any market-cap style'),
-                      ),
-                      for (final value in AmfiSchemeClassification.marketCaps)
-                        DropdownMenuItem(
-                          value: value,
-                          child: Text(
-                            '$value · ${marketCapCounts[value]} categories',
-                          ),
-                        ),
-                    ],
-                    onChanged: (value) =>
-                        setSheetState(() => marketCap = value ?? ''),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Styles are inferred from AMFI scheme category names; '
-                    'they do not represent current portfolio holdings.',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 12),
                   if (!isAmfiSampleMode) ...[
                     DropdownButtonFormField<String>(
                       initialValue: risk,
@@ -913,14 +753,6 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
                       ],
                       onChanged: (value) =>
                           setSheetState(() => risk = value ?? ''),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: subCategoryController,
-                      decoration: const InputDecoration(
-                        labelText: 'Subcategory',
-                        hintText: 'Exact subcategory name',
-                      ),
                     ),
                     const SizedBox(height: 12),
                     Row(
@@ -1005,13 +837,14 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
         ),
       ),
     );
-    if (!mounted) return;
+    if (!mounted) {
+      minExpenseController.dispose();
+      maxExpenseController.dispose();
+      return;
+    }
     if (action == 'clear') {
       setState(() {
-        _schemeClass = null;
-        _marketCap = null;
         _risk = null;
-        _subCategory = null;
         _planType = null;
         _optionType = null;
         _minExpenseRatio = null;
@@ -1034,12 +867,7 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
         );
       } else {
         setState(() {
-          _schemeClass = schemeClass.isEmpty ? null : schemeClass;
-          _marketCap = marketCap.isEmpty ? null : marketCap;
           _risk = risk.isEmpty ? null : risk;
-          _subCategory = subCategoryController.text.trim().isEmpty
-              ? null
-              : subCategoryController.text.trim();
           _planType = plan.isEmpty ? null : plan;
           _optionType = option.isEmpty ? null : option;
           _minExpenseRatio = minExpense;
@@ -1049,7 +877,6 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
         _load();
       }
     }
-    subCategoryController.dispose();
     minExpenseController.dispose();
     maxExpenseController.dispose();
   }
@@ -1062,7 +889,11 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
 
   Widget _appliedFilterChip(String label, VoidCallback onRemoved) => Padding(
     padding: const EdgeInsets.only(right: 8),
-    child: InputChip(label: Text(label), onDeleted: onRemoved),
+    child: InputChip(
+      key: ValueKey('active-filter-$label'),
+      label: Text(label),
+      onDeleted: onRemoved,
+    ),
   );
 
   Widget _messageState(
@@ -1295,60 +1126,24 @@ class _SchemeCard extends ConsumerWidget {
   }
 }
 
-class _CategoryTile extends StatelessWidget {
-  const _CategoryTile({
-    super.key,
-    required this.name,
-    this.isAll = false,
-    this.isMore = false,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String name;
-  final bool isAll;
-  final bool isMore;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: selected ? AppColors.navy : AppColors.surface,
-    borderRadius: BorderRadius.circular(14),
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              isMore
-                  ? Icons.more_horiz_rounded
-                  : isAll
-                  ? Icons.grid_view_rounded
-                  : Icons.category_outlined,
-              size: 18,
-              color: selected ? AppColors.teal : AppColors.navy,
-            ),
-            const SizedBox(height: 3),
-            Text(
-              name,
-              maxLines: 2,
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: selected ? Colors.white : AppColors.navy,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
+IconData _browseCategoryIcon(String name) => switch (name) {
+  'Equity' ||
+  'Large Cap' ||
+  'Mid Cap' ||
+  'Small Cap' ||
+  'Multi Cap' ||
+  'Flexi Cap' ||
+  'Large & Mid Cap' => Icons.trending_up_rounded,
+  'Debt' => Icons.account_balance_rounded,
+  'Hybrid' => Icons.pie_chart_outline_rounded,
+  'SIF' => Icons.auto_graph_rounded,
+  'Other' || 'Other Equity' => Icons.grid_view_rounded,
+  'ELSS' => Icons.savings_outlined,
+  'Index' => Icons.bar_chart_rounded,
+  'Gold' => Icons.monetization_on_outlined,
+  'International' => Icons.public_rounded,
+  _ => Icons.category_outlined,
+};
 
 String _amcMark(String amc) {
   final words = amc

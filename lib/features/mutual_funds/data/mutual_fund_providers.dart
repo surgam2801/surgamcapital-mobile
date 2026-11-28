@@ -19,6 +19,19 @@ final mutualFundRepositoryProvider = Provider<MutualFundRepository>((ref) {
   return ApiMutualFundRepository(ref.watch(apiDioProvider));
 });
 
+final featuredEquitySchemesProvider = FutureProvider<List<MutualFundScheme>>((
+  ref,
+) async {
+  final page = await ref
+      .watch(mutualFundRepositoryProvider)
+      .search(
+        schemeClass: 'Equity',
+        sortBy: 'schemeName',
+        sortDirection: 'ASC',
+      );
+  return page.items.take(3).toList(growable: false);
+});
+
 final comparisonSelectionProvider =
     NotifierProvider<ComparisonSelection, List<MutualFundScheme>>(
       ComparisonSelection.new,

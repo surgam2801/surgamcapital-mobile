@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import '../domain/amfi_scheme_classification.dart';
+import '../domain/fund_browse_categories.dart';
 import '../domain/mutual_fund_scheme.dart';
 import 'mutual_fund_repository.dart';
 
@@ -14,17 +15,28 @@ class AmfiSampleMutualFundRepository implements MutualFundRepository {
       _schemesFuture ??= _loadSchemes();
 
   Future<List<MutualFundScheme>> _loadSchemes() async {
-    final contents = await rootBundle.loadString(
-      'assets/data/amfi_nav_sample.json',
-    );
-    final snapshot = jsonDecode(contents) as Map<String, dynamic>;
-    final records = snapshot['schemes'] as List<dynamic>;
-    final fetchedAt = snapshot['fetchedAt'] as String;
-    return records
-        .map((value) {
+    final schemes = <MutualFundScheme>[];
+    for (final group in FundBrowseCategories.groups) {
+      final path = FundBrowseCategories.assetPaths[group];
+      if (path == null) {
+        throw StateError('No fund catalog file is configured for $group.');
+      }
+      final contents = await rootBundle.loadString(path);
+      final snapshot = jsonDecode(contents) as Map<String, dynamic>;
+      if (snapshot['group'] != group) {
+        throw FormatException('Fund catalog group does not match $path.');
+      }
+      final records = snapshot['schemes'] as List<dynamic>;
+      final capturedAt = snapshot['capturedAt'] as String;
+      schemes.addAll(
+        records.map((value) {
           final record = value as Map<String, dynamic>;
+          if (record['browseGroup'] != group) {
+            throw FormatException('Scheme group does not match $path.');
+          }
           final category = record['category'] as String;
           final schemeType = record['schemeType'] as String;
+          final schemeName = record['schemeName'] as String;
           final plan = record['plan'] as String;
           final option = record['option'] as String;
           final primaryIsin = record['isinDivPayoutOrGrowth'] as String?;
@@ -35,12 +47,13 @@ class AmfiSampleMutualFundRepository implements MutualFundRepository {
             isin: primaryIsin ?? reinvestmentIsin,
             isinDivPayoutOrGrowth: primaryIsin,
             isinDivReinvestment: reinvestmentIsin,
-            schemeName: record['schemeName'] as String,
+            schemeName: schemeName,
             amcName: record['amcName'] as String,
             category: category,
             categoryCode:
                 '${schemeType.toUpperCase().replaceAll(' ', '_')}:$category',
-            assetClass: AmfiSchemeClassification.schemeClass(category),
+            assetClass: record['browseGroup'] as String,
+            subCategory: record['browseSubcategory'] as String,
             planType: plan.toLowerCase().contains('direct')
                 ? 'DIRECT'
                 : plan.toLowerCase().contains('regular')
@@ -58,10 +71,12 @@ class AmfiSampleMutualFundRepository implements MutualFundRepository {
             schemeType: schemeType,
             latestNav: (record['nav'] as num).toDouble(),
             latestNavDate: record['navDate'] as String,
-            sourceUpdatedAt: fetchedAt,
+            sourceUpdatedAt: capturedAt,
           );
-        })
-        .toList(growable: false);
+        }),
+      );
+    }
+    return schemes;
   }
 
   @override
@@ -124,9 +139,7 @@ class AmfiSampleMutualFundRepository implements MutualFundRepository {
           (amcIds == null ||
               amcIds.isEmpty ||
               amcIds.contains(scheme.amcName)) &&
-          (schemeClass == null ||
-              AmfiSchemeClassification.schemeClass(scheme.category) ==
-                  schemeClass) &&
+          (schemeClass == null || scheme.assetClass == schemeClass) &&
           (marketCap == null ||
               AmfiSchemeClassification.marketCap(scheme.category) ==
                   marketCap) &&

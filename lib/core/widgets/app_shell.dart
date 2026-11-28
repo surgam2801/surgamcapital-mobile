@@ -68,7 +68,7 @@ class AppAdaptiveBody extends StatelessWidget {
   final int selectedIndex;
 
   static const _routes = [
-    AppRoutes.schemeDiscovery,
+    AppRoutes.explore,
     AppRoutes.portfolio,
     AppRoutes.calculators,
     AppRoutes.dashboard,

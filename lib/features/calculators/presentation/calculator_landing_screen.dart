@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_action_tile.dart';
 import '../../../core/widgets/app_shell.dart';
 import 'calculator_tool_catalog.dart';
 
@@ -165,95 +166,70 @@ class _CalculatorTile extends StatelessWidget {
   final bool compact;
 
   @override
-  Widget build(BuildContext context) => Card(
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: EdgeInsets.all(
-          compact
-              ? AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width)
-                    ? 10
-                    : 12
-              : 18,
-        ),
-        child: compact
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(data.icon, color: AppColors.blue, size: 20),
-                      const Spacer(),
-                      const Icon(
-                        Icons.arrow_forward_rounded,
-                        color: AppColors.blue,
-                        size: 16,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    data.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.labelLarge,
-                  ),
-                ],
-              )
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: AppColors.blue.withValues(alpha: .11),
-                      borderRadius: BorderRadius.circular(14),
+  Widget build(BuildContext context) {
+    if (compact) {
+      return AppActionTile(title: data.title, icon: data.icon, onTap: onTap);
+    }
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: AppColors.blue.withValues(alpha: .11),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Icon(data.icon, color: AppColors.blue, size: 25),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      data.title,
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Icon(data.icon, color: AppColors.blue, size: 25),
+                    const SizedBox(height: 5),
+                    Text(
+                      data.description,
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    const SizedBox(height: 10),
+                    const Row(
                       children: [
                         Text(
-                          data.title,
-                          style: Theme.of(context).textTheme.titleMedium,
+                          'Calculate',
+                          style: TextStyle(
+                            color: AppColors.blue,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                        const SizedBox(height: 5),
-                        Text(
-                          data.description,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        const SizedBox(height: 10),
-                        const Row(
-                          children: [
-                            Text(
-                              'Calculate',
-                              style: TextStyle(
-                                color: AppColors.blue,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            SizedBox(width: 4),
-                            Icon(
-                              Icons.arrow_forward_rounded,
-                              size: 16,
-                              color: AppColors.blue,
-                            ),
-                          ],
+                        SizedBox(width: 4),
+                        Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 16,
+                          color: AppColors.blue,
                         ),
                       ],
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+            ],
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _FreeAccessBadge extends StatelessWidget {

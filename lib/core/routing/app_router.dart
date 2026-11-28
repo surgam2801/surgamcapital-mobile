@@ -11,6 +11,7 @@ import '../../features/authentication/data/authentication_repository.dart';
 import '../../features/authentication/data/token_storage.dart';
 import '../../features/education/presentation/article_detail_screen.dart';
 import '../../features/education/presentation/education_listing_screen.dart';
+import '../../features/landing/presentation/explore_hub_screen.dart';
 import '../../features/calculators/presentation/calculator_landing_screen.dart';
 import '../../features/calculators/presentation/calculator_tool_screen.dart';
 import '../../features/landing/presentation/landing_screen.dart';
@@ -107,6 +108,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.dashboard,
         name: 'investor-dashboard',
         builder: (_, _) => const InvestorDashboardScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.explore,
+        name: 'explore',
+        builder: (_, _) => const ExploreHubScreen(),
       ),
       GoRoute(
         path: AppRoutes.onboarding,
@@ -216,7 +222,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.schemeDiscovery,
         name: 'scheme-discovery',
-        builder: (_, _) => const SchemeDiscoveryScreen(),
+        builder: (_, state) => SchemeDiscoveryScreen(
+          initialQuery: state.extra is String ? state.extra! as String : null,
+        ),
       ),
       GoRoute(
         path: AppRoutes.calculators,

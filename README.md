@@ -40,6 +40,16 @@ The launcher also enables a visibly labeled, fictional portfolio preview with
 Portfolio route and never calls investment or order APIs. The application
 default is off; live portfolio data and integrations remain unavailable.
 
+To build an APK matching the local web preview, enable the same mock login,
+bundled AMFI sample, and fictional portfolio data:
+
+```bash
+flutter build apk --dart-define=AUTH_MODE=mock --dart-define=AMFI_SAMPLE_MODE=true --dart-define=PORTFOLIO_DEMO_MODE=true
+```
+
+This APK is for local demos only; mock login and portfolio data are not real
+investor accounts or holdings.
+
 ## Calculators and demo portfolio
 
 The public **Calculators** section is available from the landing page and the
@@ -66,23 +76,26 @@ Onboarding screens also use local mock storage/provider responses in this mode.
 It is for local previews only; the default remains the real API.
 Mock onboarding data lives only in memory and resets when the app restarts.
 
-For a no-login mutual-fund preview using a small, saved sample fetched from
-AMFI's official daily NAV report, use the bundled snapshot. It is the default
-Explore data source for builds, so Explore works without a backend or a live
-AMFI request. To build an installable APK with this offline data:
+For a no-login mutual-fund preview using a saved sample from AMFI's official
+daily NAV report, use the bundled catalog. It is the default Explore data
+source for builds, so Explore works without a backend or a live AMFI request.
+To build an installable APK with this offline data:
 
 ```bash
 flutter build apk --dart-define=AMFI_SAMPLE_MODE=true
 ```
 
-The APK includes `assets/data/amfi_nav_sample.json`: one captured scheme for
-each of the 103 AMFI category sections. Explore, scheme details and comparison
-read this local asset; its NAV dates and source are shown in the app. It is a
-snapshot, not live data, and does not include NAV history or performance.
-Some categories may have older NAV dates. The snapshot must be refreshed and
-rebuilt to distribute newer local data. To explicitly use the configured API
-repository instead, build with `--dart-define=AMFI_SAMPLE_MODE=false`; that
-mode requires the API service to be reachable.
+The APK includes separate readable files in `assets/data/fund_catalog/` for
+Equity, Debt, Hybrid, Other, and SIF. The catalog contains 103 captured
+schemes, one per AMFI category section, with explicit browse group and
+subcategory fields. It is not a complete list of available funds: for example,
+the captured Large Cap subcategory contains only the two examples present in
+the snapshot. SIF has no records in this capture. NAV dates and source are
+shown in the app; the snapshot is not live and does not include NAV history or
+performance. Refresh the files and rebuild to distribute newer local data.
+To use the configured API repository instead, build with
+`--dart-define=AMFI_SAMPLE_MODE=false`; that mode requires the API service to
+be reachable.
 
 ## Design system and responsive UX
 
@@ -218,10 +231,20 @@ Mock/demo scheme and NAV fixtures are synthetic and must not be treated as
 real market data. See [docs/mutual-fund-discovery.md](./docs/mutual-fund-discovery.md)
 for routes, APIs, data model, performance methodology, and provider limitations.
 
-Explore classifies AMFI category labels into scheme groups and market-cap
-styles; displayed counts are counts of matching AMFI categories, not individual
-funds. Market-cap styles reflect the category name only, not current portfolio
-holdings or constituent exposure. AMC selection supports multiple fund houses.
+Explore has a search field at each browse level and compact option tiles for
+Mutual Funds, Insurance, and FD/RD; Insurance and FD/RD are marked Coming soon.
+Search from Explore covers the catalog, while searches within a fund group or
+subcategory stay in that scope. Featured scheme examples appear on Explore and
+the category screens; they come from the available catalog and are not
+popularity-ranked or sponsored. Tiles share the compact style used by the Goal
+planning options.
+
+Mutual Funds groups schemes under Equity, Debt, Hybrid, SIF, and Other. Equity
+has Large Cap, Mid Cap, Small Cap, Multi Cap, Flexi Cap, Large & Mid Cap, ELSS,
+Index, and Other Equity subcategories. Debt, Hybrid, and SIF are marked Coming
+soon in the current browse flow; Gold and International are grouped under
+Other. These labels organize the captured sample and do not represent current
+portfolio holdings or constituent exposure.
 
 ## Tests and checks
 

@@ -102,14 +102,15 @@ class ApiMutualFundRepository implements MutualFundRepository {
     if (schemeClass == null && marketCap == null) return null;
     final options = await categories();
     return options
-        .where(
-          (option) =>
-              (schemeClass == null ||
-                  AmfiSchemeClassification.schemeClass(option.name) ==
-                      schemeClass) &&
+        .where((option) {
+          final optionClass =
+              AmfiSchemeClassification.schemeClasses.contains(option.assetClass)
+              ? option.assetClass
+              : AmfiSchemeClassification.schemeClass(option.name);
+          return (schemeClass == null || optionClass == schemeClass) &&
               (marketCap == null ||
-                  AmfiSchemeClassification.marketCap(option.name) == marketCap),
-        )
+                  AmfiSchemeClassification.marketCap(option.name) == marketCap);
+        })
         .map((option) => option.code)
         .toList(growable: false);
   }

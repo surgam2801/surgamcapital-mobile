@@ -22,25 +22,49 @@ class LandingScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const AppBrand(compact: true),
         actions: [
-          if (MediaQuery.sizeOf(context).width >= 640) ...[
-            TextButton(
-              onPressed: () => context.push(AppRoutes.education),
-              child: const Text('Learn'),
-            ),
-            TextButton(
-              onPressed: () => context.push(AppRoutes.schemeDiscovery),
-              child: const Text('Explore funds'),
-            ),
-            TextButton(
-              onPressed: () => context.push(AppRoutes.calculators),
-              child: const Text('Goals'),
-            ),
-          ],
           TextButton(
+            key: const ValueKey('landing-sign-in'),
             onPressed: () => context.push(AppRoutes.login),
-            child: const Text('Login'),
+            child: const Text('Sign in'),
+          ),
+          TextButton(
+            key: const ValueKey('landing-sign-up'),
+            onPressed: () => context.push(AppRoutes.registration),
+            child: const Text('Sign up'),
           ),
           const SizedBox(width: 8),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        height: 68,
+        selectedIndex: 0,
+        onDestinationSelected: (index) {
+          final route = switch (index) {
+            0 => AppRoutes.explore,
+            1 => AppRoutes.calculators,
+            _ => AppRoutes.education,
+          };
+          context.go(route);
+        },
+        destinations: const [
+          NavigationDestination(
+            key: ValueKey('landing-nav-explore'),
+            icon: Icon(Icons.search_rounded),
+            selectedIcon: Icon(Icons.search_rounded),
+            label: 'Explore',
+          ),
+          NavigationDestination(
+            key: ValueKey('landing-nav-goals'),
+            icon: Icon(Icons.calculate_outlined),
+            selectedIcon: Icon(Icons.calculate_rounded),
+            label: 'Goals',
+          ),
+          NavigationDestination(
+            key: ValueKey('landing-nav-learn'),
+            icon: Icon(Icons.school_outlined),
+            selectedIcon: Icon(Icons.school_rounded),
+            label: 'Learn',
+          ),
         ],
       ),
       body: SingleChildScrollView(
@@ -90,12 +114,9 @@ class LandingScreen extends ConsumerWidget {
                       final articles = snapshot.data ?? const [];
                       return LayoutBuilder(
                         builder: (context, constraints) {
-                          final columns = constraints.maxWidth > 800
-                              ? 3
-                              : constraints.maxWidth > 480
-                              ? 2
-                              : 1;
+                          final columns = constraints.maxWidth > 800 ? 3 : 2;
                           return GridView.builder(
+                            key: const ValueKey('landing-article-grid'),
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             gridDelegate:
@@ -103,7 +124,9 @@ class LandingScreen extends ConsumerWidget {
                                   crossAxisCount: columns,
                                   mainAxisSpacing: isMobile ? 10 : 12,
                                   crossAxisSpacing: isMobile ? 10 : 12,
-                                  childAspectRatio: columns == 1 ? 1.5 : 1.3,
+                                  childAspectRatio: constraints.maxWidth < 480
+                                      ? 0.78
+                                      : 1.3,
                                 ),
                             itemCount: articles.length,
                             itemBuilder: (_, index) {
@@ -156,37 +179,55 @@ class LandingScreen extends ConsumerWidget {
                     },
                   ),
                 ),
-                const _Section(
+                _Section(
                   title: 'Why Surgam Capital',
-                  child: Wrap(
-                    spacing: 12,
-                    runSpacing: 12,
-                    children: [
-                      _InfoCard(
-                        icon: Icons.person_outline,
-                        title: 'Investor-focused',
-                        body:
-                            'Clear paths designed around investor understanding.',
-                      ),
-                      _InfoCard(
-                        icon: Icons.visibility_outlined,
-                        title: 'Transparent information',
-                        body:
-                            'Educational content that distinguishes guidance from execution.',
-                      ),
-                      _InfoCard(
-                        icon: Icons.devices_outlined,
-                        title: 'Simple digital experience',
-                        body:
-                            'A focused interface for learning and account access.',
-                      ),
-                      _InfoCard(
-                        icon: Icons.menu_book_outlined,
-                        title: 'Educational resources',
-                        body:
-                            'Plain-language articles for first-time mutual fund investors.',
-                      ),
-                    ],
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final columns = constraints.maxWidth >= 1000
+                          ? 4
+                          : constraints.maxWidth >= 800
+                          ? 3
+                          : 2;
+                      return GridView.count(
+                        key: const ValueKey('landing-why-grid'),
+                        crossAxisCount: columns,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        mainAxisSpacing: 12,
+                        crossAxisSpacing: 12,
+                        childAspectRatio: constraints.maxWidth < 480
+                            ? 0.72
+                            : columns == 2
+                            ? 1.35
+                            : 1.25,
+                        children: const [
+                          _InfoCard(
+                            icon: Icons.person_outline,
+                            title: 'Investor-focused',
+                            body:
+                                'Clear paths designed around investor understanding.',
+                          ),
+                          _InfoCard(
+                            icon: Icons.visibility_outlined,
+                            title: 'Transparent information',
+                            body:
+                                'Educational content that distinguishes guidance from execution.',
+                          ),
+                          _InfoCard(
+                            icon: Icons.devices_outlined,
+                            title: 'Simple digital experience',
+                            body:
+                                'A focused interface for learning and account access.',
+                          ),
+                          _InfoCard(
+                            icon: Icons.menu_book_outlined,
+                            title: 'Educational resources',
+                            body:
+                                'Plain-language articles for first-time mutual fund investors.',
+                          ),
+                        ],
+                      );
+                    },
                   ),
                 ),
                 _RiskFooter(),
@@ -254,14 +295,15 @@ class _HeroSection extends StatelessWidget {
                   SizedBox(
                     width: isWide ? 180 : 190,
                     child: PrimaryButton(
-                      label: 'Get Started',
+                      key: const ValueKey('landing-sign-up-hero'),
+                      label: 'Sign up',
                       onPressed: () => context.push(AppRoutes.registration),
                     ),
                   ),
                   SizedBox(
                     width: isWide ? 210 : 230,
                     child: OutlinedButton(
-                      onPressed: () => context.push(AppRoutes.schemeDiscovery),
+                      onPressed: () => context.push(AppRoutes.explore),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.white,
                         side: const BorderSide(color: Colors.white),
@@ -394,20 +436,28 @@ class _InfoCard extends StatelessWidget {
     final isMobile = AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width);
     return Card(
       child: Padding(
-        padding: EdgeInsets.all(isMobile ? 14 : 18),
+        padding: EdgeInsets.all(isMobile ? 12 : 18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: AppColors.teal, size: 30),
-            const SizedBox(height: 10),
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 6),
+            Icon(icon, color: AppColors.teal, size: isMobile ? 24 : 30),
+            SizedBox(height: isMobile ? 6 : 10),
+            Text(
+              title,
+              style: isMobile
+                  ? Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    )
+                  : Theme.of(context).textTheme.titleMedium,
+            ),
+            SizedBox(height: isMobile ? 4 : 6),
             Text(
               body,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.secondaryText,
-                height: 1.4,
+                fontSize: isMobile ? 12 : 14,
+                height: isMobile ? 1.3 : 1.4,
               ),
             ),
           ],

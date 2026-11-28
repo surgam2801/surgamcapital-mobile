@@ -7,9 +7,9 @@ class AmfiSchemeClassification {
     'Hybrid',
     'Index',
     'ELSS',
+    'Liquid',
+    'Gold',
     'International',
-    'Gold/Silver',
-    'Other',
   ];
 
   static const marketCaps = [
@@ -21,8 +21,9 @@ class AmfiSchemeClassification {
     'Large & Mid Cap',
   ];
 
-  static String schemeClass(String category) {
-    final value = category.toLowerCase();
+  static String schemeClass(String category, {String? schemeName}) {
+    final categoryValue = category.toLowerCase();
+    final value = '$categoryValue ${schemeName?.toLowerCase() ?? ''}';
     if (value.contains('elss') || value.contains('tax saver')) return 'ELSS';
     if (_containsAny(value, [
       'overseas',
@@ -32,13 +33,29 @@ class AmfiSchemeClassification {
     ])) {
       return 'International';
     }
-    if (_containsAny(value, ['gold', 'silver'])) return 'Gold/Silver';
-    if (_containsAny(value, ['hybrid', 'arbitrage'])) return 'Hybrid';
+    if (_containsAny(value, ['gold', 'silver'])) return 'Gold';
+    if (_containsAny(value, ['liquid'])) return 'Liquid';
+    if (_containsAny(value, [
+      'hybrid',
+      'arbitrage',
+      'balanced',
+      'blended',
+      'life cycle',
+      'child',
+      'retirement',
+    ])) {
+      return 'Hybrid';
+    }
     if (_containsAny(value, ['index', 'etf', 'exchange traded'])) {
       return 'Index';
     }
-    if (_containsAny(value, ['debt', 'income', 'gilt'])) return 'Debt';
-    if (value.contains('equity')) return 'Equity';
+    if (_containsAny(value, ['debt', 'income', 'gilt', 'fixed term'])) {
+      return 'Debt';
+    }
+    if (_containsAny(value, ['equity', 'growth'])) return 'Equity';
+    if (_containsAny(categoryValue, ['fof domestic', 'fund of funds'])) {
+      return 'Hybrid';
+    }
     return 'Other';
   }
 

@@ -141,9 +141,7 @@ class MockMutualFundRepository implements MutualFundRepository {
           (risk == null || scheme.riskometer == risk) &&
           (amc == null || amc == 'DEMO-AMC') &&
           (amcIds == null || amcIds.isEmpty || amcIds.contains('DEMO-AMC')) &&
-          (schemeClass == null ||
-              AmfiSchemeClassification.schemeClass(scheme.category) ==
-                  schemeClass) &&
+          (schemeClass == null || scheme.assetClass == schemeClass) &&
           (marketCap == null ||
               AmfiSchemeClassification.marketCap(scheme.category) ==
                   marketCap) &&

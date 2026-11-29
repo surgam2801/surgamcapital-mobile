@@ -16,6 +16,18 @@ class AmfiSampleMutualFundRepository implements MutualFundRepository {
 
   Future<List<MutualFundScheme>> _loadSchemes() async {
     final schemes = <MutualFundScheme>[];
+    const mockStatsPath = 'assets/data/fund_catalog/mock_scheme_metrics.json';
+    final mockStatsContents = await rootBundle.loadString(mockStatsPath);
+    final mockStatsSnapshot =
+        jsonDecode(mockStatsContents) as Map<String, dynamic>;
+    if (mockStatsSnapshot['source'] != 'MOCK_PREVIEW') {
+      throw FormatException('Mock scheme stats source is invalid.');
+    }
+    final rawMockStats = mockStatsSnapshot['schemes'];
+    if (rawMockStats is! Map<String, dynamic>) {
+      throw FormatException('Mock scheme stats are invalid in $mockStatsPath.');
+    }
+
     for (final group in FundBrowseCategories.groups) {
       final path = FundBrowseCategories.assetPaths[group];
       if (path == null) {
@@ -39,11 +51,24 @@ class AmfiSampleMutualFundRepository implements MutualFundRepository {
           final schemeName = record['schemeName'] as String;
           final plan = record['plan'] as String;
           final option = record['option'] as String;
+          final schemeCode = record['schemeCode'] as String;
+          final mockStats = rawMockStats[schemeCode];
+          if (mockStats is! Map<String, dynamic>) {
+            throw FormatException(
+              'Scheme mock stats are missing for $schemeCode.',
+            );
+          }
+          final rawPerformance = mockStats['performance'];
+          if (rawPerformance is! List<dynamic>) {
+            throw FormatException(
+              'Scheme mock performance is invalid for $schemeCode.',
+            );
+          }
           final primaryIsin = record['isinDivPayoutOrGrowth'] as String?;
           final reinvestmentIsin = record['isinDivReinvestment'] as String?;
           return MutualFundScheme(
-            id: record['schemeCode'] as String,
-            schemeCode: record['schemeCode'] as String,
+            id: schemeCode,
+            schemeCode: schemeCode,
             isin: primaryIsin ?? reinvestmentIsin,
             isinDivPayoutOrGrowth: primaryIsin,
             isinDivReinvestment: reinvestmentIsin,
@@ -65,15 +90,32 @@ class AmfiSampleMutualFundRepository implements MutualFundRepository {
                       option.toLowerCase().contains('dividend')
                 ? 'IDCW'
                 : 'UNKNOWN',
+            riskometer: mockStats['riskometer'] as String,
             schemeStatus: 'UNKNOWN',
             mockData: false,
+            financialStatsAreMock: true,
             dataSource: 'AMFI (captured sample)',
             schemeType: schemeType,
             latestNav: (record['nav'] as num).toDouble(),
             latestNavDate: record['navDate'] as String,
+            expenseRatio: (mockStats['expenseRatio'] as num).toDouble(),
+            minimumSip: (mockStats['minimumSip'] as num).toDouble(),
+            performance: rawPerformance
+                .whereType<Map<String, dynamic>>()
+                .map(PerformanceMetric.fromJson)
+                .toList(growable: false),
             sourceUpdatedAt: capturedAt,
           );
         }),
+      );
+    }
+    final schemeCodes = schemes.map((scheme) => scheme.schemeCode).toSet();
+    final mockStatsCodes = rawMockStats.keys.toSet();
+    if (schemeCodes.length != schemes.length ||
+        !schemeCodes.containsAll(mockStatsCodes) ||
+        !mockStatsCodes.containsAll(schemeCodes)) {
+      throw FormatException(
+        'Mock scheme stats do not match the captured fund catalogs.',
       );
     }
     return schemes;

@@ -9,7 +9,7 @@ class MockMutualFundRepository implements MutualFundRepository {
       _scheme(
         id: '00000000-0000-4000-8000-000000000001',
         code: 'DEMO-EQ-G',
-        name: '[DEMO DATA] Illustrative Equity Growth Fund',
+        name: 'Illustrative Equity Growth Fund',
         category: 'Demo Equity',
         categoryCode: 'DEMO-EQUITY',
         assetClass: 'Equity',
@@ -22,7 +22,7 @@ class MockMutualFundRepository implements MutualFundRepository {
       _scheme(
         id: '00000000-0000-4000-8000-000000000002',
         code: 'DEMO-DEBT-G',
-        name: '[DEMO DATA] Illustrative Short Duration Fund',
+        name: 'Illustrative Short Duration Fund',
         category: 'Demo Debt',
         categoryCode: 'DEMO-DEBT',
         assetClass: 'Debt',
@@ -35,7 +35,7 @@ class MockMutualFundRepository implements MutualFundRepository {
       _scheme(
         id: '00000000-0000-4000-8000-000000000003',
         code: 'DEMO-HYBRID-IDCW',
-        name: '[DEMO DATA] Illustrative Hybrid IDCW Fund',
+        name: 'Illustrative Hybrid IDCW Fund',
         category: 'Demo Hybrid',
         categoryCode: 'DEMO-HYBRID',
         assetClass: 'Hybrid',
@@ -65,7 +65,7 @@ class MockMutualFundRepository implements MutualFundRepository {
   Future<List<MutualFundFilterOption>> amcs() async => const [
     MutualFundFilterOption(
       code: 'DEMO-AMC',
-      name: '[DEMO DATA] Demo Asset Management Company',
+      name: 'Illustrative Asset Management Company',
     ),
   ];
 
@@ -85,7 +85,7 @@ class MockMutualFundRepository implements MutualFundRepository {
     id: id,
     schemeCode: code,
     schemeName: name,
-    amcName: '[DEMO DATA] Demo Asset Management Company',
+    amcName: 'Illustrative Asset Management Company',
     category: category,
     categoryCode: categoryCode,
     assetClass: assetClass,

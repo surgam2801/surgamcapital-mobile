@@ -14,7 +14,7 @@ class EducationListingScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final repository = ref.watch(educationRepositoryProvider);
     return AppShell(
-      selectedNavigationIndex: -1,
+      selectedNavigationIndex: -3,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

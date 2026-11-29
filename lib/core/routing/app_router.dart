@@ -25,6 +25,7 @@ import '../../features/profile/presentation/info_screen.dart';
 import '../../features/registration/presentation/registration_screen.dart';
 import '../../features/profile/presentation/investor_dashboard_screen.dart';
 import 'app_routes.dart';
+import '../widgets/app_shell.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
@@ -311,18 +312,24 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
     ],
     errorBuilder: (context, state) => Scaffold(
-      appBar: AppBar(title: const Text('Page not found')),
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('The requested page could not be found.'),
-            const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: () => context.go(AppRoutes.landing),
-              child: const Text('Back to home'),
-            ),
-          ],
+      appBar: AppBar(
+        title: const Text('Page not found'),
+        actions: const [AppAuthActions()],
+      ),
+      body: AppAdaptiveBody(
+        selectedIndex: -1,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('The requested page could not be found.'),
+              const SizedBox(height: 12),
+              ElevatedButton(
+                onPressed: () => context.go(AppRoutes.landing),
+                child: const Text('Back to home'),
+              ),
+            ],
+          ),
         ),
       ),
     ),

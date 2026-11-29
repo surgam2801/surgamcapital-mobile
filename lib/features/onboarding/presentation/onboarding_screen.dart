@@ -252,15 +252,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           tooltip: 'Back',
         ),
         title: const Text('Investor onboarding'),
+        actions: const [AppAuthActions()],
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 800),
-          child: _loading && application == null
-              ? const Center(child: CircularProgressIndicator())
-              : application == null
-              ? _loadError()
-              : _content(application),
+      body: AppAdaptiveBody(
+        selectedIndex: 3,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 800),
+            child: _loading && application == null
+                ? const Center(child: CircularProgressIndicator())
+                : application == null
+                ? _loadError()
+                : _content(application),
+          ),
         ),
       ),
     );

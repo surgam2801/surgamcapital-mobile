@@ -12,7 +12,10 @@ class ExploreHubScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Explore')),
+    appBar: AppBar(
+      title: const Text('Explore'),
+      actions: const [AppAuthActions()],
+    ),
     body: AppAdaptiveBody(
       selectedIndex: 0,
       child: Center(
@@ -36,6 +39,9 @@ class ExploreHubScreen extends StatelessWidget {
               TextField(
                 key: const ValueKey('explore-search'),
                 textInputAction: TextInputAction.search,
+                style: Theme.of(
+                  context,
+                ).textTheme.labelSmall?.copyWith(fontSize: 11),
                 onSubmitted: (query) {
                   final value = query.trim();
                   if (value.isNotEmpty) {
@@ -44,7 +50,17 @@ class ExploreHubScreen extends StatelessWidget {
                 },
                 decoration: const InputDecoration(
                   hintText: 'Search mutual funds or schemes',
-                  prefixIcon: Icon(Icons.search_rounded),
+                  isDense: true,
+                  prefixIcon: Icon(Icons.search_rounded, size: 16),
+                  prefixIconConstraints: BoxConstraints(
+                    minWidth: 34,
+                    minHeight: 32,
+                  ),
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 7,
+                  ),
+                  hintStyle: TextStyle(fontSize: 10),
                   filled: true,
                   fillColor: Colors.white,
                 ),
@@ -54,11 +70,11 @@ class ExploreHubScreen extends StatelessWidget {
                 'Investment options',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               LayoutBuilder(
                 builder: (context, constraints) {
                   final columns = constraints.maxWidth >= 300 ? 3 : 2;
-                  const gap = 10.0;
+                  const gap = 6.0;
                   final width =
                       (constraints.maxWidth - gap * (columns - 1)) / columns;
                   return Wrap(
@@ -68,33 +84,39 @@ class ExploreHubScreen extends StatelessWidget {
                       SizedBox(
                         key: const ValueKey('explore-mutual-funds'),
                         width: width,
-                        height: 120,
+                        height: 44,
                         child: AppActionTile(
                           title: 'Mutual Funds',
                           icon: Icons.show_chart_rounded,
+                          compact: true,
+                          showArrow: false,
                           onTap: () => context.push(AppRoutes.schemeDiscovery),
                         ),
                       ),
                       SizedBox(
                         key: const ValueKey('explore-insurance'),
                         width: width,
-                        height: 120,
+                        height: 44,
                         child: const AppActionTile(
                           title: 'Insurance',
                           icon: Icons.shield_outlined,
                           status: 'Coming soon',
+                          showArrow: false,
                           onTap: null,
+                          compact: true,
                         ),
                       ),
                       SizedBox(
                         key: const ValueKey('explore-fd-rd'),
                         width: width,
-                        height: 120,
+                        height: 44,
                         child: const AppActionTile(
                           title: 'FD/RD',
                           icon: Icons.savings_outlined,
                           status: 'Coming soon',
+                          showArrow: false,
                           onTap: null,
+                          compact: true,
                         ),
                       ),
                     ],

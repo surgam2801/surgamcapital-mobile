@@ -25,6 +25,7 @@ class SchemeComparisonScreen extends ConsumerWidget {
                   ref.read(comparisonSelectionProvider.notifier).clear(),
               child: const Text('Clear'),
             ),
+          const AppAuthActions(),
         ],
       ),
       body: AppAdaptiveBody(
@@ -89,7 +90,7 @@ class SchemeComparisonScreen extends ConsumerWidget {
             child: Padding(
               padding: EdgeInsets.all(12),
               child: Text(
-                'DEMO DATA ONLY — synthetic test data; not actual schemes or market performance.',
+                'Illustrative sample values only — not actual schemes or market performance.',
               ),
             ),
           ),
@@ -196,8 +197,10 @@ class SchemeComparisonScreen extends ConsumerWidget {
               ? 12
               : 16,
         ),
-        const Text(
-          'NAV-based performance excludes distributions and is not a prediction. Past performance is not indicative of future returns. This comparison is informational, not personalized investment advice.',
+        Text(
+          schemes.any((scheme) => scheme.financialStatsAreMock)
+              ? 'Mock preview metrics are illustrative, not actual performance or investment advice.'
+              : 'NAV-based performance excludes distributions and is not a prediction. Past performance is not indicative of future returns. This comparison is informational, not personalized investment advice.',
         ),
         SizedBox(
           height: AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width)

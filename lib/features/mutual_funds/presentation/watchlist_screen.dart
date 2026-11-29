@@ -30,7 +30,10 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('My watchlist')),
+    appBar: AppBar(
+      title: const Text('My watchlist'),
+      actions: const [AppAuthActions()],
+    ),
     body: AppAdaptiveBody(
       selectedIndex: -1,
       child: FutureBuilder<List<MutualFundScheme>>(
@@ -66,7 +69,7 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
                   child: Padding(
                     padding: EdgeInsets.all(12),
                     child: Text(
-                      'DEMO DATA ONLY — synthetic test data; not actual schemes or market performance.',
+                      'Illustrative sample values only — not actual schemes or market performance.',
                     ),
                   ),
                 ),

@@ -24,7 +24,10 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
     final isMobile = AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width);
     if (portfolioDemoMode) return const DemoPortfolioScreen();
     return Scaffold(
-      appBar: AppBar(title: const Text('Portfolio')),
+      appBar: AppBar(
+        title: const Text('Portfolio'),
+        actions: const [AppAuthActions()],
+      ),
       body: AppAdaptiveBody(
         selectedIndex: 1,
         child: SingleChildScrollView(
@@ -249,7 +252,7 @@ class PortfolioFeatureScreen extends StatelessWidget {
       return DemoPortfolioFeatureScreen(title: title, schemeId: schemeId);
     }
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(title: Text(title), actions: const [AppAuthActions()]),
       body: AppAdaptiveBody(
         selectedIndex: 1,
         child: Center(

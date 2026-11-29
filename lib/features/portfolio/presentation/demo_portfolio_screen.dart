@@ -64,7 +64,11 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Portfolio'),
-        actions: const [_DemoHeaderBadge(), SizedBox(width: 12)],
+        actions: const [
+          AppAuthActions(),
+          _DemoHeaderBadge(),
+          SizedBox(width: 12),
+        ],
       ),
       body: AppAdaptiveBody(
         selectedIndex: 1,
@@ -720,7 +724,11 @@ class _DemoPortfolioFeatureScreenState
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.title),
-        actions: const [_DemoHeaderBadge(), SizedBox(width: 12)],
+        actions: const [
+          AppAuthActions(),
+          _DemoHeaderBadge(),
+          SizedBox(width: 12),
+        ],
       ),
       body: AppAdaptiveBody(
         selectedIndex: 1,
@@ -733,7 +741,7 @@ class _DemoPortfolioFeatureScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   AppPageHeader(
-                    eyebrow: 'Demo data',
+                    eyebrow: 'Sample portfolio',
                     title: widget.title,
                     subtitle:
                         'Fictional records only. No real investor data or orders.',
@@ -1170,7 +1178,7 @@ class _DemoHeaderBadge extends StatelessWidget {
       borderRadius: BorderRadius.circular(99),
     ),
     child: const Text(
-      'DEMO DATA',
+      'SAMPLE',
       style: TextStyle(
         color: Color(0xFF805400),
         fontWeight: FontWeight.w800,
@@ -1195,7 +1203,7 @@ class _DemoDisclaimer extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
       ),
       child: Text(
-        'DEMO DATA ONLY. All scheme names, folios, units, transactions, NAVs and returns shown here are fictional examples. Values are not connected to investor records or live market data. Demo actions never submit real investment orders.',
+        'Sample portfolio only. All scheme names, folios, units, transactions, NAVs and returns shown here are fictional examples. Values are not connected to investor records or live market data. Sample actions never submit real investment orders.',
         style: TextStyle(fontSize: 12, height: isMobile ? 1.35 : 1.4),
       ),
     );

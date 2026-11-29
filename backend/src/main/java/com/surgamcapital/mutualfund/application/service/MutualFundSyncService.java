@@ -176,7 +176,7 @@ public class MutualFundSyncService {
                 VALUES (?, ?, ?, ?) ON CONFLICT (provider_code) DO UPDATE SET
                   name = EXCLUDED.name, is_mock = EXCLUDED.is_mock
                 """, id, code, code.equals("MOCK_DEMO")
-                ? "Mock demo data (not market data)" : code, mock);
+                ? "Illustrative sample data (not market data)" : code, mock);
         return id;
     }
 

@@ -109,6 +109,7 @@ class _SchemeDetailScreenState extends ConsumerState<SchemeDetailScreen> {
               selectedForComparison ? Icons.check_box : Icons.compare_arrows,
             ),
           ),
+          const AppAuthActions(),
         ],
       ),
       body: AppAdaptiveBody(
@@ -494,7 +495,7 @@ class _MockDataDisclosure extends StatelessWidget {
     child: const Padding(
       padding: EdgeInsets.all(12),
       child: Text(
-        'DEMO DATA ONLY — synthetic test data; not actual schemes or market performance.',
+        'Illustrative sample values only — not actual schemes or market performance.',
       ),
     ),
   );

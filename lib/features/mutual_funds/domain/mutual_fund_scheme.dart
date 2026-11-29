@@ -70,6 +70,7 @@ class MutualFundScheme {
     this.sourceUpdatedAt,
     this.performance = const [],
     this.dataSource,
+    this.financialStatsAreMock = false,
   });
 
   final String id;
@@ -93,6 +94,7 @@ class MutualFundScheme {
   final PerformanceMetric? oneYearReturn;
   final bool mockData;
   final String? dataSource;
+  final bool financialStatsAreMock;
   final String? schemeType;
   final String? benchmarkName;
   final String? inceptionDate;
@@ -131,6 +133,7 @@ class MutualFundScheme {
           ? PerformanceMetric.fromJson(metric)
           : null,
       mockData: json['mockData'] as bool? ?? false,
+      financialStatsAreMock: json['financialStatsAreMock'] as bool? ?? false,
       dataSource:
           json['dataSource'] as String? ?? json['providerCode'] as String?,
       schemeType: json['schemeType'] as String?,

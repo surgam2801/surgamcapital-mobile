@@ -66,95 +66,102 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
         ),
+        actions: const [AppAuthActions()],
       ),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.all(isMobile ? 16 : 20),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 440),
-            child: AppPanel(
-              padding: 28,
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const AppBrand(),
-                    SizedBox(height: isMobile ? 24 : 32),
-                    Text(
-                      'Welcome back',
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'Sign in securely with your investor account.',
-                      style: TextStyle(color: AppColors.secondaryText),
-                    ),
-                    SizedBox(height: isMobile ? 18 : 24),
-                    TextFormField(
-                      key: const Key('username-field'),
-                      controller: _username,
-                      decoration: const InputDecoration(
-                        labelText: 'Username',
-                        hintText: 'Enter your username',
+      body: AppAdaptiveBody(
+        selectedIndex: -1,
+        child: Center(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(isMobile ? 16 : 20),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: AppPanel(
+                padding: 28,
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const AppBrand(),
+                      SizedBox(height: isMobile ? 24 : 32),
+                      Text(
+                        'Welcome back',
+                        style: Theme.of(context).textTheme.headlineMedium,
                       ),
-                      validator: Validators.requiredUsername,
-                      textInputAction: TextInputAction.next,
-                    ),
-                    SizedBox(height: isMobile ? 12 : 16),
-                    TextFormField(
-                      key: const Key('password-field'),
-                      controller: _password,
-                      obscureText: _obscure,
-                      decoration: InputDecoration(
-                        labelText: 'Password',
-                        hintText: 'Enter your password',
-                        suffixIcon: IconButton(
-                          key: const Key('password-toggle'),
-                          onPressed: () => setState(() => _obscure = !_obscure),
-                          icon: Icon(
-                            _obscure
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Sign in securely with your investor account.',
+                        style: TextStyle(color: AppColors.secondaryText),
+                      ),
+                      SizedBox(height: isMobile ? 18 : 24),
+                      TextFormField(
+                        key: const Key('username-field'),
+                        controller: _username,
+                        decoration: const InputDecoration(
+                          labelText: 'Username',
+                          hintText: 'Enter your username',
+                        ),
+                        validator: Validators.requiredUsername,
+                        textInputAction: TextInputAction.next,
+                      ),
+                      SizedBox(height: isMobile ? 12 : 16),
+                      TextFormField(
+                        key: const Key('password-field'),
+                        controller: _password,
+                        obscureText: _obscure,
+                        decoration: InputDecoration(
+                          labelText: 'Password',
+                          hintText: 'Enter your password',
+                          suffixIcon: IconButton(
+                            key: const Key('password-toggle'),
+                            onPressed: () =>
+                                setState(() => _obscure = !_obscure),
+                            icon: Icon(
+                              _obscure
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                            ),
                           ),
                         ),
-                      ),
-                      validator: Validators.requiredPassword,
-                      onFieldSubmitted: (_) => _submit(),
-                    ),
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(
-                        onPressed: () => context.push(AppRoutes.forgotPassword),
-                        child: const Text('Forgot Password?'),
-                      ),
-                    ),
-                    if (_error != null) ...[
-                      Text(
-                        _error!,
-                        style: const TextStyle(color: AppColors.error),
+                        validator: Validators.requiredPassword,
+                        onFieldSubmitted: (_) => _submit(),
                       ),
                       const SizedBox(height: 8),
-                    ],
-                    PrimaryButton(
-                      label: 'Login',
-                      loading: _loading,
-                      onPressed: _submit,
-                    ),
-                    const SizedBox(height: 16),
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        const Text('New investor?'),
-                        TextButton(
-                          onPressed: () => context.push(AppRoutes.registration),
-                          child: const Text('Create Account'),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: () =>
+                              context.push(AppRoutes.forgotPassword),
+                          child: const Text('Forgot Password?'),
                         ),
+                      ),
+                      if (_error != null) ...[
+                        Text(
+                          _error!,
+                          style: const TextStyle(color: AppColors.error),
+                        ),
+                        const SizedBox(height: 8),
                       ],
-                    ),
-                  ],
+                      PrimaryButton(
+                        label: 'Login',
+                        loading: _loading,
+                        onPressed: _submit,
+                      ),
+                      const SizedBox(height: 16),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          const Text('New investor?'),
+                          TextButton(
+                            onPressed: () =>
+                                context.push(AppRoutes.registration),
+                            child: const Text('Create Account'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

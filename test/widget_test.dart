@@ -11,6 +11,7 @@ import 'package:surgam_capital/features/mutual_funds/data/amfi_sample_mutual_fun
 import 'package:surgam_capital/features/mutual_funds/data/mock_mutual_fund_repository.dart';
 import 'package:surgam_capital/features/mutual_funds/data/mutual_fund_providers.dart';
 import 'package:surgam_capital/features/mutual_funds/domain/mutual_fund_scheme.dart';
+import 'package:surgam_capital/features/mutual_funds/presentation/mutual_fund_scheme_card_summary.dart';
 import 'package:surgam_capital/features/onboarding/data/mock_onboarding_repository.dart';
 import 'package:surgam_capital/features/onboarding/data/onboarding_providers.dart';
 import 'package:surgam_capital/features/portfolio/data/demo_portfolio_repository.dart';
@@ -28,6 +29,111 @@ Widget testApp({TokenStorage? tokenStorage}) {
 }
 
 void main() {
+  test('database-shaped scheme JSON is not marked as mock stats', () {
+    final scheme = MutualFundScheme.fromJson({
+      'id': 'scheme-1',
+      'schemeCode': '12345',
+      'schemeName': 'Sample Scheme',
+      'amcName': 'Sample AMC',
+      'category': 'Equity',
+      'categoryCode': 'EQUITY',
+      'assetClass': 'Equity',
+      'planType': 'DIRECT',
+      'optionType': 'GROWTH',
+      'schemeStatus': 'ACTIVE',
+    });
+
+    expect(scheme.financialStatsAreMock, isFalse);
+  });
+
+  testWidgets('AMFI sample loads clearly marked mock scheme metrics', (
+    tester,
+  ) async {
+    final page = await tester.runAsync(
+      () => AmfiSampleMutualFundRepository().search(),
+    );
+    if (page == null) {
+      throw StateError('AMFI sample metrics did not load.');
+    }
+
+    expect(page.totalElements, 103);
+    for (final scheme in page.items) {
+      expect(scheme.financialStatsAreMock, isTrue);
+      expect(scheme.riskometer, isNotEmpty);
+      expect(scheme.expenseRatio, isNotNull);
+      expect(scheme.minimumSip, isNotNull);
+      for (final period in const ['3Y', '5Y']) {
+        final metrics = scheme.performance.where(
+          (metric) => metric.period == period,
+        );
+        expect(metrics, hasLength(1));
+        expect(metrics.single.status, 'AVAILABLE');
+        expect(metrics.single.value, isNotNull);
+        expect(metrics.single.dataSource, 'MOCK_PREVIEW');
+      }
+    }
+  });
+
+  testWidgets('scheme cards show available return and investment metrics', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    const scheme = MutualFundScheme(
+      id: 'scheme-1',
+      schemeCode: '12345',
+      schemeName: 'Sample Flexi Cap Fund',
+      amcName: 'Sample AMC',
+      category: 'Equity',
+      categoryCode: 'EQUITY',
+      assetClass: 'Equity',
+      planType: 'REGULAR',
+      optionType: 'GROWTH',
+      riskometer: 'VERY_HIGH',
+      schemeStatus: 'ACTIVE',
+      mockData: false,
+      expenseRatio: 1.6,
+      minimumSip: 500,
+      performance: [
+        PerformanceMetric(
+          period: '3Y',
+          value: 16.1,
+          status: 'AVAILABLE',
+          methodology: 'NAV_BASED_CAGR',
+          distributionsIncluded: false,
+        ),
+        PerformanceMetric(
+          period: '5Y',
+          value: 15.4,
+          status: 'AVAILABLE',
+          methodology: 'NAV_BASED_CAGR',
+          distributionsIncluded: false,
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Padding(
+            padding: EdgeInsets.all(12),
+            child: MutualFundSchemeCardSummary(scheme: scheme),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Core Pick'), findsOneWidget);
+    expect(find.text('Regular plan · Growth · Very high risk'), findsOneWidget);
+    expect(find.text('3Y 16.1%'), findsOneWidget);
+    expect(find.text('5Y 15.4%'), findsOneWidget);
+    expect(find.text('Expense 1.6%'), findsOneWidget);
+    expect(find.text('Min SIP ₹500'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('landing page renders public content', (tester) async {
     await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();
@@ -35,15 +141,21 @@ void main() {
     expect(find.text('Learn Before You Invest'), findsOneWidget);
     expect(find.text('Your Investment Journey'), findsNothing);
     expect(find.text('Making Mutual Fund Investing Easier'), findsNothing);
+    expect(find.text('Explore without an account'), findsNothing);
+    expect(find.text('See the NAV date and source'), findsNothing);
+    expect(find.text('Learn at your own pace'), findsNothing);
     expect(find.text('Goals'), findsWidgets);
     expect(find.byKey(const ValueKey('landing-sign-in')), findsOneWidget);
     expect(find.byKey(const ValueKey('landing-sign-up')), findsOneWidget);
-    expect(find.byKey(const ValueKey('landing-nav-explore')), findsOneWidget);
-    expect(find.byKey(const ValueKey('landing-nav-goals')), findsOneWidget);
-    expect(find.byKey(const ValueKey('landing-nav-learn')), findsOneWidget);
+    expect(find.byKey(const ValueKey('app-nav-home')), findsOneWidget);
+    expect(find.byKey(const ValueKey('app-nav-explore')), findsOneWidget);
+    expect(find.byKey(const ValueKey('app-nav-goals')), findsOneWidget);
+    expect(find.byKey(const ValueKey('app-nav-learn')), findsOneWidget);
+    expect(find.byKey(const ValueKey('app-nav-portfolio')), findsNothing);
+    expect(find.byKey(const ValueKey('app-nav-profile')), findsNothing);
   });
 
-  testWidgets('landing feature cards use compact two-column grids on mobile', (
+  testWidgets('landing hero buttons align and sign up matches Explore size', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -54,22 +166,169 @@ void main() {
     await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();
 
-    final articleGrid = tester.widget<GridView>(
-      find.byKey(const ValueKey('landing-article-grid')),
+    final actionRow = find.byKey(const ValueKey('landing-primary-actions-row'));
+    final buttons = find.descendant(
+      of: actionRow,
+      matching: find.byType(OutlinedButton),
     );
-    final whyGrid = tester.widget<GridView>(
-      find.byKey(const ValueKey('landing-why-grid')),
+    expect(buttons, findsNWidgets(2));
+    expect(
+      tester.getRect(buttons.at(0)).top,
+      tester.getRect(buttons.at(1)).top,
+    );
+    final signUpButton = find.descendant(
+      of: find.byKey(const ValueKey('landing-sign-up-hero')),
+      matching: find.byType(ElevatedButton),
+    );
+    expect(signUpButton, findsOneWidget);
+    expect(
+      tester.getSize(signUpButton).width,
+      closeTo(tester.getSize(buttons.at(0)).width, 0.01),
     );
     expect(
-      (articleGrid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount)
-          .crossAxisCount,
-      2,
+      tester.getSize(signUpButton).height,
+      closeTo(tester.getSize(buttons.at(0)).height, 0.01),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('signed-out navigation keeps public routes and auth actions', (
+    tester,
+  ) async {
+    await tester.pumpWidget(testApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('app-nav-explore')));
+    await tester.pumpAndSettle();
+    expect(find.text('Explore investment options'), findsOneWidget);
+    expect(find.byKey(const ValueKey('app-auth-sign-in')), findsOneWidget);
+    expect(find.byKey(const ValueKey('app-auth-sign-up')), findsOneWidget);
+    expect(find.byKey(const ValueKey('app-nav-portfolio')), findsNothing);
+    expect(find.byKey(const ValueKey('app-nav-profile')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('app-nav-goals')));
+    await tester.pumpAndSettle();
+    expect(find.text('Plan Your Investments'), findsOneWidget);
+    expect(find.byKey(const ValueKey('app-auth-sign-in')), findsOneWidget);
+    expect(find.byKey(const ValueKey('app-auth-sign-up')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('app-nav-learn')));
+    await tester.pumpAndSettle();
+    expect(find.text('Mutual fund education'), findsOneWidget);
+    expect(find.byKey(const ValueKey('app-auth-sign-in')), findsOneWidget);
+    expect(find.byKey(const ValueKey('app-auth-sign-up')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('app-nav-home')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Invest with Clarity'), findsWidgets);
+  });
+
+  testWidgets('mobile screens expose sign in and sign up in the app bar menu', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(testApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('app-nav-explore')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('app-auth-menu')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('app-auth-menu')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('app-auth-sign-in')), findsOneWidget);
+    expect(find.byKey(const ValueKey('app-auth-sign-up')), findsOneWidget);
+  });
+
+  testWidgets('mock login reaches OTP without an API server', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authenticationRepositoryProvider.overrideWithValue(
+            MockAuthenticationRepository(),
+          ),
+          tokenStorageProvider.overrideWithValue(_TestTokenStorage()),
+        ],
+        child: const SurgamCapitalApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('landing-sign-in')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('username-field')), 'investor');
+    await tester.enterText(find.byKey(const Key('password-field')), 'example');
+    await tester.tap(find.text('Login'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('otp-field')), findsOneWidget);
+    expect(find.text('Unable to start login. Please try again.'), findsNothing);
+    expect(find.textContaining('verification code sent'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('landing feature cards use compact horizontal carousels', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(testApp());
+    await tester.pumpAndSettle();
+
+    final articleListFinder = find.byKey(
+      const ValueKey('landing-article-list'),
+    );
+    final whyListFinder = find.byKey(const ValueKey('landing-why-list'));
+    expect(
+      tester.widget<ListView>(articleListFinder).scrollDirection,
+      Axis.horizontal,
     );
     expect(
-      (whyGrid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount)
-          .crossAxisCount,
-      2,
+      tester.widget<ListView>(whyListFinder).scrollDirection,
+      Axis.horizontal,
     );
+    final articleCard = find.ancestor(
+      of: find.text('Mutual Fund Basics'),
+      matching: find.byType(Card),
+    );
+    final investorCard = find.ancestor(
+      of: find.text('Investor-focused'),
+      matching: find.byType(Card),
+    );
+    final articleCardHeight = tester.getSize(articleCard.first).height;
+    final whyCardHeight = tester.getSize(investorCard.first).height;
+    expect(articleCardHeight, whyCardHeight);
+    expect(
+      tester
+          .getSize(find.byKey(const ValueKey('landing-article-carousel')))
+          .height,
+      articleCardHeight,
+    );
+    expect(
+      tester.getSize(find.byKey(const ValueKey('landing-why-carousel'))).height,
+      whyCardHeight,
+    );
+
+    final articleSummary = tester.getRect(
+      find.text('Understand pooling, units and professional fund management.'),
+    );
+    final readMore = tester.getRect(find.text('Read More').first);
+    expect(readMore.top - articleSummary.bottom, lessThan(6));
+
+    await tester.ensureVisible(articleListFinder);
+    await tester.drag(articleListFinder, const Offset(-1200, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Portfolio Diversification'), findsOneWidget);
+
+    await tester.ensureVisible(whyListFinder);
+    await tester.drag(whyListFinder, const Offset(-650, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Educational resources'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -87,7 +346,7 @@ void main() {
     expect(Theme.of(context).textTheme.headlineSmall?.fontSize, 22);
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.byKey(const ValueKey('landing-nav-goals')));
+    await tester.tap(find.byKey(const ValueKey('app-nav-goals')));
     await tester.pumpAndSettle();
     expect(find.text('Plan Your Investments'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const Key('calculator-retirement')));
@@ -241,19 +500,127 @@ void main() {
     expect(find.byKey(const ValueKey('explore-search')), findsOneWidget);
     expect(find.byKey(const ValueKey('explore-insurance')), findsOneWidget);
     expect(find.byKey(const ValueKey('explore-fd-rd')), findsOneWidget);
+    expect(
+      tester.getSize(find.byKey(const ValueKey('explore-insurance'))).height,
+      lessThan(46),
+    );
+    for (final tileKey in const [
+      'explore-mutual-funds',
+      'explore-insurance',
+      'explore-fd-rd',
+    ]) {
+      expect(
+        find.descendant(
+          of: find.byKey(ValueKey(tileKey)),
+          matching: find.byIcon(Icons.arrow_forward_rounded),
+        ),
+        findsNothing,
+      );
+    }
     expect(find.text('Coming soon'), findsNWidgets(2));
     expect(find.text('Featured mutual funds'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('explore-mutual-funds')));
     await tester.pumpAndSettle();
-    expect(find.text('Mutual Funds'), findsOneWidget);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Mutual Funds'), findsWidgets);
     expect(find.byKey(const ValueKey('scheme-search')), findsOneWidget);
+    expect(
+      tester.getSize(find.byKey(const ValueKey('scheme-search'))).height,
+      lessThan(40),
+    );
+    expect(
+      tester.getSize(find.byKey(const ValueKey('explore-source-note'))).height,
+      lessThan(40),
+    );
+    expect(find.textContaining('Stats are mock'), findsWidgets);
+    expect(find.byKey(const ValueKey('explore-product-tabs')), findsOneWidget);
+    expect(
+      tester
+          .widget<Semantics>(
+            find.byKey(const ValueKey('explore-product-tab-Insurance')),
+          )
+          .properties
+          .enabled,
+      isFalse,
+    );
+    expect(find.byKey(const ValueKey('explore-fund-group-tabs')), findsNothing);
     expect(find.text('Featured mutual funds'), findsOneWidget);
+    expect(
+      tester
+          .getSize(find.byKey(const ValueKey('featured-funds-carousel')))
+          .height,
+      lessThan(105),
+    );
+    final featuredFundCard = find
+        .ancestor(
+          of: find.text('360 ONE Flexicap Fund'),
+          matching: find.byType(Card),
+        )
+        .first;
+    expect(
+      find.descendant(
+        of: featuredFundCard,
+        matching: find.byIcon(Icons.arrow_forward_rounded),
+      ),
+      findsNothing,
+    );
     expect(find.byKey(const ValueKey('browse-group-Equity')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('browse-group-Equity')),
+        matching: find.byIcon(Icons.arrow_forward_rounded),
+      ),
+      findsNothing,
+    );
     expect(find.text('Coming soon'), findsNWidgets(3));
     await tester.tap(find.byKey(const ValueKey('browse-group-Equity')));
     await tester.pumpAndSettle();
     expect(find.text('Equity categories'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('explore-fund-group-tabs')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('explore-fund-subcategory-tabs')),
+      findsNothing,
+    );
+    expect(find.byKey(const ValueKey('explore-product-tabs')), findsNothing);
+    await tester.tap(
+      find.byKey(const ValueKey('explore-fund-group-tab-Equity')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Equity categories'), findsOneWidget);
     expect(find.byKey(const ValueKey('scheme-search')), findsOneWidget);
+    expect(
+      tester
+          .widget<Semantics>(
+            find.byKey(const ValueKey('explore-fund-group-tab-Equity')),
+          )
+          .properties
+          .selected,
+      isTrue,
+    );
+    expect(
+      find.byKey(const ValueKey('explore-fund-subcategory-tabs')),
+      findsNothing,
+    );
+    await tester.tap(find.byKey(const ValueKey('explore-fund-group-tab-Debt')));
+    await tester.pumpAndSettle();
+    expect(find.text('Debt fund browsing is coming soon.'), findsOneWidget);
+    await tester.tap(
+      find.byKey(const ValueKey('explore-fund-group-tab-Equity')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Equity categories'), findsOneWidget);
+    expect(
+      tester
+          .getSize(find.byKey(const ValueKey('browse-subcategory-Large Cap')))
+          .height,
+      lessThan(38),
+    );
     expect(find.text('Featured mutual funds'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('browse-subcategory-Large Cap')),
@@ -264,6 +631,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Search results'), findsOneWidget);
     expect(find.text('Axis Large Cap Fund'), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_outward_rounded), findsNothing);
+    final schemeResultCard = find
+        .ancestor(
+          of: find.text('Axis Large Cap Fund'),
+          matching: find.byType(Card),
+        )
+        .first;
+    expect(tester.getSize(schemeResultCard).height, lessThan(126));
+    expect(
+      find.descendant(of: schemeResultCard, matching: find.text('Core Pick')),
+      findsOneWidget,
+    );
+    expect(find.text('Direct plan · Growth · Very high risk'), findsWidgets);
+    expect(find.textContaining('3Y'), findsWidgets);
+    expect(find.textContaining('5Y'), findsWidgets);
+    expect(find.textContaining('Expense'), findsWidgets);
+    expect(find.textContaining('Min SIP'), findsWidgets);
+    expect(
+      find.byKey(const ValueKey('explore-fund-group-tabs')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('explore-fund-subcategory-tabs')),
+      findsNothing,
+    );
     await tester.tap(find.byKey(const ValueKey('scheme-search-clear')));
     await tester.pumpAndSettle();
     await tester.tap(
@@ -272,16 +664,44 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Axis Large Cap Fund'), findsOneWidget);
     expect(find.text('Taurus Large Cap Fund'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('explore-fund-subcategory-tabs')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('explore-fund-group-tabs')), findsNothing);
+    expect(find.byKey(const ValueKey('explore-product-tabs')), findsNothing);
     expect(find.text('All AMCs'), findsOneWidget);
     expect(find.text('Filters'), findsOneWidget);
+    expect(find.textContaining('DEMO DATA'), findsNothing);
     expect(find.text('Explore'), findsOneWidget);
-    expect(find.text('Portfolio'), findsOneWidget);
+    expect(find.text('Portfolio'), findsNothing);
     expect(find.text('Goals'), findsOneWidget);
-    expect(find.text('Profile'), findsOneWidget);
-    expect(find.text('Learn'), findsNothing);
+    expect(find.text('Profile'), findsNothing);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Learn'), findsOneWidget);
+    expect(find.byKey(const ValueKey('app-auth-menu')), findsOneWidget);
     expect(find.text('Saved'), findsNothing);
     expect(tester.takeException(), isNull);
     expect(find.text('Welcome back'), findsNothing);
+
+    await tester.tap(
+      find.byKey(const ValueKey('explore-fund-subcategory-tab-Mid Cap')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<Semantics>(
+            find.byKey(const ValueKey('explore-fund-subcategory-tab-Mid Cap')),
+          )
+          .properties
+          .selected,
+      isTrue,
+    );
+    await tester.tap(
+      find.byKey(const ValueKey('explore-fund-subcategory-tab-Large Cap')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Taurus Large Cap Fund'), findsOneWidget);
   });
 
   testWidgets('Explore search opens matching schemes', (tester) async {
@@ -323,10 +743,7 @@ void main() {
           ?.text,
       'Illustrative Equity Growth Fund',
     );
-    expect(
-      find.text('[DEMO DATA] Illustrative Equity Growth Fund'),
-      findsOneWidget,
-    );
+    expect(find.text('Illustrative Equity Growth Fund').last, findsOneWidget);
     expect(find.byKey(const ValueKey('scheme-search')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -354,6 +771,16 @@ void main() {
     expect(tester.takeException(), isNull);
 
     expect(find.text('Plan Your Investments'), findsOneWidget);
+    expect(
+      find.text(
+        'Explore your financial goals and understand how your investments could grow.',
+      ),
+      findsNothing,
+    );
+    expect(
+      find.text('Compare regular contributions and one-time investing.'),
+      findsNothing,
+    );
     expect(find.text('Retirement'), findsOneWidget);
     expect(find.text('SIP calculator'), findsOneWidget);
     expect(find.text('Lumpsum calculator'), findsOneWidget);
@@ -361,6 +788,20 @@ void main() {
     expect(
       tester.getSize(find.byKey(const Key('calculator-retirement'))).width,
       lessThan(160),
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('calculator-retirement')),
+        matching: find.byIcon(Icons.arrow_forward_rounded),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('calculator-sip')),
+        matching: find.byIcon(Icons.arrow_forward_rounded),
+      ),
+      findsNothing,
     );
 
     await tester.tap(find.text('Retirement'));
@@ -375,11 +816,31 @@ void main() {
           .selected,
       isTrue,
     );
+    expect(find.text('Goal amount today'), findsOneWidget);
+    expect(find.text('Time horizon'), findsOneWidget);
+    expect(find.text('Expected annual return'), findsOneWidget);
     expect(find.text('Expected annual inflation'), findsOneWidget);
+    expect(find.text('Your assumptions'), findsNothing);
+    expect(find.text('Existing savings'), findsNothing);
+    expect(find.text('Monthly investment already planned'), findsNothing);
+    expect(find.text('Projected growth'), findsNothing);
+    expect(find.text('Year-wise illustration'), findsNothing);
+    expect(find.text('Projected corpus'), findsWidgets);
+    expect(find.text('Goal cost in 10 years'), findsNothing);
+    expect(find.text('SIP needed'), findsNothing);
+    expect(find.text('Suggested mix for a 10 year goal'), findsNothing);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byKey(const ValueKey('goal-ask-advisor')), findsOneWidget);
+    expect(find.text('Build my plan'), findsNothing);
     expect(
       find.textContaining('Past performance does not guarantee'),
       findsOneWidget,
     );
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byKey(const ValueKey('goal-ask-advisor')));
+    await tester.pumpAndSettle();
+    expect(find.text('Contact Us'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -581,10 +1042,13 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(const MaterialApp(home: DemoPortfolioScreen()));
+      await tester.pumpWidget(
+        const ProviderScope(child: MaterialApp(home: DemoPortfolioScreen())),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('Priya Nair'), findsOneWidget);
+      expect(find.textContaining('DEMO DATA'), findsNothing);
       expect(find.text('₹10,25,000'), findsOneWidget);
       expect(find.text('₹8,50,000'), findsOneWidget);
       expect(find.text('₹1,75,000'), findsOneWidget);
@@ -675,6 +1139,14 @@ void main() {
       find.text(portfolioDemoMode ? 'Priya Nair' : 'Investor profile'),
       findsOneWidget,
     );
+    expect(find.byKey(const ValueKey('app-nav-explore')), findsOneWidget);
+    expect(find.byKey(const ValueKey('app-nav-portfolio')), findsOneWidget);
+    expect(find.byKey(const ValueKey('app-nav-goals')), findsOneWidget);
+    expect(find.byKey(const ValueKey('app-nav-profile')), findsOneWidget);
+    expect(find.byKey(const ValueKey('app-nav-home')), findsNothing);
+    expect(find.byKey(const ValueKey('app-nav-learn')), findsNothing);
+    expect(find.byKey(const ValueKey('app-auth-sign-in')), findsNothing);
+    expect(find.byKey(const ValueKey('app-auth-sign-up')), findsNothing);
     await tester.tap(find.text('Profile').last);
     await tester.pumpAndSettle();
     expect(find.text('Welcome to your investor home'), findsOneWidget);

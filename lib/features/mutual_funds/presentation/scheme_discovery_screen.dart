@@ -15,6 +15,7 @@ import '../data/mutual_fund_providers.dart';
 import '../domain/fund_browse_categories.dart';
 import '../domain/mutual_fund_scheme.dart';
 import 'featured_mutual_funds_section.dart';
+import 'mutual_fund_scheme_card_summary.dart';
 
 class SchemeDiscoveryScreen extends ConsumerStatefulWidget {
   const SchemeDiscoveryScreen({super.key, this.initialQuery});
@@ -158,6 +159,7 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
                 child: const Icon(Icons.compare_arrows),
               ),
             ),
+          const AppAuthActions(),
         ],
       ),
       body: AppAdaptiveBody(
@@ -194,19 +196,22 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 1050),
               child: const AppSourceNote(
+                key: ValueKey('explore-source-note'),
                 source: 'AMFI captured sample',
                 caption:
-                    'Dated examples only; not a complete or live scheme list.',
+                    'Stats are mock; AMFI examples are dated, not live or complete.',
+                compact: true,
               ),
             ),
           ),
         ),
       _searchBar(isMobile),
+      _browseNavigation(isMobile),
       Expanded(
         child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
             isMobile ? 16 : 20,
-            16,
+            10,
             isMobile ? 16 : 20,
             24,
           ),
@@ -220,10 +225,19 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
                     _schemeClass == null
                         ? 'Browse mutual fund categories'
                         : '$_schemeClass categories',
-                    style: Theme.of(context).textTheme.titleLarge,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                  const SizedBox(height: 12),
-                  _categoryTiles(),
+                  const SizedBox(height: 8),
+                  if (_schemeClass != null &&
+                      FundBrowseCategories.comingSoonGroups.contains(
+                        _schemeClass,
+                      ))
+                    _comingSoonGroupMessage()
+                  else
+                    _categoryTiles(),
                   if (_schemeClass == null || _schemeClass == 'Equity') ...[
                     const SizedBox(height: 24),
                     const FeaturedMutualFundsSection(),
@@ -254,14 +268,17 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 1050),
               child: const AppSourceNote(
+                key: ValueKey('explore-source-note'),
                 source: 'AMFI captured sample',
                 caption:
-                    'Dated examples only; not a complete or live scheme list.',
+                    'Stats are mock; AMFI examples are dated, not live or complete.',
+                compact: true,
               ),
             ),
           ),
         ),
       _searchBar(isMobile),
+      _browseNavigation(isMobile),
       SizedBox(
         height: 54,
         child: ListView(
@@ -392,6 +409,125 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
     ],
   );
 
+  Widget _browseNavigation(bool isMobile) {
+    final schemeClass = _schemeClass;
+    final subCategory = _subCategory;
+    if (schemeClass != null && subCategory != null) {
+      final categories =
+          FundBrowseCategories.subcategories[schemeClass] ?? const <String>[];
+      if (categories.isNotEmpty) {
+        return _horizontalBrowseTabs(
+          keyPrefix: 'explore-fund-subcategory',
+          isMobile: isMobile,
+          values: categories,
+          selected: subCategory,
+          onSelected: _selectSubcategory,
+        );
+      }
+    }
+    if (schemeClass != null) {
+      return _horizontalBrowseTabs(
+        keyPrefix: 'explore-fund-group',
+        isMobile: isMobile,
+        values: FundBrowseCategories.groups,
+        selected: schemeClass,
+        onSelected: _selectGroup,
+      );
+    }
+    return _horizontalBrowseTabs(
+      keyPrefix: 'explore-product',
+      isMobile: isMobile,
+      values: const ['Mutual Funds', 'Insurance', 'FD/RD'],
+      selected: 'Mutual Funds',
+      disabled: const {'Insurance', 'FD/RD'},
+      onSelected: (_) {},
+    );
+  }
+
+  Widget _horizontalBrowseTabs({
+    required String keyPrefix,
+    required bool isMobile,
+    required List<String> values,
+    required String? selected,
+    required ValueChanged<String> onSelected,
+    Set<String> disabled = const {},
+  }) => SizedBox(
+    height: 36,
+    child: ListView.separated(
+      key: ValueKey('$keyPrefix-tabs'),
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 12 : 16,
+        vertical: 3,
+      ),
+      scrollDirection: Axis.horizontal,
+      itemCount: values.length,
+      separatorBuilder: (_, _) => const SizedBox(width: 6),
+      itemBuilder: (context, index) {
+        final value = values[index];
+        final isDisabled = disabled.contains(value);
+        final isSelected = selected == value;
+        return Semantics(
+          key: ValueKey('$keyPrefix-tab-$value'),
+          button: true,
+          enabled: !isDisabled,
+          selected: isSelected,
+          label: isDisabled ? '$value, coming soon' : value,
+          child: Material(
+            color: isSelected
+                ? AppColors.blue
+                : isDisabled
+                ? AppColors.background
+                : AppColors.surface,
+            shape: StadiumBorder(
+              side: BorderSide(
+                color: isSelected ? AppColors.blue : AppColors.border,
+              ),
+            ),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(24),
+              onTap: isDisabled ? null : () => onSelected(value),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 5,
+                ),
+                child: Text(
+                  isDisabled ? '$value · Soon' : value,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    color: isSelected
+                        ? Colors.white
+                        : isDisabled
+                        ? AppColors.secondaryText
+                        : AppColors.primaryText,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    ),
+  );
+
+  Widget _comingSoonGroupMessage() => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: AppColors.border),
+    ),
+    child: Text(
+      '${_schemeClass!} fund browsing is coming soon.',
+      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+        fontSize: 11,
+        color: AppColors.secondaryText,
+      ),
+    ),
+  );
+
   Widget _searchBar(bool isMobile) => Padding(
     padding: EdgeInsets.fromLTRB(isMobile ? 16 : 20, 8, isMobile ? 16 : 20, 4),
     child: Center(
@@ -401,13 +537,29 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
           key: const ValueKey('scheme-search'),
           controller: _search,
           textInputAction: TextInputAction.search,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(fontSize: 11),
           onChanged: _scheduleSearch,
           decoration: InputDecoration(
             hintText: 'Search scheme, AMC, category or scheme code',
-            prefixIcon: const Icon(Icons.search_rounded),
+            isDense: true,
+            prefixIcon: const Icon(Icons.search_rounded, size: 16),
+            prefixIconConstraints: const BoxConstraints(
+              minWidth: 34,
+              minHeight: 32,
+            ),
             filled: true,
             fillColor: Colors.white,
-            contentPadding: const EdgeInsets.symmetric(vertical: 12),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 10,
+              vertical: 7,
+            ),
+            hintStyle: Theme.of(
+              context,
+            ).textTheme.labelSmall?.copyWith(fontSize: 10),
+            suffixIconConstraints: const BoxConstraints(
+              minWidth: 32,
+              minHeight: 32,
+            ),
             suffixIcon: _search.text.isEmpty
                 ? null
                 : IconButton(
@@ -517,7 +669,7 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
   Widget _categoryTiles() => LayoutBuilder(
     builder: (context, constraints) {
       final columns = constraints.maxWidth >= 300 ? 3 : 2;
-      const gap = 8.0;
+      const gap = 4.0;
       final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
       final groups = _schemeClass == null;
       final values = groups
@@ -534,10 +686,12 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
                 groups ? 'browse-group-$value' : 'browse-subcategory-$value',
               ),
               width: width,
-              height: 120,
+              height: 36,
               child: AppActionTile(
                 title: value,
                 icon: _browseCategoryIcon(value),
+                compact: true,
+                showArrow: false,
                 status:
                     groups &&
                         FundBrowseCategories.comingSoonGroups.contains(value)
@@ -938,137 +1092,28 @@ class _SchemeCard extends ConsumerWidget {
         .any((item) => item.id == scheme.id);
     return Card(
       key: ValueKey('scheme-row-${scheme.id}'),
-      margin: const EdgeInsets.symmetric(vertical: 6),
+      margin: const EdgeInsets.symmetric(vertical: 3),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () => context.push('${AppRoutes.schemeDetail}/${scheme.id}'),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (scheme.mockData) const _DemoTag(),
+              MutualFundSchemeCardSummary(scheme: scheme),
+              const SizedBox(height: 2),
               Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: AppColors.blue.withValues(alpha: .1),
-                      borderRadius: BorderRadius.circular(11),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      _amcMark(scheme.amcName),
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: AppColors.blue,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          scheme.schemeName,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleSmall
-                              ?.copyWith(fontWeight: FontWeight.w700),
-                        ),
-                        Text(
-                          scheme.amcName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Padding(
-                    padding: EdgeInsets.only(top: 2),
-                    child: Icon(
-                      Icons.arrow_outward_rounded,
-                      color: AppColors.secondaryText,
-                      size: 18,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 7),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      scheme.category,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: AppColors.secondaryText,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    '${scheme.planType} · ${scheme.optionType}',
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppColors.secondaryText,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 9),
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text.rich(
-                          TextSpan(
-                            children: [
-                              const TextSpan(
-                                text: 'NAV  ',
-                                style: TextStyle(
-                                  color: AppColors.secondaryText,
-                                  fontSize: 11,
-                                ),
-                              ),
-                              TextSpan(
-                                text:
-                                    scheme.latestNav?.toStringAsFixed(4) ??
-                                    'Unavailable',
-                                style: const TextStyle(
-                                  color: AppColors.navy,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Text(
-                          'As of ${scheme.latestNavDate ?? 'date unavailable'} · Code ${scheme.schemeCode}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.labelSmall
-                              ?.copyWith(color: AppColors.secondaryText),
-                        ),
-                        if (!isAmfiSampleMode)
-                          Text(
-                            'Risk ${scheme.riskometer ?? 'unavailable'} · 1Y ${_returnLabel(scheme.oneYearReturn)}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.labelSmall
-                                ?.copyWith(color: AppColors.secondaryText),
-                          ),
-                      ],
-                    ),
-                  ),
                   IconButton(
-                    visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 32,
+                      height: 32,
+                    ),
+                    padding: EdgeInsets.zero,
+                    visualDensity: VisualDensity.standard,
                     tooltip: selected ? 'Remove from comparison' : 'Compare',
                     onPressed: () {
                       final selection = ref.read(comparisonSelectionProvider);
@@ -1088,11 +1133,17 @@ class _SchemeCard extends ConsumerWidget {
                       selected
                           ? Icons.check_circle_rounded
                           : Icons.add_circle_outline_rounded,
+                      size: 18,
                     ),
                   ),
                   if (!isAmfiSampleMode)
                     IconButton(
-                      visualDensity: VisualDensity.compact,
+                      constraints: const BoxConstraints.tightFor(
+                        width: 32,
+                        height: 32,
+                      ),
+                      padding: EdgeInsets.zero,
+                      visualDensity: VisualDensity.standard,
                       tooltip: 'Add to watchlist',
                       onPressed: () async {
                         try {
@@ -1114,7 +1165,7 @@ class _SchemeCard extends ConsumerWidget {
                           }
                         }
                       },
-                      icon: const Icon(Icons.bookmark_add_outlined),
+                      icon: const Icon(Icons.bookmark_add_outlined, size: 18),
                     ),
                 ],
               ),
@@ -1127,46 +1178,30 @@ class _SchemeCard extends ConsumerWidget {
 }
 
 IconData _browseCategoryIcon(String name) => switch (name) {
-  'Equity' ||
-  'Large Cap' ||
-  'Mid Cap' ||
-  'Small Cap' ||
-  'Multi Cap' ||
-  'Flexi Cap' ||
-  'Large & Mid Cap' => Icons.trending_up_rounded,
+  'Equity' || 'Large Cap' => Icons.trending_up_rounded,
+  'Mid Cap' => Icons.bar_chart_rounded,
+  'Small Cap' => Icons.spa_rounded,
+  'Multi Cap' => Icons.grid_view_rounded,
+  'Flexi Cap' => Icons.layers_rounded,
+  'Large & Mid Cap' => Icons.balance_rounded,
   'Debt' => Icons.account_balance_rounded,
   'Hybrid' => Icons.pie_chart_outline_rounded,
   'SIF' => Icons.auto_graph_rounded,
-  'Other' || 'Other Equity' => Icons.grid_view_rounded,
+  'Other' => Icons.grid_view_rounded,
+  'Other Equity' => Icons.apps_rounded,
   'ELSS' => Icons.savings_outlined,
-  'Index' => Icons.bar_chart_rounded,
+  'Index' => Icons.lock_outline_rounded,
   'Gold' => Icons.monetization_on_outlined,
   'International' => Icons.public_rounded,
   _ => Icons.category_outlined,
 };
-
-String _amcMark(String amc) {
-  final words = amc
-      .replaceAll(RegExp(r'[^A-Za-z0-9 ]'), ' ')
-      .split(RegExp(r'\s+'))
-      .where((word) => word.isNotEmpty && word.toLowerCase() != 'mutual');
-  final letters = words.take(2).map((word) => word[0].toUpperCase()).join();
-  return letters.isEmpty ? 'MF' : letters;
-}
-
-String _returnLabel(PerformanceMetric? metric) {
-  if (metric == null || metric.status != 'AVAILABLE' || metric.value == null) {
-    return 'N/A';
-  }
-  return '${metric.value!.toStringAsFixed(2)}% NAV-based';
-}
 
 class _DemoBanner extends StatelessWidget {
   const _DemoBanner();
   @override
   Widget build(BuildContext context) => const MaterialBanner(
     content: Text(
-      'DEMO DATA ONLY — these are synthetic examples, not real schemes or market data.',
+      'Illustrative sample schemes only — these are not real schemes or market data.',
     ),
     leading: Icon(Icons.science_outlined),
     actions: [SizedBox.shrink()],
@@ -1180,7 +1215,7 @@ class _DemoTag extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 6),
     child: Chip(
       visualDensity: VisualDensity.compact,
-      label: const Text('DEMO DATA ONLY'),
+      label: const Text('Illustrative sample'),
       backgroundColor: AppColors.warning.withValues(alpha: .15),
     ),
   );

@@ -57,6 +57,7 @@ class _InvestorDashboardScreenState
             onPressed: _loggingOut ? null : _logout,
             child: Text(_loggingOut ? 'Signing out…' : 'Sign out'),
           ),
+          const AppAuthActions(),
         ],
       ),
       body: AppAdaptiveBody(

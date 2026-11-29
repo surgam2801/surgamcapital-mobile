@@ -261,11 +261,13 @@ class AppSourceNote extends StatelessWidget {
     required this.source,
     required this.caption,
     this.tone = AppStatusTone.info,
+    this.compact = false,
   });
 
   final String source;
   final String caption;
   final AppStatusTone tone;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -275,8 +277,16 @@ class AppSourceNote extends StatelessWidget {
         : AppColors.info;
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 10 : 12,
-        vertical: isMobile ? 8 : 10,
+        horizontal: compact
+            ? 8
+            : isMobile
+            ? 10
+            : 12,
+        vertical: compact
+            ? 5
+            : isMobile
+            ? 8
+            : 10,
       ),
       decoration: BoxDecoration(
         color: color.withValues(alpha: .08),
@@ -286,12 +296,17 @@ class AppSourceNote extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.verified_outlined, size: 17, color: color),
-          const SizedBox(width: 8),
+          Icon(Icons.verified_outlined, size: compact ? 14 : 17, color: color),
+          SizedBox(width: compact ? 6 : 8),
           Expanded(
             child: Text.rich(
               TextSpan(
-                style: Theme.of(context).textTheme.bodySmall,
+                style: compact
+                    ? Theme.of(context).textTheme.labelSmall?.copyWith(
+                        fontSize: 9,
+                        height: 1.05,
+                      )
+                    : Theme.of(context).textTheme.bodySmall,
                 children: [
                   TextSpan(
                     text: '$source  ',

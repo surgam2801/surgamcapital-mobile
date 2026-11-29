@@ -15,7 +15,10 @@ class CalculatorLandingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final isMobile = AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width);
     return Scaffold(
-      appBar: AppBar(title: const Text('Goals')),
+      appBar: AppBar(
+        title: const Text('Goals'),
+        actions: const [AppAuthActions()],
+      ),
       body: AppAdaptiveBody(
         selectedIndex: 2,
         child: SingleChildScrollView(
@@ -57,13 +60,6 @@ class CalculatorLandingScreen extends StatelessWidget {
                             fontWeight: FontWeight.w800,
                           ),
                         ),
-                        Text(
-                          'Explore your financial goals and understand how your investments could grow.',
-                          style: TextStyle(
-                            color: Color(0xFFE0EAF0),
-                            height: isMobile ? 1.35 : 1.45,
-                          ),
-                        ),
                         const SizedBox(height: 10),
                         const _FreeAccessBadge(),
                       ],
@@ -76,14 +72,14 @@ class CalculatorLandingScreen extends StatelessWidget {
                     subtitle:
                         'Start with a milestone. Each goal uses the same editable projection engine.',
                     items: goalCalculatorTools,
+                    showTileArrow: false,
                   ),
                   SizedBox(height: isMobile ? 16 : 20),
                   _section(
                     context,
                     title: 'Investment calculators',
-                    subtitle:
-                        'Compare regular contributions and one-time investing.',
                     items: investmentCalculatorTools,
+                    showTileArrow: false,
                   ),
                   SizedBox(height: isMobile ? 12 : 16),
                   const _IllustrationDisclaimer(),
@@ -100,8 +96,9 @@ class CalculatorLandingScreen extends StatelessWidget {
   Widget _section(
     BuildContext context, {
     required String title,
-    required String subtitle,
+    String? subtitle,
     required List<CalculatorToolOption> items,
+    bool showTileArrow = true,
   }) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -111,7 +108,8 @@ class CalculatorLandingScreen extends StatelessWidget {
             ? 3
             : 4,
       ),
-      Text(subtitle, style: Theme.of(context).textTheme.bodyMedium),
+      if (subtitle != null)
+        Text(subtitle, style: Theme.of(context).textTheme.bodyMedium),
       SizedBox(
         height: AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width)
             ? 8
@@ -142,6 +140,7 @@ class CalculatorLandingScreen extends StatelessWidget {
                   child: _CalculatorTile(
                     data: item,
                     compact: compact,
+                    showArrow: showTileArrow,
                     onTap: () =>
                         context.push('${AppRoutes.calculator}/${item.id}'),
                   ),
@@ -158,17 +157,24 @@ class _CalculatorTile extends StatelessWidget {
   const _CalculatorTile({
     required this.data,
     required this.onTap,
+    required this.showArrow,
     this.compact = false,
   });
 
   final CalculatorToolOption data;
   final VoidCallback onTap;
+  final bool showArrow;
   final bool compact;
 
   @override
   Widget build(BuildContext context) {
     if (compact) {
-      return AppActionTile(title: data.title, icon: data.icon, onTap: onTap);
+      return AppActionTile(
+        title: data.title,
+        icon: data.icon,
+        onTap: onTap,
+        showArrow: showArrow,
+      );
     }
     return Card(
       clipBehavior: Clip.antiAlias,

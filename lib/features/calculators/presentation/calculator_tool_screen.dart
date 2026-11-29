@@ -20,12 +20,16 @@ class CalculatorToolScreen extends StatefulWidget {
 }
 
 class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
+  static const _goalTeal = Color(0xFF0B7068);
+  static const _goalText = Color(0xFF17302F);
+  static const _goalMutedText = Color(0xFF425C5A);
+  static const _goalBackground = Color(0xFFF4F7F6);
+  static const _goalSummaryBackground = Color(0xFFE7F3F1);
+
   late final TextEditingController _amount;
   late final TextEditingController _years;
   late final TextEditingController _rate;
   late final TextEditingController _inflation;
-  late final TextEditingController _savings;
-  late final TextEditingController _monthly;
   late final TextEditingController _stepUp;
   final GlobalKey _selectedToolTabKey = GlobalKey();
   bool _targetMode = false;
@@ -36,16 +40,7 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
   bool get _isLumpsum => widget.calculatorId == 'lumpsum';
   bool get _isSip =>
       widget.calculatorId == 'sip' || widget.calculatorId == 'step-up-sip';
-  String get _goalName => switch (widget.calculatorId) {
-    'retirement' => 'Retirement',
-    'education' => 'Child education',
-    'home' => 'Home purchase',
-    'car' => 'Car purchase',
-    'wedding' => 'Wedding',
-    'travel' => 'Travel',
-    'emergency' => 'Emergency fund',
-    _ => 'Custom financial goal',
-  };
+
   @override
   void initState() {
     super.initState();
@@ -59,8 +54,6 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
     _years = TextEditingController(text: _isGoal ? '15' : '10');
     _rate = TextEditingController(text: '12');
     _inflation = TextEditingController(text: '6');
-    _savings = TextEditingController(text: '100000');
-    _monthly = TextEditingController(text: '3000');
     _stepUp = TextEditingController(text: '10');
     _stepUpEnabled = widget.calculatorId == 'step-up-sip';
     _ensureSelectedToolVisible();
@@ -81,8 +74,6 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
     _years.dispose();
     _rate.dispose();
     _inflation.dispose();
-    _savings.dispose();
-    _monthly.dispose();
     _stepUp.dispose();
     super.dispose();
   }
@@ -121,80 +112,117 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
     _years.text = _isGoal ? '15' : '10';
     _rate.text = '12';
     _inflation.text = '6';
-    _savings.text = '100000';
-    _monthly.text = '3000';
     _stepUp.text = '10';
     _targetMode = false;
     _stepUpEnabled = widget.calculatorId == 'step-up-sip';
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      automaticallyImplyLeading: false,
-      leading: IconButton(
-        tooltip: 'All goals and calculators',
-        onPressed: () => context.go(AppRoutes.calculators),
-        icon: const Icon(Icons.arrow_back_rounded),
-      ),
-      title: Text(
-        _isGoal ? 'Plan a goal' : 'Investment calculators',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      actions: [
-        TextButton.icon(
-          onPressed: _reset,
-          icon: const Icon(Icons.restart_alt_rounded),
-          label: const Text('Reset'),
-        ),
-        const SizedBox(width: 8),
-      ],
-      bottom: PreferredSize(
-        preferredSize: const Size.fromHeight(56),
-        child: _toolTabs(),
-      ),
-    ),
-    body: AppAdaptiveBody(
-      selectedIndex: 2,
-      child: LayoutBuilder(
-        builder: (context, outerConstraints) {
-          final isMobile = AppTheme.isMobileWidth(outerConstraints.maxWidth);
-          return SingleChildScrollView(
-            padding: EdgeInsets.all(isMobile ? 16 : 20),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1120),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Explore an estimate by changing the assumptions below.',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                    SizedBox(height: _verticalSpace(context, 18)),
-                    if (outerConstraints.maxWidth >= 900)
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(flex: 4, child: _inputs(context)),
-                          const SizedBox(width: 18),
-                          Expanded(flex: 6, child: _results(context)),
-                        ],
-                      )
-                    else ...[
-                      _inputs(context),
-                      SizedBox(height: _verticalSpace(context, 16)),
-                      _results(context),
-                    ],
+  Widget build(BuildContext context) {
+    final isMobile = AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width);
+    final body = LayoutBuilder(
+      builder: (context, outerConstraints) {
+        return SingleChildScrollView(
+          padding: EdgeInsets.all(isMobile ? 16 : 20),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1120),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Explore an estimate by changing the assumptions below.',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  SizedBox(height: _verticalSpace(context, 18)),
+                  if (outerConstraints.maxWidth >= 900)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(flex: 4, child: _inputs(context)),
+                        const SizedBox(width: 18),
+                        Expanded(flex: 6, child: _results(context)),
+                      ],
+                    )
+                  else ...[
+                    _inputs(context),
                     SizedBox(height: _verticalSpace(context, 16)),
-                    const _ExactDisclaimer(),
+                    _results(context),
                   ],
-                ),
+                  SizedBox(height: _verticalSpace(context, 16)),
+                  const _ExactDisclaimer(),
+                ],
               ),
             ),
-          );
-        },
+          ),
+        );
+      },
+    );
+    return Scaffold(
+      backgroundColor: _isGoal ? _goalBackground : null,
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        backgroundColor: _isGoal ? _goalBackground : null,
+        leading: IconButton(
+          tooltip: 'All goals and calculators',
+          onPressed: () => context.go(AppRoutes.calculators),
+          icon: const Icon(Icons.arrow_back_rounded),
+        ),
+        title: Text(
+          _isGoal ? 'Plan a goal' : 'Investment calculators',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: _isGoal
+              ? const TextStyle(
+                  color: _goalText,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                )
+              : null,
+        ),
+        actions: [
+          TextButton.icon(
+            onPressed: _reset,
+            icon: const Icon(Icons.restart_alt_rounded),
+            label: const Text('Reset'),
+          ),
+          const AppAuthActions(),
+          const SizedBox(width: 8),
+        ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(56),
+          child: _toolTabs(),
+        ),
+      ),
+      body: AppAdaptiveBody(
+        selectedIndex: 2,
+        bottomAction: _isGoal ? _goalActions(context) : null,
+        child: body,
+      ),
+    );
+  }
+
+  Widget _goalActions(BuildContext context) => SafeArea(
+    top: false,
+    bottom: false,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: SizedBox(
+        width: double.infinity,
+        child: OutlinedButton(
+          key: const ValueKey('goal-ask-advisor'),
+          onPressed: () => context.go(AppRoutes.contact),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(52),
+            foregroundColor: _goalTeal,
+            side: const BorderSide(color: _goalTeal, width: 1.4),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+            textStyle: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+          child: const Text('Ask my advisor'),
+        ),
       ),
     ),
   );
@@ -250,6 +278,7 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
 
   Widget _toolTab(CalculatorToolOption option) {
     final selected = option.id == widget.calculatorId;
+    final selectedColor = _isGoal ? _goalTeal : AppColors.blue;
     return Semantics(
       key: ValueKey('calculator-tool-tab-${option.id}'),
       button: true,
@@ -257,9 +286,9 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
       label: option.title,
       child: Material(
         key: selected ? _selectedToolTabKey : null,
-        color: selected ? AppColors.blue : AppColors.surface,
+        color: selected ? selectedColor : AppColors.surface,
         shape: StadiumBorder(
-          side: BorderSide(color: selected ? AppColors.blue : AppColors.border),
+          side: BorderSide(color: selected ? selectedColor : AppColors.border),
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(24),
@@ -293,152 +322,178 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
     _ => option.title,
   };
 
-  Widget _inputs(BuildContext context) => _CalculatorPanel(
-    title: 'Your assumptions',
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (_isSip) ...[
-          SegmentedButton<bool>(
-            segments: const [
-              ButtonSegment(
-                value: false,
-                label: Text('Monthly amount'),
-                icon: Icon(Icons.payments_outlined),
+  Widget _inputs(BuildContext context) {
+    if (_isGoal) {
+      return _CalculatorPanel(
+        title: null,
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+        child: SliderTheme(
+          data: SliderTheme.of(context).copyWith(
+            activeTrackColor: _goalTeal,
+            inactiveTrackColor: const Color(0xFFDCE9E7),
+            thumbColor: _goalTeal,
+            overlayColor: _goalTeal.withValues(alpha: .12),
+            trackHeight: 4,
+            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+            overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
+          ),
+          child: Column(
+            children: [
+              _sliderInput(
+                context,
+                label: 'Goal amount today',
+                controller: _amount,
+                min: 10000,
+                max: 100000000,
+                prefix: '₹',
+                divisions: 100,
+                compact: true,
               ),
-              ButtonSegment(
-                value: true,
-                label: Text('Target amount'),
-                icon: Icon(Icons.flag_outlined),
+              _sliderInput(
+                context,
+                label: 'Time horizon',
+                controller: _years,
+                min: 1,
+                max: 50,
+                suffix: ' years',
+                divisions: 49,
+                integer: true,
+                compact: true,
+              ),
+              _sliderInput(
+                context,
+                label: 'Expected annual return',
+                controller: _rate,
+                min: 0,
+                max: 30,
+                suffix: '%',
+                divisions: 60,
+                decimals: true,
+                compact: true,
+              ),
+              _sliderInput(
+                context,
+                label: 'Expected annual inflation',
+                controller: _inflation,
+                min: 0,
+                max: 15,
+                suffix: '%',
+                divisions: 30,
+                decimals: true,
+                compact: true,
               ),
             ],
-            selected: {_targetMode},
-            onSelectionChanged: (value) => setState(() {
-              _targetMode = value.first;
-              _amount.text = _targetMode ? '5000000' : '15000';
-            }),
-          ),
-          SizedBox(height: _verticalSpace(context, 18)),
-          _sliderInput(
-            context,
-            label: _targetMode ? 'Target corpus' : 'Monthly SIP',
-            controller: _amount,
-            min: _targetMode ? 100000 : 500,
-            max: _targetMode ? 50000000 : 200000,
-            prefix: '₹',
-            divisions: 100,
-          ),
-        ] else
-          _sliderInput(
-            context,
-            label: _isGoal ? 'Goal amount today' : 'Initial investment',
-            controller: _amount,
-            min: 10000,
-            max: _isGoal ? 100000000 : 10000000,
-            prefix: '₹',
-            divisions: 100,
-          ),
-        SizedBox(height: _verticalSpace(context, 10)),
-        _shortInputPair(
-          context,
-          _sliderInput(
-            context,
-            label: 'Time horizon',
-            controller: _years,
-            min: 1,
-            max: 50,
-            suffix: ' years',
-            divisions: 49,
-            integer: true,
-          ),
-          _sliderInput(
-            context,
-            label: 'Expected annual return',
-            controller: _rate,
-            min: 0,
-            max: 30,
-            suffix: '%',
-            divisions: 60,
-            decimals: true,
           ),
         ),
-        if (_isGoal) ...[
-          SizedBox(height: _verticalSpace(context, 10)),
-          _sliderInput(
-            context,
-            label: 'Expected annual inflation',
-            controller: _inflation,
-            min: 0,
-            max: 15,
-            suffix: '%',
-            divisions: 30,
-            decimals: true,
-          ),
-          SizedBox(height: _verticalSpace(context, 10)),
-          _sliderInput(
-            context,
-            label: 'Existing savings',
-            controller: _savings,
-            min: 0,
-            max: 5000000,
-            prefix: '₹',
-            divisions: 100,
-          ),
-          SizedBox(height: _verticalSpace(context, 10)),
-          _sliderInput(
-            context,
-            label: 'Monthly investment already planned',
-            controller: _monthly,
-            min: 0,
-            max: 100000,
-            prefix: '₹',
-            divisions: 100,
-          ),
-        ],
-        if (_isSip) ...[
-          SizedBox(height: _verticalSpace(context, 14)),
-          Material(
-            color: AppColors.surface,
-            child: SwitchListTile.adaptive(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Increase SIP every year'),
-              subtitle: const Text('Compare annual step-up with a regular SIP'),
-              value: _stepUpEnabled,
-              onChanged: (value) => setState(() => _stepUpEnabled = value),
+      );
+    }
+
+    return _CalculatorPanel(
+      title: 'Your assumptions',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (_isSip) ...[
+            SegmentedButton<bool>(
+              segments: const [
+                ButtonSegment(
+                  value: false,
+                  label: Text('Monthly amount'),
+                  icon: Icon(Icons.payments_outlined),
+                ),
+                ButtonSegment(
+                  value: true,
+                  label: Text('Target amount'),
+                  icon: Icon(Icons.flag_outlined),
+                ),
+              ],
+              selected: {_targetMode},
+              onSelectionChanged: (value) => setState(() {
+                _targetMode = value.first;
+                _amount.text = _targetMode ? '5000000' : '15000';
+              }),
             ),
-          ),
-          if (_stepUpEnabled)
+            SizedBox(height: _verticalSpace(context, 18)),
             _sliderInput(
               context,
-              label: 'Annual step-up',
-              controller: _stepUp,
-              min: 0,
+              label: _targetMode ? 'Target corpus' : 'Monthly SIP',
+              controller: _amount,
+              min: _targetMode ? 100000 : 500,
+              max: _targetMode ? 50000000 : 200000,
+              prefix: '₹',
+              divisions: 100,
+            ),
+          ] else
+            _sliderInput(
+              context,
+              label: 'Initial investment',
+              controller: _amount,
+              min: 10000,
+              max: 10000000,
+              prefix: '₹',
+              divisions: 100,
+            ),
+          SizedBox(height: _verticalSpace(context, 10)),
+          _shortInputPair(
+            context,
+            _sliderInput(
+              context,
+              label: 'Time horizon',
+              controller: _years,
+              min: 1,
               max: 50,
+              suffix: ' years',
+              divisions: 49,
+              integer: true,
+            ),
+            _sliderInput(
+              context,
+              label: 'Expected annual return',
+              controller: _rate,
+              min: 0,
+              max: 30,
               suffix: '%',
-              divisions: 50,
+              divisions: 60,
               decimals: true,
             ),
-        ],
-        if (_isGoal) ...[
+          ),
+          if (_isSip) ...[
+            SizedBox(height: _verticalSpace(context, 14)),
+            Material(
+              color: AppColors.surface,
+              child: SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Increase SIP every year'),
+                subtitle: const Text(
+                  'Compare annual step-up with a regular SIP',
+                ),
+                value: _stepUpEnabled,
+                onChanged: (value) => setState(() => _stepUpEnabled = value),
+              ),
+            ),
+            if (_stepUpEnabled)
+              _sliderInput(
+                context,
+                label: 'Annual step-up',
+                controller: _stepUp,
+                min: 0,
+                max: 50,
+                suffix: '%',
+                divisions: 50,
+                decimals: true,
+              ),
+          ],
           SizedBox(height: _verticalSpace(context, 12)),
           Text(
-            'Goal: $_goalName',
-            style: const TextStyle(
-              color: AppColors.blue,
-              fontWeight: FontWeight.w700,
-            ),
+            _isLumpsum
+                ? 'Lumpsum uses annual compounding. SIPs use a nominal annual rate divided by 12, with contributions at each month end.'
+                : 'SIP projections use a nominal annual rate divided by 12, with contributions at each month end. Step-ups apply once per year.',
+            style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
-        SizedBox(height: _verticalSpace(context, 12)),
-        Text(
-          _isLumpsum
-              ? 'Lumpsum uses annual compounding. SIPs use a nominal annual rate divided by 12, with contributions at each month end.'
-              : 'SIP projections use a nominal annual rate divided by 12, with contributions at each month end. Step-ups apply once per year.',
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 
   Widget _shortInputPair(BuildContext context, Widget first, Widget second) =>
       LayoutBuilder(
@@ -470,6 +525,7 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
     String suffix = '',
     bool integer = false,
     bool decimals = false,
+    bool compact = false,
   }) {
     final value = (_number(controller, min).clamp(min, max)).toDouble();
     final shown = decimals
@@ -481,7 +537,16 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
         Row(
           children: [
             Expanded(
-              child: Text(label, style: Theme.of(context).textTheme.labelLarge),
+              child: Text(
+                label,
+                style: compact
+                    ? const TextStyle(
+                        color: _goalText,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      )
+                    : Theme.of(context).textTheme.labelLarge,
+              ),
             ),
             SizedBox(
               width: math.min(124, MediaQuery.sizeOf(context).width * .3),
@@ -492,24 +557,53 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
                   decimal: true,
                 ),
                 decoration: InputDecoration(
-                  isDense: true,
+                  isDense: compact,
                   prefixText: prefix,
                   suffixText: suffix,
+                  border: compact ? InputBorder.none : null,
+                  enabledBorder: compact ? InputBorder.none : null,
+                  focusedBorder: compact ? InputBorder.none : null,
+                  contentPadding: compact ? EdgeInsets.zero : null,
                 ),
+                style: compact
+                    ? const TextStyle(
+                        color: _goalText,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      )
+                    : null,
                 onChanged: (_) => setState(() {}),
               ),
             ),
           ],
         ),
-        Slider(
-          value: value,
-          min: min,
-          max: max,
-          divisions: divisions,
-          label: '$prefix$shown$suffix',
-          onChanged: (next) =>
-              _updateNumber(controller, integer ? next.roundToDouble() : next),
-        ),
+        if (compact)
+          SizedBox(
+            height: 30,
+            child: Slider(
+              value: value,
+              min: min,
+              max: max,
+              divisions: divisions,
+              label: '$prefix$shown$suffix',
+              onChanged: (next) => _updateNumber(
+                controller,
+                integer ? next.roundToDouble() : next,
+              ),
+            ),
+          )
+        else
+          Slider(
+            value: value,
+            min: min,
+            max: max,
+            divisions: divisions,
+            label: '$prefix$shown$suffix',
+            onChanged: (next) => _updateNumber(
+              controller,
+              integer ? next.roundToDouble() : next,
+            ),
+          ),
       ],
     );
   }
@@ -521,7 +615,9 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
     InvestmentProjection? projection;
     InvestmentProjection? regularProjection;
     GoalProjection? goalProjection;
-    var primaryLabel = 'Estimated maturity value';
+    var primaryLabel = _isGoal
+        ? 'Inflation-adjusted goal'
+        : 'Estimated maturity value';
     var monthlyAmount = 0.0;
     try {
       if (_isGoal) {
@@ -530,8 +626,6 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
           years: years,
           inflationPercent: _number(_inflation, 6).clamp(0, 100),
           annualReturnPercent: annualReturn,
-          existingSavings: _number(_savings, 0).clamp(0, 1000000000),
-          existingMonthlyInvestment: _number(_monthly, 0).clamp(0, 1000000000),
         );
         primaryLabel = 'Inflation-adjusted goal';
       } else if (_isLumpsum) {
@@ -595,21 +689,26 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
       children: [
         Container(
           padding: EdgeInsets.all(isMobile ? 18 : 22),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [AppColors.navy, Color(0xFF1E5961)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(20),
-          ),
+          decoration: _isGoal
+              ? BoxDecoration(
+                  color: _goalSummaryBackground,
+                  borderRadius: BorderRadius.circular(20),
+                )
+              : BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [AppColors.navy, Color(0xFF1E5961)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 primaryLabel.toUpperCase(),
-                style: const TextStyle(
-                  color: Color(0xFFB5D9CE),
+                style: TextStyle(
+                  color: _isGoal ? _goalTeal : const Color(0xFFB5D9CE),
                   letterSpacing: 1,
                   fontWeight: FontWeight.w700,
                 ),
@@ -624,7 +723,7 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
                       : corpus,
                 ),
                 style: TextStyle(
-                  color: Colors.white,
+                  color: _isGoal ? _goalText : Colors.white,
                   fontSize: isMobile ? 26 : 30,
                   height: isMobile ? 1.1 : null,
                   fontWeight: FontWeight.w800,
@@ -633,21 +732,23 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
               if (goalProjection != null) ...[
                 SizedBox(height: _verticalSpace(context, 8)),
                 Text(
-                  'Additional monthly SIP: ${_formatCurrency(goalProjection.additionalMonthlySip)}',
-                  style: const TextStyle(color: Colors.white),
+                  'Monthly SIP needed: ${_formatCurrency(goalProjection.requiredMonthlySip)}',
+                  style: const TextStyle(color: _goalText),
                 ),
               ],
               if (_isSip && !_targetMode) ...[
                 SizedBox(height: _verticalSpace(context, 8)),
                 Text(
                   'Monthly SIP: ${_formatCurrency(monthlyAmount)}',
-                  style: const TextStyle(color: Colors.white),
+                  style: TextStyle(color: _isGoal ? _goalText : Colors.white),
                 ),
               ],
               SizedBox(height: _verticalSpace(context, 8)),
               Text(
                 'Illustration for $years years at ${annualReturn.toStringAsFixed(1)}% assumed annual return',
-                style: const TextStyle(color: Color(0xFFE0EAF0)),
+                style: TextStyle(
+                  color: _isGoal ? _goalMutedText : const Color(0xFFE0EAF0),
+                ),
               ),
             ],
           ),
@@ -657,8 +758,16 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
           spacing: 10,
           runSpacing: 10,
           children: [
-            _metric('Invested', _formatCurrency(invested), AppColors.navy),
-            _metric('Estimated gains', _formatCurrency(gains), AppColors.blue),
+            _metric(
+              'Invested',
+              _formatCurrency(invested),
+              _isGoal ? _goalText : AppColors.navy,
+            ),
+            _metric(
+              'Estimated gains',
+              _formatCurrency(gains),
+              _isGoal ? _goalTeal : AppColors.blue,
+            ),
             _metric(
               'Projected corpus',
               _formatCurrency(corpus),
@@ -721,10 +830,6 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
                   _formatCurrency(goalProjection.futureAmount),
                 ),
                 _keyValue(
-                  'Existing savings at goal date',
-                  _formatCurrency(goalProjection.existingSavingsFutureValue),
-                ),
-                _keyValue(
                   'Required total monthly SIP',
                   _formatCurrency(goalProjection.requiredMonthlySip),
                 ),
@@ -736,50 +841,52 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
             ),
           ),
         ],
-        SizedBox(height: _verticalSpace(context, 14)),
-        _CalculatorPanel(
-          title: 'Projected growth',
-          trailing: comparisonPoints == null
-              ? null
-              : const Text('Step-up vs regular'),
-          child: Column(
-            children: [
-              SizedBox(
-                height: isMobile ? 190 : 210,
-                width: double.infinity,
-                child: CustomPaint(
-                  painter: _ProjectionPainter(
-                    points: points,
-                    comparisonPoints: comparisonPoints,
+        if (!_isGoal) ...[
+          SizedBox(height: _verticalSpace(context, 14)),
+          _CalculatorPanel(
+            title: 'Projected growth',
+            trailing: comparisonPoints == null
+                ? null
+                : const Text('Step-up vs regular'),
+            child: Column(
+              children: [
+                SizedBox(
+                  height: isMobile ? 190 : 210,
+                  width: double.infinity,
+                  child: CustomPaint(
+                    painter: _ProjectionPainter(
+                      points: points,
+                      comparisonPoints: comparisonPoints,
+                    ),
+                    child: const SizedBox.expand(),
                   ),
-                  child: const SizedBox.expand(),
                 ),
-              ),
-              SizedBox(height: _verticalSpace(context, 8)),
-              const _ChartLegend(),
-            ],
+                SizedBox(height: _verticalSpace(context, 8)),
+                const _ChartLegend(),
+              ],
+            ),
           ),
-        ),
-        SizedBox(height: _verticalSpace(context, 14)),
-        _CalculatorPanel(
-          title: 'Year-wise illustration',
-          child: Column(
-            children: [
-              const _ProjectionRow(
-                year: 'Year',
-                invested: 'Invested',
-                corpus: 'Projected value',
-                header: true,
-              ),
-              for (final point in _displayPoints(points))
-                _ProjectionRow(
-                  year: '${point.year}',
-                  invested: _formatCurrency(point.invested),
-                  corpus: _formatCurrency(point.corpus),
+          SizedBox(height: _verticalSpace(context, 14)),
+          _CalculatorPanel(
+            title: 'Year-wise illustration',
+            child: Column(
+              children: [
+                const _ProjectionRow(
+                  year: 'Year',
+                  invested: 'Invested',
+                  corpus: 'Projected value',
+                  header: true,
                 ),
-            ],
+                for (final point in _displayPoints(points))
+                  _ProjectionRow(
+                    year: '${point.year}',
+                    invested: _formatCurrency(point.invested),
+                    corpus: _formatCurrency(point.corpus),
+                  ),
+              ],
+            ),
           ),
-        ),
+        ],
       ],
     );
   }
@@ -855,17 +962,21 @@ class _CalculatorPanel extends StatelessWidget {
     required this.title,
     required this.child,
     this.trailing,
+    this.padding,
   });
 
-  final String title;
+  final String? title;
   final Widget child;
   final Widget? trailing;
+  final EdgeInsets? padding;
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: EdgeInsets.all(
-      AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width) ? 14 : 18,
-    ),
+    padding:
+        padding ??
+        EdgeInsets.all(
+          AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width) ? 14 : 18,
+        ),
     decoration: BoxDecoration(
       color: AppColors.surface,
       borderRadius: BorderRadius.circular(18),
@@ -874,22 +985,24 @@ class _CalculatorPanel extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                title,
-                style: Theme.of(context).textTheme.titleMedium,
+        if (title != null) ...[
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title!,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
               ),
-            ),
-            if (trailing != null) ...[const SizedBox(width: 8), trailing!],
-          ],
-        ),
-        SizedBox(
-          height: AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width)
-              ? 11
-              : 14,
-        ),
+              if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+            ],
+          ),
+          SizedBox(
+            height: AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width)
+                ? 11
+                : 14,
+          ),
+        ],
         child,
       ],
     ),

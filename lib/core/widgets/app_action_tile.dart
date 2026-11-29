@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
+const _compactScale = 1.3;
+
 class AppActionTile extends StatelessWidget {
   const AppActionTile({
     super.key,
@@ -38,7 +40,10 @@ class AppActionTile extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: compact
-              ? const EdgeInsets.symmetric(horizontal: 6, vertical: 4)
+              ? const EdgeInsets.symmetric(
+                  horizontal: 6 * _compactScale,
+                  vertical: 4 * _compactScale,
+                )
               : EdgeInsets.all(
                   AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width)
                       ? 10
@@ -53,11 +58,15 @@ class AppActionTile extends StatelessWidget {
                         shape: BoxShape.circle,
                       ),
                       child: Padding(
-                        padding: const EdgeInsets.all(3),
-                        child: Icon(icon, color: color, size: 13),
+                        padding: const EdgeInsets.all(3 * _compactScale),
+                        child: Icon(
+                          icon,
+                          color: color,
+                          size: 13 * _compactScale,
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 5),
+                    const SizedBox(width: 5 * _compactScale),
                     Expanded(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -69,7 +78,7 @@ class AppActionTile extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: Theme.of(context).textTheme.labelSmall
                                 ?.copyWith(
-                                  fontSize: 9,
+                                  fontSize: 9 * _compactScale,
                                   height: 1.05,
                                   fontWeight: FontWeight.w600,
                                   color: AppColors.primaryText,
@@ -78,11 +87,11 @@ class AppActionTile extends StatelessWidget {
                           if (status != null)
                             Text(
                               status!,
-                              maxLines: 1,
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: Theme.of(context).textTheme.labelSmall
                                   ?.copyWith(
-                                    fontSize: 8,
+                                    fontSize: 8 * _compactScale,
                                     height: 1,
                                     color: AppColors.secondaryText,
                                   ),
@@ -91,8 +100,12 @@ class AppActionTile extends StatelessWidget {
                       ),
                     ),
                     if (showArrow) ...[
-                      const SizedBox(width: 2),
-                      Icon(Icons.arrow_forward_rounded, color: color, size: 13),
+                      const SizedBox(width: 2 * _compactScale),
+                      Icon(
+                        Icons.arrow_forward_rounded,
+                        color: color,
+                        size: 13 * _compactScale,
+                      ),
                     ],
                   ],
                 )

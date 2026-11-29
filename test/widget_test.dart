@@ -501,14 +501,18 @@ void main() {
     expect(find.byKey(const ValueKey('explore-insurance')), findsOneWidget);
     expect(find.byKey(const ValueKey('explore-fd-rd')), findsOneWidget);
     expect(
-      tester.getSize(find.byKey(const ValueKey('explore-insurance'))).height,
-      lessThan(46),
+      tester.getSize(find.byKey(const ValueKey('explore-search'))).height,
+      closeTo(32 * 1.3, 0.1),
     );
     for (final tileKey in const [
       'explore-mutual-funds',
       'explore-insurance',
       'explore-fd-rd',
     ]) {
+      expect(
+        tester.getSize(find.byKey(ValueKey(tileKey))).height,
+        closeTo(44 * 1.3, 0.1),
+      );
       expect(
         find.descendant(
           of: find.byKey(ValueKey(tileKey)),
@@ -529,7 +533,7 @@ void main() {
     expect(find.byKey(const ValueKey('scheme-search')), findsOneWidget);
     expect(
       tester.getSize(find.byKey(const ValueKey('scheme-search'))).height,
-      lessThan(40),
+      closeTo(32 * 1.3, 0.1),
     );
     expect(
       tester.getSize(find.byKey(const ValueKey('explore-source-note'))).height,
@@ -619,7 +623,7 @@ void main() {
       tester
           .getSize(find.byKey(const ValueKey('browse-subcategory-Large Cap')))
           .height,
-      lessThan(38),
+      closeTo(36 * 1.3, 0.1),
     );
     expect(find.text('Featured mutual funds'), findsOneWidget);
     expect(

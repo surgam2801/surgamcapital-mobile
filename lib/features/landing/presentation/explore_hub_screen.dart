@@ -7,6 +7,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../../mutual_funds/presentation/featured_mutual_funds_section.dart';
 
+const _exploreScale = 1.3;
+
 class ExploreHubScreen extends StatelessWidget {
   const ExploreHubScreen({super.key});
 
@@ -41,7 +43,7 @@ class ExploreHubScreen extends StatelessWidget {
                 textInputAction: TextInputAction.search,
                 style: Theme.of(
                   context,
-                ).textTheme.labelSmall?.copyWith(fontSize: 11),
+                ).textTheme.labelSmall?.copyWith(fontSize: 11 * _exploreScale),
                 onSubmitted: (query) {
                   final value = query.trim();
                   if (value.isNotEmpty) {
@@ -51,16 +53,19 @@ class ExploreHubScreen extends StatelessWidget {
                 decoration: const InputDecoration(
                   hintText: 'Search mutual funds or schemes',
                   isDense: true,
-                  prefixIcon: Icon(Icons.search_rounded, size: 16),
+                  prefixIcon: Icon(
+                    Icons.search_rounded,
+                    size: 16 * _exploreScale,
+                  ),
                   prefixIconConstraints: BoxConstraints(
-                    minWidth: 34,
-                    minHeight: 32,
+                    minWidth: 34 * _exploreScale,
+                    minHeight: 32 * _exploreScale,
                   ),
                   contentPadding: EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 7,
+                    horizontal: 10 * _exploreScale,
+                    vertical: 7 * _exploreScale,
                   ),
-                  hintStyle: TextStyle(fontSize: 10),
+                  hintStyle: TextStyle(fontSize: 10 * _exploreScale),
                   filled: true,
                   fillColor: Colors.white,
                 ),
@@ -84,7 +89,7 @@ class ExploreHubScreen extends StatelessWidget {
                       SizedBox(
                         key: const ValueKey('explore-mutual-funds'),
                         width: width,
-                        height: 44,
+                        height: 44 * _exploreScale,
                         child: AppActionTile(
                           title: 'Mutual Funds',
                           icon: Icons.show_chart_rounded,
@@ -96,7 +101,7 @@ class ExploreHubScreen extends StatelessWidget {
                       SizedBox(
                         key: const ValueKey('explore-insurance'),
                         width: width,
-                        height: 44,
+                        height: 44 * _exploreScale,
                         child: const AppActionTile(
                           title: 'Insurance',
                           icon: Icons.shield_outlined,
@@ -109,7 +114,7 @@ class ExploreHubScreen extends StatelessWidget {
                       SizedBox(
                         key: const ValueKey('explore-fd-rd'),
                         width: width,
-                        height: 44,
+                        height: 44 * _exploreScale,
                         child: const AppActionTile(
                           title: 'FD/RD',
                           icon: Icons.savings_outlined,

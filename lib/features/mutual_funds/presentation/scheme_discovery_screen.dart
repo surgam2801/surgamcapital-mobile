@@ -17,6 +17,8 @@ import '../domain/mutual_fund_scheme.dart';
 import 'featured_mutual_funds_section.dart';
 import 'mutual_fund_scheme_card_summary.dart';
 
+const _exploreScale = 1.3;
+
 class SchemeDiscoveryScreen extends ConsumerStatefulWidget {
   const SchemeDiscoveryScreen({super.key, this.initialQuery});
 
@@ -537,28 +539,33 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
           key: const ValueKey('scheme-search'),
           controller: _search,
           textInputAction: TextInputAction.search,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(fontSize: 11),
+          style: Theme.of(
+            context,
+          ).textTheme.labelSmall?.copyWith(fontSize: 11 * _exploreScale),
           onChanged: _scheduleSearch,
           decoration: InputDecoration(
             hintText: 'Search scheme, AMC, category or scheme code',
             isDense: true,
-            prefixIcon: const Icon(Icons.search_rounded, size: 16),
+            prefixIcon: const Icon(
+              Icons.search_rounded,
+              size: 16 * _exploreScale,
+            ),
             prefixIconConstraints: const BoxConstraints(
-              minWidth: 34,
-              minHeight: 32,
+              minWidth: 34 * _exploreScale,
+              minHeight: 32 * _exploreScale,
             ),
             filled: true,
             fillColor: Colors.white,
             contentPadding: const EdgeInsets.symmetric(
-              horizontal: 10,
-              vertical: 7,
+              horizontal: 10 * _exploreScale,
+              vertical: 7 * _exploreScale,
             ),
             hintStyle: Theme.of(
               context,
-            ).textTheme.labelSmall?.copyWith(fontSize: 10),
+            ).textTheme.labelSmall?.copyWith(fontSize: 10 * _exploreScale),
             suffixIconConstraints: const BoxConstraints(
-              minWidth: 32,
-              minHeight: 32,
+              minWidth: 32 * _exploreScale,
+              minHeight: 32 * _exploreScale,
             ),
             suffixIcon: _search.text.isEmpty
                 ? null
@@ -686,7 +693,7 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
                 groups ? 'browse-group-$value' : 'browse-subcategory-$value',
               ),
               width: width,
-              height: 36,
+              height: 36 * _exploreScale,
               child: AppActionTile(
                 title: value,
                 icon: _browseCategoryIcon(value),

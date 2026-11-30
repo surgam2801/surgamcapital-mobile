@@ -1109,41 +1109,44 @@ class _SchemeCard extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (scheme.mockData) const _DemoTag(),
-              MutualFundSchemeCardSummary(scheme: scheme),
-              const SizedBox(height: 2),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  IconButton(
-                    constraints: const BoxConstraints.tightFor(
-                      width: 32,
-                      height: 32,
-                    ),
-                    padding: EdgeInsets.zero,
-                    visualDensity: VisualDensity.standard,
-                    tooltip: selected ? 'Remove from comparison' : 'Compare',
-                    onPressed: () {
-                      final selection = ref.read(comparisonSelectionProvider);
-                      if (!selected && selection.length >= 4) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Compare up to four schemes.'),
-                          ),
-                        );
-                        return;
-                      }
-                      ref
-                          .read(comparisonSelectionProvider.notifier)
-                          .toggle(scheme);
-                    },
-                    icon: Icon(
-                      selected
-                          ? Icons.check_circle_rounded
-                          : Icons.add_circle_outline_rounded,
-                      size: 18,
-                    ),
+              MutualFundSchemeCardSummary(
+                scheme: scheme,
+                trailingMetricAction: IconButton(
+                  key: ValueKey('scheme-compare-${scheme.id}'),
+                  constraints: const BoxConstraints.tightFor(
+                    width: 32,
+                    height: 32,
                   ),
-                  if (!isAmfiSampleMode)
+                  padding: EdgeInsets.zero,
+                  visualDensity: VisualDensity.standard,
+                  tooltip: selected ? 'Remove from comparison' : 'Compare',
+                  onPressed: () {
+                    final selection = ref.read(comparisonSelectionProvider);
+                    if (!selected && selection.length >= 4) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Compare up to four schemes.'),
+                        ),
+                      );
+                      return;
+                    }
+                    ref
+                        .read(comparisonSelectionProvider.notifier)
+                        .toggle(scheme);
+                  },
+                  icon: Icon(
+                    selected
+                        ? Icons.check_circle_rounded
+                        : Icons.add_circle_outline_rounded,
+                    size: 18,
+                  ),
+                ),
+              ),
+              if (!isAmfiSampleMode) ...[
+                const SizedBox(height: 2),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
                     IconButton(
                       constraints: const BoxConstraints.tightFor(
                         width: 32,
@@ -1174,8 +1177,9 @@ class _SchemeCard extends ConsumerWidget {
                       },
                       icon: const Icon(Icons.bookmark_add_outlined, size: 18),
                     ),
-                ],
-              ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),

@@ -4,9 +4,14 @@ import '../../../core/theme/app_colors.dart';
 import '../domain/mutual_fund_scheme.dart';
 
 class MutualFundSchemeCardSummary extends StatelessWidget {
-  const MutualFundSchemeCardSummary({required this.scheme, super.key});
+  const MutualFundSchemeCardSummary({
+    required this.scheme,
+    this.trailingMetricAction,
+    super.key,
+  });
 
   final MutualFundScheme scheme;
+  final Widget? trailingMetricAction;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +30,7 @@ class MutualFundSchemeCardSummary extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: textTheme.labelMedium?.copyWith(
                   color: AppColors.primaryText,
-                  fontSize: 12,
+                  fontSize: 13,
                   height: 1.1,
                   fontWeight: FontWeight.w700,
                 ),
@@ -43,7 +48,7 @@ class MutualFundSchemeCardSummary extends StatelessWidget {
                   'Core Pick',
                   style: textTheme.labelSmall?.copyWith(
                     color: AppColors.success,
-                    fontSize: 9,
+                    fontSize: 10,
                     height: 1,
                     fontWeight: FontWeight.w700,
                   ),
@@ -59,20 +64,25 @@ class MutualFundSchemeCardSummary extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: textTheme.labelSmall?.copyWith(
             color: AppColors.secondaryText,
-            fontSize: 10,
+            fontSize: 11,
             height: 1.1,
           ),
         ),
         const SizedBox(height: 6),
-        Row(
-          children: [
-            Expanded(child: _metric('3Y', _returnFor('3Y'))),
-            Expanded(child: _metric('5Y', _returnFor('5Y'))),
-            Expanded(
-              child: _metric('Expense', _percentage(scheme.expenseRatio)),
-            ),
-            Expanded(child: _metric('Min SIP', _currency(scheme.minimumSip))),
-          ],
+        SizedBox(
+          height: trailingMetricAction == null ? null : 44,
+          child: Row(
+            key: const ValueKey('scheme-card-metrics-row'),
+            children: [
+              Expanded(child: _metric('3Y', _returnFor('3Y'))),
+              Expanded(child: _metric('5Y', _returnFor('5Y'))),
+              Expanded(
+                child: _metric('Expense', _percentage(scheme.expenseRatio)),
+              ),
+              Expanded(child: _metric('Min SIP', _currency(scheme.minimumSip))),
+              ?trailingMetricAction,
+            ],
+          ),
         ),
       ],
     );
@@ -85,7 +95,7 @@ class MutualFundSchemeCardSummary extends StatelessWidget {
           text: '$label ',
           style: const TextStyle(
             color: AppColors.secondaryText,
-            fontSize: 9,
+            fontSize: 10,
             height: 1,
           ),
         ),
@@ -93,7 +103,7 @@ class MutualFundSchemeCardSummary extends StatelessWidget {
           text: value,
           style: const TextStyle(
             color: AppColors.primaryText,
-            fontSize: 9,
+            fontSize: 10,
             height: 1,
             fontWeight: FontWeight.w700,
           ),

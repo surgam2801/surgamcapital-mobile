@@ -131,6 +131,12 @@ void main() {
     expect(find.text('5Y 15.4%'), findsOneWidget);
     expect(find.text('Expense 1.6%'), findsOneWidget);
     expect(find.text('Min SIP ₹500'), findsOneWidget);
+    final schemeName = tester.widget<Text>(find.text('Sample Flexi Cap Fund'));
+    expect(schemeName.style?.fontSize, 13);
+    final metric = tester.widget<Text>(find.text('3Y 16.1%'));
+    final metricSpans = (metric.textSpan! as TextSpan).children!;
+    expect(metricSpans.first.style?.fontSize, 10);
+    expect(metricSpans.last.style?.fontSize, 10);
     expect(tester.takeException(), isNull);
   });
 
@@ -646,6 +652,20 @@ void main() {
     expect(
       find.descendant(of: schemeResultCard, matching: find.text('Core Pick')),
       findsOneWidget,
+    );
+    final metricRow = find.descendant(
+      of: schemeResultCard,
+      matching: find.byKey(const ValueKey('scheme-card-metrics-row')),
+    );
+    final compareButton = find.descendant(
+      of: schemeResultCard,
+      matching: find.byTooltip('Compare'),
+    );
+    expect(metricRow, findsOneWidget);
+    expect(compareButton, findsOneWidget);
+    expect(
+      tester.getRect(metricRow).center.dy,
+      closeTo(tester.getRect(compareButton).center.dy, 0.1),
     );
     expect(find.text('Direct plan · Growth · Very high risk'), findsWidgets);
     expect(find.textContaining('3Y'), findsWidgets);

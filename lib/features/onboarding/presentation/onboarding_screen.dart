@@ -255,7 +255,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         actions: const [AppAuthActions()],
       ),
       body: AppAdaptiveBody(
-        selectedIndex: 3,
+        selectedTab: AppTab.profile,
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 800),

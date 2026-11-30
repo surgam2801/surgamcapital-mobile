@@ -72,7 +72,7 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
         ],
       ),
       body: AppAdaptiveBody(
-        selectedIndex: 1,
+        selectedTab: AppTab.portfolio,
         child: SingleChildScrollView(
           padding: EdgeInsets.all(isMobile ? 12 : 16),
           child: Center(
@@ -733,7 +733,7 @@ class _DemoPortfolioFeatureScreenState
         ],
       ),
       body: AppAdaptiveBody(
-        selectedIndex: 1,
+        selectedTab: AppTab.portfolio,
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: Center(

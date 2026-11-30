@@ -114,7 +114,7 @@ class _SchemeDetailScreenState extends ConsumerState<SchemeDetailScreen> {
         ],
       ),
       body: AppAdaptiveBody(
-        selectedIndex: 0,
+        selectedTab: AppTab.explore,
         child: FutureBuilder<MutualFundScheme>(
           future: _details,
           builder: (context, snapshot) {

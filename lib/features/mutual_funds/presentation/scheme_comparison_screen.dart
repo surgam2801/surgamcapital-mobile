@@ -29,7 +29,7 @@ class SchemeComparisonScreen extends ConsumerWidget {
         ],
       ),
       body: AppAdaptiveBody(
-        selectedIndex: 0,
+        selectedTab: AppTab.explore,
         child: selected.isEmpty
             ? Center(
                 child: Padding(

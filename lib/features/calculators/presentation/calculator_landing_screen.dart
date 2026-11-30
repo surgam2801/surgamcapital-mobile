@@ -20,7 +20,7 @@ class CalculatorLandingScreen extends StatelessWidget {
         actions: const [AppAuthActions()],
       ),
       body: AppAdaptiveBody(
-        selectedIndex: 2,
+        selectedTab: AppTab.goals,
         child: SingleChildScrollView(
           padding: EdgeInsets.all(isMobile ? 16 : 20),
           child: Center(

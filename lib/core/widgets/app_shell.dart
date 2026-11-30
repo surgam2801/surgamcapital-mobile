@@ -13,12 +13,12 @@ class AppShell extends StatelessWidget {
     super.key,
     required this.body,
     this.maxWidth = 1120,
-    this.selectedNavigationIndex,
+    this.selectedTab,
   });
 
   final Widget body;
   final double maxWidth;
-  final int? selectedNavigationIndex;
+  final AppTab? selectedTab;
 
   @override
   Widget build(BuildContext context) {
@@ -41,119 +41,99 @@ class AppShell extends StatelessWidget {
         backgroundColor: AppColors.surface,
         actions: const [AppAuthActions()],
       ),
-      body: AppAdaptiveBody(
-        selectedIndex: selectedNavigationIndex ?? -1,
-        child: content,
-      ),
+      body: AppAdaptiveBody(selectedTab: selectedTab, child: content),
     );
   }
 }
+
+/// Bottom-bar / rail destinations. Signed-out and signed-in users see a
+/// different set of four.
+enum AppTab { home, explore, portfolio, goals, learn, profile }
 
 class AppAdaptiveBody extends ConsumerWidget {
   const AppAdaptiveBody({
     super.key,
     required this.child,
-    required this.selectedIndex,
+    this.selectedTab,
     this.bottomAction,
   });
 
   final Widget child;
-  final int selectedIndex;
+
+  /// Highlighted destination; null when the screen is not a tab.
+  final AppTab? selectedTab;
   final Widget? bottomAction;
 
-  static const _signedInRoutes = [
-    AppRoutes.explore,
-    AppRoutes.portfolio,
-    AppRoutes.calculators,
-    AppRoutes.dashboard,
+  static const _publicTabs = [
+    AppTab.home,
+    AppTab.explore,
+    AppTab.goals,
+    AppTab.learn,
   ];
 
-  static const _publicRoutes = [
-    AppRoutes.landing,
-    AppRoutes.explore,
-    AppRoutes.calculators,
-    AppRoutes.education,
+  static const _signedInTabs = [
+    AppTab.explore,
+    AppTab.portfolio,
+    AppTab.goals,
+    AppTab.profile,
   ];
 
-  static const _signedInDestinations = [
-    NavigationDestination(
-      key: ValueKey('app-nav-explore'),
-      icon: Icon(Icons.search_rounded),
-      selectedIcon: Icon(Icons.search_rounded),
-      label: 'Explore',
-    ),
-    NavigationDestination(
-      key: ValueKey('app-nav-portfolio'),
-      icon: Icon(Icons.business_center_outlined),
-      selectedIcon: Icon(Icons.business_center_rounded),
-      label: 'Portfolio',
-    ),
-    NavigationDestination(
-      key: ValueKey('app-nav-goals'),
-      icon: Icon(Icons.calculate_outlined),
-      selectedIcon: Icon(Icons.calculate_rounded),
-      label: 'Goals',
-    ),
-    NavigationDestination(
-      key: ValueKey('app-nav-profile'),
-      icon: Icon(Icons.person_outline_rounded),
-      selectedIcon: Icon(Icons.person_rounded),
-      label: 'Profile',
-    ),
-  ];
+  static const _routes = {
+    AppTab.home: AppRoutes.landing,
+    AppTab.explore: AppRoutes.explore,
+    AppTab.portfolio: AppRoutes.portfolio,
+    AppTab.goals: AppRoutes.calculators,
+    AppTab.learn: AppRoutes.education,
+    AppTab.profile: AppRoutes.dashboard,
+  };
 
-  static const _publicDestinations = [
-    NavigationDestination(
+  static const _destinations = {
+    AppTab.home: NavigationDestination(
       key: ValueKey('app-nav-home'),
       icon: Icon(Icons.home_outlined),
       selectedIcon: Icon(Icons.home_rounded),
       label: 'Home',
     ),
-    NavigationDestination(
+    AppTab.explore: NavigationDestination(
       key: ValueKey('app-nav-explore'),
       icon: Icon(Icons.search_rounded),
-      selectedIcon: Icon(Icons.search_rounded),
       label: 'Explore',
     ),
-    NavigationDestination(
+    AppTab.portfolio: NavigationDestination(
+      key: ValueKey('app-nav-portfolio'),
+      icon: Icon(Icons.business_center_outlined),
+      selectedIcon: Icon(Icons.business_center_rounded),
+      label: 'Portfolio',
+    ),
+    AppTab.goals: NavigationDestination(
       key: ValueKey('app-nav-goals'),
       icon: Icon(Icons.calculate_outlined),
       selectedIcon: Icon(Icons.calculate_rounded),
       label: 'Goals',
     ),
-    NavigationDestination(
+    AppTab.learn: NavigationDestination(
       key: ValueKey('app-nav-learn'),
       icon: Icon(Icons.school_outlined),
       selectedIcon: Icon(Icons.school_rounded),
       label: 'Learn',
     ),
-  ];
+    AppTab.profile: NavigationDestination(
+      key: ValueKey('app-nav-profile'),
+      icon: Icon(Icons.person_outline_rounded),
+      selectedIcon: Icon(Icons.person_rounded),
+      label: 'Profile',
+    ),
+  };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isAuthenticated = ref.watch(authenticatedProvider);
-    final routes = isAuthenticated ? _signedInRoutes : _publicRoutes;
-    final destinations = isAuthenticated
-        ? _signedInDestinations
-        : _publicDestinations;
-    final currentIndex = isAuthenticated
-        ? selectedIndex
-        : switch (selectedIndex) {
-            -2 => 0,
-            -3 => 3,
-            0 => 1,
-            2 => 2,
-            _ => -1,
-          };
-    final railIndex = currentIndex >= 0 && currentIndex < destinations.length
-        ? currentIndex
-        : null;
-    final mobileIndex = railIndex ?? 0;
+    final tabs = ref.watch(authenticatedProvider) ? _signedInTabs : _publicTabs;
+    final destinations = [for (final tab in tabs) _destinations[tab]!];
+    final index = tabs.indexWhere((tab) => tab == selectedTab);
+    final railIndex = index < 0 ? null : index;
 
     void navigate(int index) {
-      if (index >= 0 && index < routes.length && index != currentIndex) {
-        context.go(routes[index]);
-      }
+      if (index != railIndex) context.go(_routes[tabs[index]]!);
     }
 
     return LayoutBuilder(
@@ -180,7 +160,8 @@ class AppAdaptiveBody extends ConsumerWidget {
                   for (final destination in destinations)
                     NavigationRailDestination(
                       icon: destination.icon,
-                      selectedIcon: destination.selectedIcon,
+                      selectedIcon:
+                          destination.selectedIcon ?? destination.icon,
                       label: Text(destination.label),
                     ),
                 ],
@@ -204,7 +185,7 @@ class AppAdaptiveBody extends ConsumerWidget {
             Expanded(child: child),
             ?bottomAction,
             NavigationBar(
-              selectedIndex: mobileIndex,
+              selectedIndex: railIndex ?? 0,
               onDestinationSelected: navigate,
               destinations: destinations,
             ),

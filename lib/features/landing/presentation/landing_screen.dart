@@ -32,7 +32,7 @@ class LandingScreen extends ConsumerWidget {
         ],
       ),
       body: AppAdaptiveBody(
-        selectedIndex: -2,
+        selectedTab: AppTab.home,
         child: SingleChildScrollView(
           child: Center(
             child: ConstrainedBox(

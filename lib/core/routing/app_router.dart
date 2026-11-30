@@ -33,38 +33,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) async {
       final path = state.uri.path;
       final isLanding = path == AppRoutes.landing;
-      final protected =
+      final isProtected =
           path == AppRoutes.dashboard ||
           path == AppRoutes.onboarding ||
           path == AppRoutes.watchlist ||
           path.startsWith(AppRoutes.portfolio);
-      if (isLanding && ref.read(authenticatedProvider)) {
-        return AppRoutes.portfolio;
-      }
-      if (isLanding && !ref.read(authenticatedProvider)) {
-        try {
-          final hasTokens = await ref.read(tokenStorageProvider).hasTokens();
-          if (hasTokens) {
-            ref.read(authenticatedProvider.notifier).authenticated();
-            return AppRoutes.portfolio;
-          }
-        } catch (_) {
-          return null;
-        }
-      }
-      if (protected && !ref.read(authenticatedProvider)) {
-        try {
-          final hasTokens = await ref.read(tokenStorageProvider).hasTokens();
-          if (hasTokens) {
-            ref.read(authenticatedProvider.notifier).authenticated();
-            return null;
-          }
-        } catch (_) {
-          return AppRoutes.login;
-        }
-        return AppRoutes.login;
-      }
-      return null;
+      if (!isLanding && !isProtected) return null;
+
+      final signedIn =
+          ref.read(authenticatedProvider) || await _restoreSession(ref);
+      if (isLanding) return signedIn ? AppRoutes.portfolio : null;
+      return signedIn ? null : AppRoutes.login;
     },
     routes: [
       GoRoute(
@@ -317,7 +296,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         actions: const [AppAuthActions()],
       ),
       body: AppAdaptiveBody(
-        selectedIndex: -1,
         child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -338,3 +316,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   ref.onDispose(router.dispose);
   return router;
 });
+
+/// Marks the user signed in when tokens from an earlier session are stored.
+Future<bool> _restoreSession(Ref ref) async {
+  try {
+    if (!await ref.read(tokenStorageProvider).hasTokens()) return false;
+  } catch (_) {
+    return false;
+  }
+  ref.read(authenticatedProvider.notifier).authenticated();
+  return true;
+}

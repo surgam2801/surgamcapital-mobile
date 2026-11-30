@@ -195,7 +195,7 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
         ),
       ),
       body: AppAdaptiveBody(
-        selectedIndex: 2,
+        selectedTab: AppTab.goals,
         bottomAction: _isGoal ? _goalActions(context) : null,
         child: body,
       ),

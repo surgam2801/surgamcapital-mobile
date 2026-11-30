@@ -61,7 +61,7 @@ class _InvestorDashboardScreenState
         ],
       ),
       body: AppAdaptiveBody(
-        selectedIndex: 3,
+        selectedTab: AppTab.profile,
         child: SingleChildScrollView(
           padding: EdgeInsets.all(isMobile ? 16 : 20),
           child: Center(

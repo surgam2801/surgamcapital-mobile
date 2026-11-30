@@ -35,7 +35,6 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
       actions: const [AppAuthActions()],
     ),
     body: AppAdaptiveBody(
-      selectedIndex: -1,
       child: FutureBuilder<List<MutualFundScheme>>(
         future: _watchlist,
         builder: (context, snapshot) {

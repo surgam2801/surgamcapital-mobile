@@ -165,7 +165,7 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
         ],
       ),
       body: AppAdaptiveBody(
-        selectedIndex: 0,
+        selectedTab: AppTab.explore,
         child: _subCategory == null && _search.text.trim().isEmpty
             ? _browseCategoriesView(isMobile)
             : _schemeResultsView(isMobile, comparison),

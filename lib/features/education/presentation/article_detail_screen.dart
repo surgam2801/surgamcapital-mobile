@@ -17,7 +17,7 @@ class ArticleDetailScreen extends ConsumerWidget {
     final isMobile = AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width);
     final repository = ref.watch(educationRepositoryProvider);
     return AppShell(
-      selectedNavigationIndex: -3,
+      selectedTab: AppTab.learn,
       body: FutureBuilder(
         future: repository.getArticle(slug),
         builder: (context, snapshot) {

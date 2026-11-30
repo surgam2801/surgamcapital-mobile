@@ -29,7 +29,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
         actions: const [AppAuthActions()],
       ),
       body: AppAdaptiveBody(
-        selectedIndex: 1,
+        selectedTab: AppTab.portfolio,
         child: SingleChildScrollView(
           padding: EdgeInsets.all(isMobile ? 16 : 20),
           child: Center(
@@ -254,7 +254,7 @@ class PortfolioFeatureScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(title), actions: const [AppAuthActions()]),
       body: AppAdaptiveBody(
-        selectedIndex: 1,
+        selectedTab: AppTab.portfolio,
         child: Center(
           child: SingleChildScrollView(
             padding: EdgeInsets.all(

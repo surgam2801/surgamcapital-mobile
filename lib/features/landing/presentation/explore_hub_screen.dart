@@ -19,7 +19,7 @@ class ExploreHubScreen extends StatelessWidget {
       actions: const [AppAuthActions()],
     ),
     body: AppAdaptiveBody(
-      selectedIndex: 0,
+      selectedTab: AppTab.explore,
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1050),

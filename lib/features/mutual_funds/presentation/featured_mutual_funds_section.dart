@@ -19,10 +19,9 @@ class FeaturedMutualFundsSection extends ConsumerWidget {
       children: [
         Text(
           'Featured mutual funds',
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-          ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 4),
         featured.when(
@@ -62,7 +61,6 @@ class FeaturedMutualFundsSection extends ConsumerWidget {
                   note,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: AppColors.secondaryText,
-                    fontSize: 10,
                   ),
                 ),
                 const SizedBox(height: 6),

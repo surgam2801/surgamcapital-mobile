@@ -1,8 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:surgam_capital/core/theme/app_colors.dart';
 import 'package:surgam_capital/core/theme/app_theme.dart';
 
 void main() {
+  test('shared text roles follow the Goals-page typography palette', () {
+    final theme = AppTheme.light;
+    final textTheme = theme.textTheme;
+
+    expect(textTheme.titleSmall?.fontSize, 14);
+    expect(textTheme.labelLarge?.fontSize, 14);
+    expect(textTheme.labelMedium?.fontSize, 12);
+    expect(textTheme.labelSmall?.fontSize, 12);
+    expect(textTheme.titleSmall?.fontFamily, startsWith('Inter'));
+    expect(textTheme.bodyMedium?.fontFamily, startsWith('Inter'));
+    expect(textTheme.headlineSmall?.color, AppColors.navy);
+    expect(textTheme.bodyMedium?.color, AppColors.primaryText);
+    expect(textTheme.bodySmall?.color, AppColors.secondaryText);
+  });
+
   test('mobile text theme reduces headings and tightens line spacing', () {
     const baseline = TextTheme(
       headlineLarge: TextStyle(fontSize: 36),

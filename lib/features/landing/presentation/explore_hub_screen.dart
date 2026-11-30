@@ -41,16 +41,14 @@ class ExploreHubScreen extends StatelessWidget {
               TextField(
                 key: const ValueKey('explore-search'),
                 textInputAction: TextInputAction.search,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelSmall?.copyWith(fontSize: 11 * _exploreScale),
+                style: Theme.of(context).textTheme.bodyMedium,
                 onSubmitted: (query) {
                   final value = query.trim();
                   if (value.isNotEmpty) {
                     context.push(AppRoutes.schemeDiscovery, extra: value);
                   }
                 },
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   hintText: 'Search mutual funds or schemes',
                   isDense: true,
                   prefixIcon: Icon(
@@ -65,7 +63,7 @@ class ExploreHubScreen extends StatelessWidget {
                     horizontal: 10 * _exploreScale,
                     vertical: 7 * _exploreScale,
                   ),
-                  hintStyle: TextStyle(fontSize: 10 * _exploreScale),
+                  hintStyle: Theme.of(context).textTheme.bodyMedium,
                   filled: true,
                   fillColor: Colors.white,
                 ),

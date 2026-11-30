@@ -91,8 +91,22 @@ class AppTheme {
               fontWeight: FontWeight.w600,
               color: AppColors.navy,
             ),
-            bodyLarge: GoogleFonts.inter(fontSize: 16, height: 1.55),
-            bodyMedium: GoogleFonts.inter(fontSize: 14, height: 1.5),
+            titleSmall: GoogleFonts.inter(
+              fontSize: 14,
+              height: 1.35,
+              fontWeight: FontWeight.w600,
+              color: AppColors.navy,
+            ),
+            bodyLarge: GoogleFonts.inter(
+              fontSize: 16,
+              height: 1.55,
+              color: AppColors.primaryText,
+            ),
+            bodyMedium: GoogleFonts.inter(
+              fontSize: 14,
+              height: 1.5,
+              color: AppColors.primaryText,
+            ),
             bodySmall: GoogleFonts.inter(
               fontSize: 12,
               height: 1.45,
@@ -101,19 +115,31 @@ class AppTheme {
             labelLarge: GoogleFonts.inter(
               fontSize: 14,
               fontWeight: FontWeight.w600,
+              color: AppColors.primaryText,
+            ),
+            labelMedium: GoogleFonts.inter(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: AppColors.primaryText,
+            ),
+            labelSmall: GoogleFonts.inter(
+              fontSize: 12,
+              height: 1.35,
+              fontWeight: FontWeight.w500,
+              color: AppColors.secondaryText,
             ),
           ),
     );
 
     return base.copyWith(
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.primaryText,
         elevation: 0,
         centerTitle: false,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        titleTextStyle: TextStyle(
+        titleTextStyle: GoogleFonts.inter(
           color: AppColors.navy,
           fontSize: 18,
           fontWeight: FontWeight.w600,
@@ -155,7 +181,10 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          textStyle: GoogleFonts.inter(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -167,7 +196,10 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
-          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+          textStyle: GoogleFonts.inter(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
       listTileTheme: const ListTileThemeData(
@@ -198,7 +230,10 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          textStyle: GoogleFonts.inter(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -225,7 +260,11 @@ class AppTheme {
       chipTheme: base.chipTheme.copyWith(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         side: const BorderSide(color: AppColors.border),
-        labelStyle: const TextStyle(color: AppColors.navy),
+        labelStyle: GoogleFonts.inter(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: AppColors.navy,
+        ),
         selectedColor: AppColors.blue.withValues(alpha: .1),
         showCheckmark: false,
       ),
@@ -234,7 +273,7 @@ class AppTheme {
         indicatorColor: AppColors.blue.withValues(alpha: .12),
         elevation: 0,
         labelTextStyle: WidgetStateProperty.resolveWith(
-          (states) => TextStyle(
+          (states) => GoogleFonts.inter(
             fontSize: 12,
             fontWeight: states.contains(WidgetState.selected)
                 ? FontWeight.w600
@@ -249,11 +288,11 @@ class AppTheme {
         unselectedIconTheme: const IconThemeData(
           color: AppColors.secondaryText,
         ),
-        selectedLabelTextStyle: const TextStyle(
+        selectedLabelTextStyle: GoogleFonts.inter(
           color: AppColors.navy,
           fontWeight: FontWeight.w600,
         ),
-        unselectedLabelTextStyle: const TextStyle(
+        unselectedLabelTextStyle: GoogleFonts.inter(
           color: AppColors.secondaryText,
         ),
       ),

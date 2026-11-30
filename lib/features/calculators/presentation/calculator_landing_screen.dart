@@ -43,22 +43,23 @@ class CalculatorLandingScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'PLAN WITH CLARITY',
-                          style: TextStyle(
-                            color: Color(0xFFA8DED0),
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.1,
-                          ),
+                          style: Theme.of(context).textTheme.labelMedium
+                              ?.copyWith(
+                                color: const Color(0xFFA8DED0),
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.1,
+                              ),
                         ),
                         const SizedBox(height: 6),
                         Text(
                           'Plan Your Investments',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: isMobile ? 22 : 24,
-                            fontWeight: FontWeight.w800,
-                          ),
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                              ),
                         ),
                         const SizedBox(height: 10),
                         const _FreeAccessBadge(),

@@ -309,9 +309,8 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
                 children: [
                   Text(
                     'Current value · SAMPLE DATA',
-                    style: TextStyle(
-                      color: Color(0xFFDCEDEA),
-                      fontSize: _isMobile ? 12 : 13,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: const Color(0xFFDCEDEA),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -320,12 +319,12 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       _money(summary.currentValue),
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: _isMobile ? 30 : 34,
-                        height: 1.1,
-                        fontWeight: FontWeight.w800,
-                      ),
+                      style: Theme.of(context).textTheme.headlineMedium
+                          ?.copyWith(
+                            color: Colors.white,
+                            height: 1.1,
+                            fontWeight: FontWeight.w800,
+                          ),
                     ),
                   ),
                 ],
@@ -357,7 +356,9 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
           'Updated ${summary.lastUpdated.day.toString().padLeft(2, '0')} '
           '${_month(summary.lastUpdated.month)} ${summary.lastUpdated.year}. '
           '*XIRR is an illustrative demo assumption, not computed performance.',
-          style: const TextStyle(color: Color(0xFFDCE5EF), fontSize: 11),
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: const Color(0xFFDCE5EF)),
         ),
       ],
     ),
@@ -376,7 +377,9 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: Color(0xFFDCEDEA), fontSize: 11),
+          style: Theme.of(
+            context,
+          ).textTheme.labelSmall?.copyWith(color: const Color(0xFFDCEDEA)),
         ),
         SizedBox(height: _isMobile ? 3 : 4),
         FittedBox(
@@ -384,9 +387,8 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
           alignment: Alignment.centerLeft,
           child: Text(
             value,
-            style: TextStyle(
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
               color: Colors.white,
-              fontSize: _isMobile ? 15 : 16,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -423,10 +425,9 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
                   semanticsLabel:
                       '${_showXirr ? 'XIRR' : 'Absolute return'} $value percent. '
                       'Tap to switch return type.',
-                  style: const TextStyle(
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.w700,
-                    fontSize: 12,
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -486,9 +487,9 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
         SizedBox(height: _isMobile ? 6 : 8),
         _advisorDetail(Icons.email_outlined, 'rahul.kumar@example.invalid'),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'Fictional sample contact details; not a real advisor.',
-          style: TextStyle(color: AppColors.secondaryText, fontSize: 11),
+          style: Theme.of(context).textTheme.bodySmall,
         ),
       ],
     ),
@@ -503,7 +504,7 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 13),
+          style: Theme.of(context).textTheme.bodyMedium,
         ),
       ),
     ],
@@ -549,9 +550,9 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
             ],
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Demo chart values are interpolated to match the sample summary.',
-            style: TextStyle(color: AppColors.secondaryText, fontSize: 11),
+            style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
       ),
@@ -874,9 +875,9 @@ class _DemoPortfolioFeatureScreenState
           ],
         ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           '*Holding XIRR values are illustrative placeholders, not actual cash-flow calculations.',
-          style: TextStyle(color: AppColors.secondaryText, fontSize: 11),
+          style: Theme.of(context).textTheme.bodySmall,
         ),
       ],
     );
@@ -1124,9 +1125,8 @@ class _HoldingTile extends StatelessWidget {
           ),
           Text(
             '${holding.returnPercent.toStringAsFixed(2)}% · ${_money(holding.gain)}',
-            style: TextStyle(
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
               color: holding.gain >= 0 ? AppColors.success : AppColors.error,
-              fontSize: 12,
             ),
           ),
         ],
@@ -1179,11 +1179,7 @@ class _DemoHeaderBadge extends StatelessWidget {
     ),
     child: const Text(
       'SAMPLE',
-      style: TextStyle(
-        color: Color(0xFF805400),
-        fontWeight: FontWeight.w800,
-        fontSize: 11,
-      ),
+      style: TextStyle(color: Color(0xFF805400), fontWeight: FontWeight.w800),
     ),
   );
 }
@@ -1204,7 +1200,9 @@ class _DemoDisclaimer extends StatelessWidget {
       ),
       child: Text(
         'Sample portfolio only. All scheme names, folios, units, transactions, NAVs and returns shown here are fictional examples. Values are not connected to investor records or live market data. Sample actions never submit real investment orders.',
-        style: TextStyle(fontSize: 12, height: isMobile ? 1.35 : 1.4),
+        style: Theme.of(
+          context,
+        ).textTheme.bodySmall?.copyWith(height: isMobile ? 1.35 : 1.4),
       ),
     );
   }

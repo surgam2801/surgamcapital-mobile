@@ -92,9 +92,8 @@ class LandingScreen extends ConsumerWidget {
                                           overflow: TextOverflow.ellipsis,
                                           style: Theme.of(context)
                                               .textTheme
-                                              .titleSmall
+                                              .labelLarge
                                               ?.copyWith(
-                                                fontSize: isMobile ? 12 : 14,
                                                 fontWeight: FontWeight.w700,
                                               ),
                                         ),
@@ -108,13 +107,12 @@ class LandingScreen extends ConsumerWidget {
                                               .bodySmall
                                               ?.copyWith(
                                                 color: AppColors.secondaryText,
-                                                fontSize: isMobile ? 11 : 12,
                                                 height: 1.15,
                                               ),
                                         ),
                                         TextButton(
                                           style: TextButton.styleFrom(
-                                            minimumSize: const Size(0, 20),
+                                            minimumSize: const Size(0, 16),
                                             padding: const EdgeInsets.symmetric(
                                               horizontal: 6,
                                             ),
@@ -223,24 +221,24 @@ class _HeroSection extends StatelessWidget {
             children: [
               Text(
                 'Invest with Clarity.\nGrow with Confidence.',
-                style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                  color: Colors.white,
-                  fontSize: isMobile
-                      ? 26
-                      : isWide
-                      ? 36
-                      : 28,
-                  height: isMobile ? 1.1 : 1.15,
-                ),
+                style:
+                    (isMobile
+                            ? Theme.of(context).textTheme.headlineSmall
+                            : isWide
+                            ? Theme.of(context).textTheme.headlineLarge
+                            : Theme.of(context).textTheme.headlineMedium)
+                        ?.copyWith(
+                          color: Colors.white,
+                          height: isMobile ? 1.1 : 1.15,
+                        ),
               ),
               SizedBox(height: isMobile ? 10 : 14),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 550),
                 child: Text(
                   'Explore mutual funds, understand your options and take informed steps towards your financial goals with Surgam Capital.',
-                  style: TextStyle(
-                    color: Color(0xFFDCE5EF),
-                    fontSize: isMobile ? 15 : 16,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: const Color(0xFFDCE5EF),
                     height: isMobile ? 1.4 : 1.6,
                   ),
                 ),
@@ -332,7 +330,7 @@ class _HeroSection extends StatelessWidget {
                             size: 150,
                           ),
                         ),
-                        const Column(
+                        Column(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -344,19 +342,14 @@ class _HeroSection extends StatelessWidget {
                             SizedBox(height: 20),
                             Text(
                               'Research. Learn. Decide.',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 22,
-                                fontWeight: FontWeight.w600,
-                              ),
+                              style: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(color: Colors.white),
                             ),
                             SizedBox(height: 8),
                             Text(
                               'Clear information for every step.',
-                              style: TextStyle(
-                                color: Color(0xFFDCE5EF),
-                                fontSize: 14,
-                              ),
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(color: const Color(0xFFDCE5EF)),
                             ),
                           ],
                         ),
@@ -438,7 +431,6 @@ class _InfoCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontSize: isMobile ? 12 : 14,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -450,9 +442,8 @@ class _InfoCard extends StatelessWidget {
               body,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: AppColors.secondaryText,
-                fontSize: isMobile ? 10 : 12,
                 height: 1.2,
               ),
             ),
@@ -499,9 +490,11 @@ class _RiskFooter extends StatelessWidget {
             ],
           ),
           SizedBox(height: isMobile ? 12 : 16),
-          const Text(
+          Text(
             '© 2026 Surgam Capital',
-            style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 12),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: const Color(0xFFCBD5E1)),
           ),
         ],
       ),

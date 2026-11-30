@@ -132,11 +132,11 @@ void main() {
     expect(find.text('Expense 1.6%'), findsOneWidget);
     expect(find.text('Min SIP ₹500'), findsOneWidget);
     final schemeName = tester.widget<Text>(find.text('Sample Flexi Cap Fund'));
-    expect(schemeName.style?.fontSize, 13);
+    expect(schemeName.style?.fontSize, 14);
     final metric = tester.widget<Text>(find.text('3Y 16.1%'));
     final metricSpans = (metric.textSpan! as TextSpan).children!;
-    expect(metricSpans.first.style?.fontSize, 10);
-    expect(metricSpans.last.style?.fontSize, 10);
+    expect(metricSpans.first.style?.fontSize, 11);
+    expect(metricSpans.last.style?.fontSize, 11);
     expect(tester.takeException(), isNull);
   });
 
@@ -974,7 +974,13 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Unable to load schemes.'), findsOneWidget);
-    expect(find.text('Large Cap'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text('Large Cap'),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -1176,7 +1182,13 @@ void main() {
     expect(find.text('Welcome to your investor home'), findsOneWidget);
     await tester.tap(find.text('Explore mutual funds'));
     await tester.pumpAndSettle();
-    expect(find.text('Mutual Funds'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text('Mutual Funds'),
+      ),
+      findsOneWidget,
+    );
     expect(find.byKey(const ValueKey('browse-group-Equity')), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();

@@ -227,8 +227,7 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
                     _schemeClass == null
                         ? 'Browse mutual fund categories'
                         : '$_schemeClass categories',
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontSize: 15,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -496,7 +495,6 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
                 child: Text(
                   isDisabled ? '$value · Soon' : value,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    fontSize: 10,
                     fontWeight: FontWeight.w600,
                     color: isSelected
                         ? Colors.white
@@ -523,10 +521,9 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
     ),
     child: Text(
       '${_schemeClass!} fund browsing is coming soon.',
-      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-        fontSize: 11,
-        color: AppColors.secondaryText,
-      ),
+      style: Theme.of(
+        context,
+      ).textTheme.bodySmall?.copyWith(color: AppColors.secondaryText),
     ),
   );
 
@@ -539,9 +536,7 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
           key: const ValueKey('scheme-search'),
           controller: _search,
           textInputAction: TextInputAction.search,
-          style: Theme.of(
-            context,
-          ).textTheme.labelSmall?.copyWith(fontSize: 11 * _exploreScale),
+          style: Theme.of(context).textTheme.bodyMedium,
           onChanged: _scheduleSearch,
           decoration: InputDecoration(
             hintText: 'Search scheme, AMC, category or scheme code',
@@ -560,9 +555,7 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
               horizontal: 10 * _exploreScale,
               vertical: 7 * _exploreScale,
             ),
-            hintStyle: Theme.of(
-              context,
-            ).textTheme.labelSmall?.copyWith(fontSize: 10 * _exploreScale),
+            hintStyle: Theme.of(context).textTheme.bodyMedium,
             suffixIconConstraints: const BoxConstraints(
               minWidth: 32 * _exploreScale,
               minHeight: 32 * _exploreScale,

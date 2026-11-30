@@ -41,7 +41,8 @@ void main() {
         expect(scheme.latestNavDate, '2026-11-20');
         expect(scheme.dataSource, 'AMFI (captured sample)');
         expect(scheme.mockData, isFalse);
-        expect(scheme.expenseRatio, isNull);
+        expect(scheme.financialStatsAreMock, isTrue);
+        expect(scheme.expenseRatio, 0.49);
       },
     );
 

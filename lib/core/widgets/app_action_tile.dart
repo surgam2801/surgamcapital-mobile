@@ -42,7 +42,7 @@ class AppActionTile extends StatelessWidget {
           padding: compact
               ? const EdgeInsets.symmetric(
                   horizontal: 6 * _compactScale,
-                  vertical: 4 * _compactScale,
+                  vertical: 2 * _compactScale,
                 )
               : EdgeInsets.all(
                   AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width)
@@ -76,25 +76,21 @@ class AppActionTile extends StatelessWidget {
                             title,
                             maxLines: status == null ? 2 : 1,
                             overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.labelSmall
-                                ?.copyWith(
-                                  fontSize: 9 * _compactScale,
-                                  height: 1.05,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.primaryText,
-                                ),
+                            style: Theme.of(context).textTheme.labelLarge
+                                ?.copyWith(height: status == null ? null : 1),
                           ),
                           if (status != null)
-                            Text(
-                              status!,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.labelSmall
-                                  ?.copyWith(
-                                    fontSize: 8 * _compactScale,
-                                    height: 1,
-                                    color: AppColors.secondaryText,
-                                  ),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                status!,
+                                maxLines: 1,
+                                softWrap: false,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.labelSmall
+                                    ?.copyWith(fontSize: 11, height: 1),
+                              ),
                             ),
                         ],
                       ),

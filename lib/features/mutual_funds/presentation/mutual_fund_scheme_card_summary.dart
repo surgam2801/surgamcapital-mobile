@@ -28,9 +28,8 @@ class MutualFundSchemeCardSummary extends StatelessWidget {
                 scheme.schemeName,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: textTheme.labelMedium?.copyWith(
+                style: textTheme.labelLarge?.copyWith(
                   color: AppColors.primaryText,
-                  fontSize: 13,
                   height: 1.1,
                   fontWeight: FontWeight.w700,
                 ),
@@ -48,7 +47,6 @@ class MutualFundSchemeCardSummary extends StatelessWidget {
                   'Core Pick',
                   style: textTheme.labelSmall?.copyWith(
                     color: AppColors.success,
-                    fontSize: 10,
                     height: 1,
                     fontWeight: FontWeight.w700,
                   ),
@@ -64,7 +62,6 @@ class MutualFundSchemeCardSummary extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: textTheme.labelSmall?.copyWith(
             color: AppColors.secondaryText,
-            fontSize: 11,
             height: 1.1,
           ),
         ),
@@ -95,7 +92,7 @@ class MutualFundSchemeCardSummary extends StatelessWidget {
           text: '$label ',
           style: const TextStyle(
             color: AppColors.secondaryText,
-            fontSize: 10,
+            fontSize: 11,
             height: 1,
           ),
         ),
@@ -103,7 +100,7 @@ class MutualFundSchemeCardSummary extends StatelessWidget {
           text: value,
           style: const TextStyle(
             color: AppColors.primaryText,
-            fontSize: 10,
+            fontSize: 11,
             height: 1,
             fontWeight: FontWeight.w700,
           ),

@@ -173,9 +173,8 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: _isGoal
-              ? const TextStyle(
+              ? Theme.of(context).appBarTheme.titleTextStyle?.copyWith(
                   color: _goalText,
-                  fontSize: 20,
                   fontWeight: FontWeight.w700,
                 )
               : null,
@@ -722,9 +721,8 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
                       ? monthlyAmount
                       : corpus,
                 ),
-                style: TextStyle(
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                   color: _isGoal ? _goalText : Colors.white,
-                  fontSize: isMobile ? 26 : 30,
                   height: isMobile ? 1.1 : null,
                   fontWeight: FontWeight.w800,
                 ),
@@ -1239,7 +1237,9 @@ class _ExactDisclaimer extends StatelessWidget {
       ),
       child: Text(
         'These calculations are illustrative estimates based on the assumptions entered. Actual mutual fund returns are market-linked and may be higher or lower. Past performance does not guarantee future returns. Mutual fund investments are subject to market risks. Please read all scheme-related documents carefully.',
-        style: TextStyle(fontSize: 12, height: isMobile ? 1.35 : 1.4),
+        style: Theme.of(
+          context,
+        ).textTheme.bodySmall?.copyWith(height: isMobile ? 1.35 : 1.4),
       ),
     );
   }

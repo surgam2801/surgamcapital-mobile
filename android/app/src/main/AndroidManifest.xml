@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="surgam_capital"
+        android:label="Surgam Capital"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

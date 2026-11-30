@@ -453,7 +453,7 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
     required ValueChanged<String> onSelected,
     Set<String> disabled = const {},
   }) => SizedBox(
-    height: 36,
+    height: 42,
     child: ListView.separated(
       key: ValueKey('$keyPrefix-tabs'),
       padding: EdgeInsets.symmetric(
@@ -467,45 +467,12 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
         final value = values[index];
         final isDisabled = disabled.contains(value);
         final isSelected = selected == value;
-        return Semantics(
+        return AppPillTab(
           key: ValueKey('$keyPrefix-tab-$value'),
-          button: true,
-          enabled: !isDisabled,
+          label: isDisabled ? '$value · Soon' : value,
+          semanticLabel: isDisabled ? '$value, coming soon' : value,
           selected: isSelected,
-          label: isDisabled ? '$value, coming soon' : value,
-          child: Material(
-            color: isSelected
-                ? AppColors.blue
-                : isDisabled
-                ? AppColors.background
-                : AppColors.surface,
-            shape: StadiumBorder(
-              side: BorderSide(
-                color: isSelected ? AppColors.blue : AppColors.border,
-              ),
-            ),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(24),
-              onTap: isDisabled ? null : () => onSelected(value),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 5,
-                ),
-                child: Text(
-                  isDisabled ? '$value · Soon' : value,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: isSelected
-                        ? Colors.white
-                        : isDisabled
-                        ? AppColors.secondaryText
-                        : AppColors.primaryText,
-                  ),
-                ),
-              ),
-            ),
-          ),
+          onTap: isDisabled ? null : () => onSelected(value),
         );
       },
     ),

@@ -21,12 +21,6 @@ class CalculatorToolScreen extends StatefulWidget {
 }
 
 class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
-  static const _goalTeal = Color(0xFF0B7068);
-  static const _goalText = Color(0xFF17302F);
-  static const _goalMutedText = Color(0xFF425C5A);
-  static const _goalBackground = Color(0xFFF4F7F6);
-  static const _goalSummaryBackground = Color(0xFFE7F3F1);
-
   late final TextEditingController _amount;
   late final TextEditingController _years;
   late final TextEditingController _rate;
@@ -160,10 +154,8 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
       },
     );
     return Scaffold(
-      backgroundColor: _isGoal ? _goalBackground : null,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        backgroundColor: _isGoal ? _goalBackground : null,
         leading: IconButton(
           tooltip: 'All goals and calculators',
           onPressed: () => context.go(AppRoutes.calculators),
@@ -173,12 +165,6 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
           _isGoal ? 'Plan a goal' : 'Investment calculators',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: _isGoal
-              ? Theme.of(context).appBarTheme.titleTextStyle?.copyWith(
-                  color: _goalText,
-                  fontWeight: FontWeight.w700,
-                )
-              : null,
         ),
         actions: [
           TextButton.icon(
@@ -212,15 +198,6 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
         child: OutlinedButton(
           key: const ValueKey('goal-ask-advisor'),
           onPressed: () => context.go(AppRoutes.contact),
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size.fromHeight(52),
-            foregroundColor: _goalTeal,
-            side: const BorderSide(color: _goalTeal, width: 1.4),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            textStyle: const TextStyle(fontWeight: FontWeight.w700),
-          ),
           child: const Text('Ask my advisor'),
         ),
       ),
@@ -278,31 +255,14 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
 
   Widget _toolTab(CalculatorToolOption option) {
     final selected = option.id == widget.calculatorId;
-    final selectedColor = _isGoal ? _goalTeal : AppColors.blue;
-    return Semantics(
-      key: ValueKey('calculator-tool-tab-${option.id}'),
-      button: true,
-      selected: selected,
-      label: option.title,
-      child: Material(
-        key: selected ? _selectedToolTabKey : null,
-        color: selected ? selectedColor : AppColors.surface,
-        shape: StadiumBorder(
-          side: BorderSide(color: selected ? selectedColor : AppColors.border),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(24),
-          onTap: () => _switchCalculator(option.id),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-            child: Text(
-              _toolTabLabel(option),
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: selected ? Colors.white : AppColors.primaryText,
-              ),
-            ),
-          ),
-        ),
+    return KeyedSubtree(
+      key: selected ? _selectedToolTabKey : null,
+      child: AppPillTab(
+        key: ValueKey('calculator-tool-tab-${option.id}'),
+        label: _toolTabLabel(option),
+        semanticLabel: option.title,
+        selected: selected,
+        onTap: () => _switchCalculator(option.id),
       ),
     );
   }
@@ -329,10 +289,10 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
         padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
         child: SliderTheme(
           data: SliderTheme.of(context).copyWith(
-            activeTrackColor: _goalTeal,
+            activeTrackColor: AppColors.blue,
             inactiveTrackColor: const Color(0xFFDCE9E7),
-            thumbColor: _goalTeal,
-            overlayColor: _goalTeal.withValues(alpha: .12),
+            thumbColor: AppColors.blue,
+            overlayColor: AppColors.blue.withValues(alpha: .12),
             trackHeight: 4,
             thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
             overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
@@ -394,24 +354,20 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (_isSip) ...[
-            SegmentedButton<bool>(
-              segments: const [
-                ButtonSegment(
-                  value: false,
-                  label: Text('Monthly amount'),
-                  icon: Icon(Icons.payments_outlined),
-                ),
-                ButtonSegment(
-                  value: true,
-                  label: Text('Target amount'),
-                  icon: Icon(Icons.flag_outlined),
-                ),
-              ],
-              selected: {_targetMode},
-              onSelectionChanged: (value) => setState(() {
-                _targetMode = value.first;
-                _amount.text = _targetMode ? '5000000' : '15000';
-              }),
+            SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<bool>(
+                segments: const [
+                  ButtonSegment(value: false, label: Text('Monthly amount')),
+                  ButtonSegment(value: true, label: Text('Target amount')),
+                ],
+                selected: {_targetMode},
+                showSelectedIcon: false,
+                onSelectionChanged: (value) => setState(() {
+                  _targetMode = value.first;
+                  _amount.text = _targetMode ? '5000000' : '15000';
+                }),
+              ),
             ),
             SizedBox(height: _verticalSpace(context, 18)),
             _sliderInput(
@@ -541,7 +497,7 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
                 label,
                 style: compact
                     ? const TextStyle(
-                        color: _goalText,
+                        color: AppColors.navy,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                       )
@@ -567,7 +523,7 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
                 ),
                 style: compact
                     ? const TextStyle(
-                        color: _goalText,
+                        color: AppColors.navy,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                       )
@@ -689,26 +645,21 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
       children: [
         Container(
           padding: EdgeInsets.all(isMobile ? 18 : 22),
-          decoration: _isGoal
-              ? BoxDecoration(
-                  color: _goalSummaryBackground,
-                  borderRadius: BorderRadius.circular(20),
-                )
-              : BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [AppColors.navy, Color(0xFF1E5961)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(20),
-                ),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [AppColors.navy, Color(0xFF1E5961)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(20),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 primaryLabel.toUpperCase(),
                 style: TextStyle(
-                  color: _isGoal ? _goalTeal : const Color(0xFFB5D9CE),
+                  color: const Color(0xFFB5D9CE),
                   letterSpacing: 1,
                   fontWeight: FontWeight.w700,
                 ),
@@ -723,7 +674,7 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
                       : corpus,
                 ),
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  color: _isGoal ? _goalText : Colors.white,
+                  color: Colors.white,
                   height: isMobile ? 1.1 : null,
                   fontWeight: FontWeight.w800,
                 ),
@@ -732,22 +683,20 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
                 SizedBox(height: _verticalSpace(context, 8)),
                 Text(
                   'Monthly SIP needed: ${formatInr(goalProjection.requiredMonthlySip)}',
-                  style: const TextStyle(color: _goalText),
+                  style: const TextStyle(color: Colors.white),
                 ),
               ],
               if (_isSip && !_targetMode) ...[
                 SizedBox(height: _verticalSpace(context, 8)),
                 Text(
                   'Monthly SIP: ${formatInr(monthlyAmount)}',
-                  style: TextStyle(color: _isGoal ? _goalText : Colors.white),
+                  style: const TextStyle(color: Colors.white),
                 ),
               ],
               SizedBox(height: _verticalSpace(context, 8)),
               Text(
                 'Illustration for $years years at ${annualReturn.toStringAsFixed(1)}% assumed annual return',
-                style: TextStyle(
-                  color: _isGoal ? _goalMutedText : const Color(0xFFE0EAF0),
-                ),
+                style: TextStyle(color: const Color(0xFFE0EAF0)),
               ),
             ],
           ),
@@ -757,16 +706,8 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
           spacing: 10,
           runSpacing: 10,
           children: [
-            _metric(
-              'Invested',
-              formatInr(invested),
-              _isGoal ? _goalText : AppColors.navy,
-            ),
-            _metric(
-              'Estimated gains',
-              formatInr(gains),
-              _isGoal ? _goalTeal : AppColors.blue,
-            ),
+            _metric('Invested', formatInr(invested), AppColors.navy),
+            _metric('Estimated gains', formatInr(gains), AppColors.blue),
             _metric(
               'Projected corpus',
               formatInr(corpus),

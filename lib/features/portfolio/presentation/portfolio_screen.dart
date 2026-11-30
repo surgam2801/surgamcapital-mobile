@@ -48,31 +48,24 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                   SizedBox(height: isMobile ? 10 : 12),
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
-                    child: SegmentedButton<String>(
-                      segments: const [
-                        ButtonSegment(
-                          value: 'Overview',
-                          label: Text('Overview'),
-                        ),
-                        ButtonSegment(
-                          value: 'Holdings',
-                          label: Text('Holdings'),
-                        ),
-                        ButtonSegment(value: 'SIPs', label: Text('SIPs')),
-                        ButtonSegment(value: 'Orders', label: Text('Orders')),
-                        ButtonSegment(
-                          value: 'Transactions',
-                          label: Text('Transactions'),
-                        ),
-                        ButtonSegment(
-                          value: 'Allocation',
-                          label: Text('Allocation'),
-                        ),
+                    child: Row(
+                      children: [
+                        for (final section in const [
+                          'Overview',
+                          'Holdings',
+                          'SIPs',
+                          'Orders',
+                          'Transactions',
+                          'Allocation',
+                        ]) ...[
+                          AppPillTab(
+                            label: section,
+                            selected: _section == section,
+                            onTap: () => setState(() => _section = section),
+                          ),
+                          const SizedBox(width: 8),
+                        ],
                       ],
-                      selected: {_section},
-                      showSelectedIcon: false,
-                      onSelectionChanged: (selected) =>
-                          setState(() => _section = selected.first),
                     ),
                   ),
                   SizedBox(height: isMobile ? 11 : 14),
@@ -259,8 +252,8 @@ class PortfolioFeatureScreen extends StatelessWidget {
           child: SingleChildScrollView(
             padding: EdgeInsets.all(
               AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width)
-                  ? 14
-                  : 16,
+                  ? 16
+                  : 20,
             ),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 760),

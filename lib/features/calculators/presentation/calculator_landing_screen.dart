@@ -5,6 +5,7 @@ import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_action_tile.dart';
+import '../../../core/widgets/app_financial_widgets.dart';
 import '../../../core/widgets/app_shell.dart';
 import 'calculator_tool_catalog.dart';
 
@@ -29,42 +30,12 @@ class CalculatorLandingScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.all(isMobile ? 14 : 18),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [AppColors.navy, Color(0xFF1F5365)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(22),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'PLAN WITH CLARITY',
-                          style: Theme.of(context).textTheme.labelMedium
-                              ?.copyWith(
-                                color: const Color(0xFFA8DED0),
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1.1,
-                              ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Plan Your Investments',
-                          style: Theme.of(context).textTheme.headlineSmall
-                              ?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                              ),
-                        ),
-                        const SizedBox(height: 10),
-                        const _FreeAccessBadge(),
-                      ],
-                    ),
+                  const AppSpotlightPanel(
+                    eyebrow: 'Plan with clarity',
+                    title: 'Plan your investments',
+                    description: 'Free to use · No account required.',
+                    icon: Icons.calculate_rounded,
+                    compact: true,
                   ),
                   SizedBox(height: isMobile ? 16 : 20),
                   _section(
@@ -103,19 +74,7 @@ class CalculatorLandingScreen extends StatelessWidget {
   }) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(title, style: Theme.of(context).textTheme.headlineSmall),
-      SizedBox(
-        height: AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width)
-            ? 3
-            : 4,
-      ),
-      if (subtitle != null)
-        Text(subtitle, style: Theme.of(context).textTheme.bodyMedium),
-      SizedBox(
-        height: AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width)
-            ? 8
-            : 10,
-      ),
+      AppSectionHeading(title: title, subtitle: subtitle),
       LayoutBuilder(
         builder: (context, constraints) {
           final columns = constraints.maxWidth >= 900
@@ -237,32 +196,6 @@ class _CalculatorTile extends StatelessWidget {
       ),
     );
   }
-}
-
-class _FreeAccessBadge extends StatelessWidget {
-  const _FreeAccessBadge();
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: .12),
-      borderRadius: BorderRadius.circular(99),
-    ),
-    child: const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child: Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 6,
-        children: [
-          Icon(Icons.lock_open_rounded, color: Color(0xFFA8DED0), size: 16),
-          Text(
-            'Free to use · No account required',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-          ),
-        ],
-      ),
-    ),
-  );
 }
 
 class _IllustrationDisclaimer extends StatelessWidget {

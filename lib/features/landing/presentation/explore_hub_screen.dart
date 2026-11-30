@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/routing/app_routes.dart';
 import '../../../core/widgets/app_action_tile.dart';
-import '../../../core/theme/app_colors.dart';
+
 import '../../../core/widgets/app_shell.dart';
 import '../../mutual_funds/presentation/featured_mutual_funds_section.dart';
 
@@ -24,20 +24,12 @@ class ExploreHubScreen extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1050),
           child: ListView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(16),
             children: [
-              Text(
-                'Explore investment options',
-                style: Theme.of(context).textTheme.headlineSmall,
+              const AppPageHeader(
+                title: 'Explore investment options',
+                subtitle: 'Browse research and learn about available products.',
               ),
-              const SizedBox(height: 8),
-              Text(
-                'Browse research and learn about available products.',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.secondaryText,
-                ),
-              ),
-              const SizedBox(height: 16),
               TextField(
                 key: const ValueKey('explore-search'),
                 textInputAction: TextInputAction.search,
@@ -69,11 +61,7 @@ class ExploreHubScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              Text(
-                'Investment options',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 8),
+              const AppSectionHeading(title: 'Investment options'),
               LayoutBuilder(
                 builder: (context, constraints) {
                   final columns = constraints.maxWidth >= 300 ? 3 : 2;

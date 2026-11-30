@@ -139,6 +139,7 @@ class _SchemeDetailScreenState extends ConsumerState<SchemeDetailScreen> {
         child: DefaultTabController(
           length: 3,
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
                 padding: EdgeInsets.fromLTRB(
@@ -171,6 +172,7 @@ class _SchemeDetailScreenState extends ConsumerState<SchemeDetailScreen> {
               ),
               const TabBar(
                 isScrollable: true,
+                tabAlignment: TabAlignment.start,
                 tabs: [
                   Tab(text: 'Overview'),
                   Tab(text: 'Performance'),

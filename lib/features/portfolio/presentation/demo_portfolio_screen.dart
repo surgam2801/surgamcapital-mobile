@@ -74,7 +74,7 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
       body: AppAdaptiveBody(
         selectedTab: AppTab.portfolio,
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(isMobile ? 12 : 16),
+          padding: EdgeInsets.all(isMobile ? 16 : 20),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 1120),
@@ -88,31 +88,24 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
                   SizedBox(height: isMobile ? 10 : 12),
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
-                    child: SegmentedButton<String>(
-                      segments: const [
-                        ButtonSegment(
-                          value: 'Overview',
-                          label: Text('Overview'),
-                        ),
-                        ButtonSegment(
-                          value: 'Holdings',
-                          label: Text('Holdings'),
-                        ),
-                        ButtonSegment(value: 'SIPs', label: Text('SIPs')),
-                        ButtonSegment(value: 'Orders', label: Text('Orders')),
-                        ButtonSegment(
-                          value: 'Transactions',
-                          label: Text('Transactions'),
-                        ),
-                        ButtonSegment(
-                          value: 'Allocation',
-                          label: Text('Allocation'),
-                        ),
+                    child: Row(
+                      children: [
+                        for (final section in const [
+                          'Overview',
+                          'Holdings',
+                          'SIPs',
+                          'Orders',
+                          'Transactions',
+                          'Allocation',
+                        ]) ...[
+                          AppPillTab(
+                            label: section,
+                            selected: _section == section,
+                            onTap: () => setState(() => _section = section),
+                          ),
+                          const SizedBox(width: 8),
+                        ],
                       ],
-                      selected: {_section},
-                      showSelectedIcon: false,
-                      onSelectionChanged: (selected) =>
-                          setState(() => _section = selected.first),
                     ),
                   ),
                   SizedBox(height: isMobile ? 11 : 14),
@@ -280,7 +273,6 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
             ],
           ),
         ),
-        const _DemoHeaderBadge(),
       ],
     ),
   );
@@ -735,7 +727,9 @@ class _DemoPortfolioFeatureScreenState
       body: AppAdaptiveBody(
         selectedTab: AppTab.portfolio,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.all(
+            AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width) ? 16 : 20,
+          ),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 900),
@@ -747,7 +741,6 @@ class _DemoPortfolioFeatureScreenState
                     title: widget.title,
                     subtitle:
                         'Fictional records only. No real investor data or orders.',
-                    trailing: const _DemoHeaderBadge(),
                   ),
                   if (widget.title == 'Holding details')
                     _holdingDetails(context, holding)
@@ -781,8 +774,6 @@ class _DemoPortfolioFeatureScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const _DemoHeaderBadge(),
-              const SizedBox(height: 12),
               Text(
                 holding.schemeName,
                 style: Theme.of(context).textTheme.titleLarge,
@@ -806,7 +797,7 @@ class _DemoPortfolioFeatureScreenState
                   ),
                   _smallMetric('Units', holding.units.toStringAsFixed(3)),
                   _smallMetric(
-                    'Average purchase NAV',
+                    'Avg NAV',
                     formatInr(holding.averagePurchaseNav),
                   ),
                   _smallMetric('Latest NAV', formatInr(holding.latestNav)),
@@ -894,17 +885,14 @@ class _DemoPortfolioFeatureScreenState
             runSpacing: 12,
             children: [
               _smallMetric(
-                'Scheduled monthly amount',
+                'Monthly total',
                 formatInr(_repository.monthlySipCommitment),
               ),
               _smallMetric(
-                'Scheduled SIP plans',
+                'Scheduled SIPs',
                 '${_repository.scheduledSipCount}',
               ),
-              _smallMetric(
-                'All demo SIP records',
-                '${_repository.sips.length}',
-              ),
+              _smallMetric('All SIP records', '${_repository.sips.length}'),
             ],
           ),
         ),
@@ -1088,7 +1076,7 @@ class _DemoPortfolioFeatureScreenState
   );
 
   Widget _smallMetric(String label, String value) => SizedBox(
-    width: 170,
+    width: 145,
     child: AppMetricTile(label: label, value: value),
   );
 }
@@ -1211,12 +1199,11 @@ class _StatusChip extends StatelessWidget {
   final String status;
 
   @override
-  Widget build(BuildContext context) => Chip(
-    visualDensity: VisualDensity.compact,
-    label: Text(status),
-    backgroundColor: status == 'Active' || status == 'Upcoming'
-        ? AppColors.surfaceRaised
-        : const Color(0xFFF1F2F4),
+  Widget build(BuildContext context) => AppStatusBadge(
+    label: status,
+    tone: status == 'Active' || status == 'Upcoming'
+        ? AppStatusTone.success
+        : AppStatusTone.neutral,
   );
 }
 

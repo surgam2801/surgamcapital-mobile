@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:surgam_capital/core/widgets/app_shell.dart';
 import 'package:surgam_capital/app.dart';
 import 'package:surgam_capital/core/routing/app_router.dart';
 import 'package:surgam_capital/core/routing/app_routes.dart';
@@ -213,7 +214,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('app-nav-goals')));
     await tester.pumpAndSettle();
-    expect(find.text('Plan Your Investments'), findsOneWidget);
+    expect(find.text('Plan your investments'), findsOneWidget);
     expect(find.byKey(const ValueKey('app-auth-sign-in')), findsOneWidget);
     expect(find.byKey(const ValueKey('app-auth-sign-up')), findsOneWidget);
 
@@ -353,7 +354,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('app-nav-goals')));
     await tester.pumpAndSettle();
-    expect(find.text('Plan Your Investments'), findsOneWidget);
+    expect(find.text('Plan your investments'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const Key('calculator-retirement')));
     await tester.tap(find.byKey(const Key('calculator-retirement')));
     await tester.pumpAndSettle();
@@ -549,12 +550,11 @@ void main() {
     expect(find.byKey(const ValueKey('explore-product-tabs')), findsOneWidget);
     expect(
       tester
-          .widget<Semantics>(
+          .widget<AppPillTab>(
             find.byKey(const ValueKey('explore-product-tab-Insurance')),
           )
-          .properties
-          .enabled,
-      isFalse,
+          .onTap,
+      isNull,
     );
     expect(find.byKey(const ValueKey('explore-fund-group-tabs')), findsNothing);
     expect(find.text('Featured mutual funds'), findsOneWidget);
@@ -606,10 +606,9 @@ void main() {
     expect(find.byKey(const ValueKey('scheme-search')), findsOneWidget);
     expect(
       tester
-          .widget<Semantics>(
+          .widget<AppPillTab>(
             find.byKey(const ValueKey('explore-fund-group-tab-Equity')),
           )
-          .properties
           .selected,
       isTrue,
     );
@@ -714,10 +713,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester
-          .widget<Semantics>(
+          .widget<AppPillTab>(
             find.byKey(const ValueKey('explore-fund-subcategory-tab-Mid Cap')),
           )
-          .properties
           .selected,
       isTrue,
     );
@@ -794,7 +792,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
-    expect(find.text('Plan Your Investments'), findsOneWidget);
+    expect(find.text('Plan your investments'), findsOneWidget);
     expect(
       find.text(
         'Explore your financial goals and understand how your investments could grow.',
@@ -833,10 +831,9 @@ void main() {
     expect(find.text('Plan a goal'), findsOneWidget);
     expect(
       tester
-          .widget<Semantics>(
+          .widget<AppPillTab>(
             find.byKey(const ValueKey('calculator-tool-tab-retirement')),
           )
-          .properties
           .selected,
       isTrue,
     );
@@ -928,10 +925,9 @@ void main() {
     expect(find.text('Plan a goal'), findsOneWidget);
     expect(
       tester
-          .widget<Semantics>(
+          .widget<AppPillTab>(
             find.byKey(const ValueKey('calculator-tool-tab-education')),
           )
-          .properties
           .selected,
       isTrue,
     );

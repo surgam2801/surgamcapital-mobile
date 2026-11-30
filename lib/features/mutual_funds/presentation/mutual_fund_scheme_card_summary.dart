@@ -72,12 +72,14 @@ class MutualFundSchemeCardSummary extends StatelessWidget {
           child: Row(
             key: const ValueKey('scheme-card-metrics-row'),
             children: [
-              Expanded(child: _metric('3Y', _returnFor('3Y'))),
-              Expanded(child: _metric('5Y', _returnFor('5Y'))),
+              Expanded(flex: 4, child: _metric('3Y', _returnFor('3Y'))),
+              Expanded(flex: 4, child: _metric('5Y', _returnFor('5Y'))),
               Expanded(
+                flex: 5,
                 child: _metric('Expense', _percentage(scheme.expenseRatio)),
               ),
               Expanded(
+                flex: 5,
                 child: _metric(
                   'Min SIP',
                   scheme.minimumSip == null

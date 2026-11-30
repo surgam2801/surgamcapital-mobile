@@ -14,6 +14,7 @@ class EducationListingScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final repository = ref.watch(educationRepositoryProvider);
     return AppShell(
+      title: 'Learn',
       selectedTab: AppTab.learn,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,7 +95,7 @@ class EducationListingScreen extends ConsumerWidget {
                                 const Align(
                                   alignment: Alignment.bottomLeft,
                                   child: Text(
-                                    'Read More',
+                                    'Read more',
                                     style: TextStyle(
                                       color: AppColors.blue,
                                       fontWeight: FontWeight.w700,

@@ -91,7 +91,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         Center(
           child: TextButton(
             onPressed: () => context.go(AppRoutes.login),
-            child: const Text('Back to Login'),
+            child: const Text('Back to sign in'),
           ),
         ),
       ],

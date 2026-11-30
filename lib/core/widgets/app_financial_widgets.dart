@@ -303,8 +303,8 @@ class AppSourceNote extends StatelessWidget {
               TextSpan(
                 style: compact
                     ? Theme.of(context).textTheme.labelSmall?.copyWith(
-                        fontSize: 9,
-                        height: 1.05,
+                        fontSize: 11,
+                        height: 1.2,
                       )
                     : Theme.of(context).textTheme.bodySmall,
                 children: [

@@ -73,6 +73,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
   Widget build(BuildContext context) {
     final isMobile = AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width);
     return AppShell(
+      title: 'Create account',
       body: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 620),
         child: Form(
@@ -80,12 +81,6 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              OutlinedButton.icon(
-                onPressed: () => context.pop(),
-                icon: const Icon(Icons.arrow_back),
-                label: const Text('Back'),
-              ),
-              SizedBox(height: isMobile ? 18 : 24),
               const AppPageHeader(
                 eyebrow: 'Secure account access',
                 title: 'Create your investor account',
@@ -172,14 +167,14 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
               ],
               SizedBox(height: isMobile ? 12 : 16),
               PrimaryButton(
-                label: 'Create Account',
+                label: 'Create account',
                 loading: _loading,
                 onPressed: _register,
               ),
               SizedBox(height: isMobile ? 10 : 12),
               TextButton(
                 onPressed: () => context.go(AppRoutes.login),
-                child: const Text('Return to Login'),
+                child: const Text('Back to sign in'),
               ),
             ],
           ),

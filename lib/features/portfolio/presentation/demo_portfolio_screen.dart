@@ -761,12 +761,6 @@ class _DemoPortfolioFeatureScreenState
                     _allocationDetails(),
                   const SizedBox(height: 20),
                   const _DemoDisclaimer(),
-                  const SizedBox(height: 20),
-                  OutlinedButton.icon(
-                    onPressed: () => context.go(AppRoutes.portfolio),
-                    icon: const Icon(Icons.arrow_back_rounded),
-                    label: const Text('Back to portfolio'),
-                  ),
                 ],
               ),
             ),

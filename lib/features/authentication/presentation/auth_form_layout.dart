@@ -27,7 +27,6 @@ class AuthFormLayout extends StatelessWidget {
           icon: const Icon(Icons.arrow_back),
           onPressed: onBack,
         ),
-        actions: const [AppAuthActions()],
       ),
       body: AppAdaptiveBody(
         child: Center(

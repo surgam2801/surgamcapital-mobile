@@ -187,7 +187,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
         Center(
           child: TextButton(
             onPressed: () => context.go(AppRoutes.login),
-            child: const Text('Back to login'),
+            child: const Text('Back to sign in'),
           ),
         ),
       ],

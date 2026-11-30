@@ -106,14 +106,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           alignment: Alignment.centerRight,
           child: TextButton(
             onPressed: () => context.push(AppRoutes.forgotPassword),
-            child: const Text('Forgot Password?'),
+            child: const Text('Forgot password?'),
           ),
         ),
         if (_error != null) ...[
           Text(_error!, style: const TextStyle(color: AppColors.error)),
           const SizedBox(height: 8),
         ],
-        PrimaryButton(label: 'Login', loading: _loading, onPressed: _submit),
+        PrimaryButton(label: 'Sign in', loading: _loading, onPressed: _submit),
         const SizedBox(height: 16),
         Wrap(
           alignment: WrapAlignment.center,
@@ -122,7 +122,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             const Text('New investor?'),
             TextButton(
               onPressed: () => context.push(AppRoutes.registration),
-              child: const Text('Create Account'),
+              child: const Text('Create account'),
             ),
           ],
         ),

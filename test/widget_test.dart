@@ -143,7 +143,7 @@ void main() {
     await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();
     expect(find.textContaining('Invest with Clarity'), findsWidgets);
-    expect(find.text('Learn Before You Invest'), findsOneWidget);
+    expect(find.text('Learn before you invest'), findsOneWidget);
     expect(find.text('Your Investment Journey'), findsNothing);
     expect(find.text('Making Mutual Fund Investing Easier'), findsNothing);
     expect(find.text('Explore without an account'), findsNothing);
@@ -265,7 +265,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('username-field')), 'investor');
     await tester.enterText(find.byKey(const Key('password-field')), 'example');
-    await tester.tap(find.text('Login'));
+    await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('otp-field')), findsOneWidget);
@@ -322,7 +322,7 @@ void main() {
     final articleSummary = tester.getRect(
       find.text('Understand pooling, units and professional fund management.'),
     );
-    final readMore = tester.getRect(find.text('Read More').first);
+    final readMore = tester.getRect(find.text('Read more').first);
     expect(readMore.top - articleSummary.bottom, lessThan(6));
 
     await tester.ensureVisible(articleListFinder);
@@ -346,7 +346,7 @@ void main() {
     await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();
 
-    final context = tester.element(find.text('Learn Before You Invest'));
+    final context = tester.element(find.text('Learn before you invest'));
     expect(Theme.of(context).textTheme.headlineLarge?.fontSize, 30);
     expect(Theme.of(context).textTheme.headlineSmall?.fontSize, 22);
     expect(tester.takeException(), isNull);
@@ -386,7 +386,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('landing-sign-in')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Login').last);
+    await tester.tap(find.text('Sign in').last);
     await tester.pumpAndSettle();
     expect(find.text('Username cannot be empty'), findsOneWidget);
     expect(find.text('Password cannot be empty'), findsOneWidget);
@@ -541,8 +541,9 @@ void main() {
       closeTo(32 * 1.3, 0.1),
     );
     expect(
+      // At most three lines of the 11px compact note text.
       tester.getSize(find.byKey(const ValueKey('explore-source-note'))).height,
-      lessThan(40),
+      lessThan(72),
     );
     expect(find.textContaining('Stats are mock'), findsWidgets);
     expect(find.byKey(const ValueKey('explore-product-tabs')), findsOneWidget);
@@ -1158,7 +1159,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('username-field')), 'investor');
     await tester.enterText(find.byKey(const Key('password-field')), 'example');
-    await tester.tap(find.text('Login'));
+    await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();
     expect(find.textContaining('verification code sent'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('otp-field')), '123456');

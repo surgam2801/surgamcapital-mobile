@@ -17,6 +17,7 @@ class ArticleDetailScreen extends ConsumerWidget {
     final isMobile = AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width);
     final repository = ref.watch(educationRepositoryProvider);
     return AppShell(
+      title: 'Learn',
       selectedTab: AppTab.learn,
       body: FutureBuilder(
         future: repository.getArticle(slug),
@@ -39,12 +40,6 @@ class ArticleDetailScreen extends ConsumerWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              OutlinedButton.icon(
-                onPressed: () => context.pop(),
-                icon: const Icon(Icons.arrow_back),
-                label: const Text('Back'),
-              ),
-              SizedBox(height: isMobile ? 16 : 20),
               Icon(article.icon, size: 44, color: AppColors.blue),
               SizedBox(height: isMobile ? 10 : 12),
               Text(

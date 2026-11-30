@@ -334,12 +334,6 @@ class PortfolioFeatureScreen extends StatelessWidget {
                         'This screen will only display verified investor-specific records after the corresponding API and data source are integrated.',
                     tone: AppStatusTone.warning,
                   ),
-                  const SizedBox(height: 20),
-                  FilledButton.icon(
-                    onPressed: () => context.go(AppRoutes.portfolio),
-                    icon: const Icon(Icons.arrow_back_rounded),
-                    label: const Text('Back to portfolio'),
-                  ),
                 ],
               ),
             ),

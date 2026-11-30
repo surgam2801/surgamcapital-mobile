@@ -116,7 +116,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
         ],
         SizedBox(height: isMobile ? 12 : 16),
         PrimaryButton(
-          label: 'Update Password',
+          label: 'Update password',
           loading: _loading,
           onPressed: _submit,
         ),

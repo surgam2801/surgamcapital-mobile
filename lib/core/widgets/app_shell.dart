@@ -11,11 +11,13 @@ import 'app_brand.dart';
 class AppShell extends StatelessWidget {
   const AppShell({
     super.key,
+    required this.title,
     required this.body,
     this.maxWidth = 1120,
     this.selectedTab,
   });
 
+  final String title;
   final Widget body;
   final double maxWidth;
   final AppTab? selectedTab;
@@ -36,11 +38,7 @@ class AppShell extends StatelessWidget {
       ),
     );
     return Scaffold(
-      appBar: AppBar(
-        title: const AppBrand(compact: true),
-        backgroundColor: AppColors.surface,
-        actions: const [AppAuthActions()],
-      ),
+      appBar: AppBar(title: Text(title), actions: const [AppAuthActions()]),
       body: AppAdaptiveBody(selectedTab: selectedTab, child: content),
     );
   }
@@ -184,11 +182,12 @@ class AppAdaptiveBody extends ConsumerWidget {
           children: [
             Expanded(child: child),
             ?bottomAction,
-            NavigationBar(
-              selectedIndex: railIndex ?? 0,
-              onDestinationSelected: navigate,
-              destinations: destinations,
-            ),
+            if (railIndex != null)
+              NavigationBar(
+                selectedIndex: railIndex,
+                onDestinationSelected: navigate,
+                destinations: destinations,
+              ),
           ],
         );
       },
@@ -439,6 +438,60 @@ class AppProgressSteps extends StatelessWidget {
             ),
         ],
       ],
+    ),
+  );
+}
+
+/// Rounded selectable tab used for horizontal tab rows across the app.
+/// A null [onTap] shows the tab as disabled.
+class AppPillTab extends StatelessWidget {
+  const AppPillTab({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.semanticLabel,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback? onTap;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    enabled: onTap != null,
+    selected: selected,
+    label: semanticLabel ?? label,
+    child: Material(
+      color: selected
+          ? AppColors.blue
+          : onTap == null
+          ? AppColors.background
+          : AppColors.surface,
+      shape: StadiumBorder(
+        side: BorderSide(color: selected ? AppColors.blue : AppColors.border),
+      ),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: ExcludeSemantics(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: selected
+                    ? Colors.white
+                    : onTap == null
+                    ? AppColors.secondaryText
+                    : AppColors.primaryText,
+              ),
+            ),
+          ),
+        ),
+      ),
     ),
   );
 }

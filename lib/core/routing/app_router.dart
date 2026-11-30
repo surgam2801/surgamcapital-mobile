@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -297,22 +299,28 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       body: AppAdaptiveBody(
         child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('The requested page could not be found.'),
-              const SizedBox(height: 12),
-              ElevatedButton(
-                onPressed: () => context.go(AppRoutes.landing),
-                child: const Text('Back to home'),
-              ),
-            ],
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('The requested page could not be found.'),
+                const SizedBox(height: 12),
+                ElevatedButton(
+                  onPressed: () => context.go(AppRoutes.landing),
+                  child: const Text('Back to home'),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     ),
   );
   ref.listen(authenticatedProvider, (previous, next) => router.refresh());
+  // Public pages don't wait for this; they switch to the signed-in
+  // navigation once a saved session is found.
+  unawaited(_restoreSession(ref));
   ref.onDispose(router.dispose);
   return router;
 });

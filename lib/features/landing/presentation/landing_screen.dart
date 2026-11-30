@@ -44,7 +44,7 @@ class LandingScreen extends ConsumerWidget {
                   SizedBox(height: isMobile ? 10 : 12),
                   SizedBox(height: isMobile ? 18 : 24),
                   _Section(
-                    title: 'Learn Before You Invest',
+                    title: 'Learn before you invest',
                     child: FutureBuilder(
                       future: repository.getArticles(),
                       builder: (context, snapshot) {
@@ -122,7 +122,7 @@ class LandingScreen extends ConsumerWidget {
                                           onPressed: () => context.push(
                                             '/education/${article.slug}',
                                           ),
-                                          child: const Text('Read More'),
+                                          child: const Text('Read more'),
                                         ),
                                       ],
                                     ),
@@ -276,7 +276,7 @@ class _HeroSection extends StatelessWidget {
                               ),
                               child: const FittedBox(
                                 fit: BoxFit.scaleDown,
-                                child: Text('Explore Mutual Funds'),
+                                child: Text('Explore mutual funds'),
                               ),
                             ),
                           ),

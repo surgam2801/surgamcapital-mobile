@@ -12,15 +12,6 @@ class AmfiSchemeClassification {
     'International',
   ];
 
-  static const marketCaps = [
-    'Large Cap',
-    'Mid Cap',
-    'Small Cap',
-    'Multi Cap',
-    'Flexi Cap',
-    'Large & Mid Cap',
-  ];
-
   static String schemeClass(String category, {String? schemeName}) {
     final categoryValue = category.toLowerCase();
     final value = '$categoryValue ${schemeName?.toLowerCase() ?? ''}';

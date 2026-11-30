@@ -8,6 +8,7 @@ import '../../../core/widgets/app_financial_widgets.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../data/mutual_fund_providers.dart';
 import '../domain/mutual_fund_scheme.dart';
+import '../../../core/utils/formatters.dart';
 
 class SchemeDetailScreen extends ConsumerStatefulWidget {
   const SchemeDetailScreen({super.key, required this.schemeId});
@@ -364,7 +365,7 @@ class _SchemeDetailScreenState extends ConsumerState<SchemeDetailScreen> {
                   ),
                 ),
                 Text(
-                  '${_date(selected.date)} · NAV ${selected.nav.toStringAsFixed(4)}',
+                  '${formatDate(selected.date)} · NAV ${selected.nav.toStringAsFixed(4)}',
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
                 Text(
@@ -430,10 +431,7 @@ class _SchemeDetailScreenState extends ConsumerState<SchemeDetailScreen> {
               ? null
               : '${scheme.expenseRatio!.toStringAsFixed(3)}%',
         ),
-        _detail(
-          'AUM',
-          scheme.aum == null ? null : '₹${scheme.aum!.toStringAsFixed(0)}',
-        ),
+        _detail('AUM', scheme.aum == null ? null : formatInr(scheme.aum!)),
         _detail('Exit load', scheme.exitLoad),
         _detail('Minimum lump sum', scheme.minimumLumpsum?.toStringAsFixed(0)),
         _detail('Minimum SIP', scheme.minimumSip?.toStringAsFixed(0)),
@@ -552,6 +550,3 @@ class _NavChartPainter extends CustomPainter {
   bool shouldRepaint(covariant _NavChartPainter oldDelegate) =>
       !identical(points, oldDelegate.points);
 }
-
-String _date(DateTime value) =>
-    '${value.year}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';

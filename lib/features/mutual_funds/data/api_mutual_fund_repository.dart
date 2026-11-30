@@ -4,6 +4,7 @@ import '../../../core/errors/app_exception.dart';
 import '../domain/amfi_scheme_classification.dart';
 import '../domain/mutual_fund_scheme.dart';
 import 'mutual_fund_repository.dart';
+import '../../../core/utils/formatters.dart';
 
 class ApiMutualFundRepository implements MutualFundRepository {
   ApiMutualFundRepository(this._dio);
@@ -22,7 +23,10 @@ class ApiMutualFundRepository implements MutualFundRepository {
       _categoryOptions = options;
       return options;
     } on DioException catch (error) {
-      throw _error(error);
+      throw AppException.fromDio(
+        error,
+        'Unable to retrieve scheme information. Please retry.',
+      );
     }
   }
 
@@ -34,7 +38,10 @@ class ApiMutualFundRepository implements MutualFundRepository {
       );
       return _options(_listData(response.data));
     } on DioException catch (error) {
-      throw _error(error);
+      throw AppException.fromDio(
+        error,
+        'Unable to retrieve scheme information. Please retry.',
+      );
     }
   }
 
@@ -91,7 +98,10 @@ class ApiMutualFundRepository implements MutualFundRepository {
       );
       return SchemePage.fromJson(_data(response.data));
     } on DioException catch (error) {
-      throw _error(error);
+      throw AppException.fromDio(
+        error,
+        'Unable to retrieve scheme information. Please retry.',
+      );
     }
   }
 
@@ -123,7 +133,10 @@ class ApiMutualFundRepository implements MutualFundRepository {
       );
       return _schemeFromDetails(_data(response.data));
     } on DioException catch (error) {
-      throw _error(error);
+      throw AppException.fromDio(
+        error,
+        'Unable to retrieve scheme information. Please retry.',
+      );
     }
   }
 
@@ -145,14 +158,17 @@ class ApiMutualFundRepository implements MutualFundRepository {
       final response = await _dio.get<Map<String, dynamic>>(
         '/api/v1/mutual-funds/schemes/$id/nav-history',
         queryParameters: {
-          'fromDate': _date(from),
-          'toDate': _date(now),
+          'fromDate': formatDate(from),
+          'toDate': formatDate(now),
           'interval': months > 36 ? 'WEEKLY' : 'DAILY',
         },
       );
       return NavHistory.fromJson(_data(response.data));
     } on DioException catch (error) {
-      throw _error(error);
+      throw AppException.fromDio(
+        error,
+        'Unable to retrieve scheme information. Please retry.',
+      );
     }
   }
 
@@ -168,7 +184,10 @@ class ApiMutualFundRepository implements MutualFundRepository {
           .map(PerformanceMetric.fromJson)
           .toList();
     } on DioException catch (error) {
-      throw _error(error);
+      throw AppException.fromDio(
+        error,
+        'Unable to retrieve scheme information. Please retry.',
+      );
     }
   }
 
@@ -184,7 +203,10 @@ class ApiMutualFundRepository implements MutualFundRepository {
         data['schemes'],
       ).whereType<Map<String, dynamic>>().map(_schemeFromDetails).toList();
     } on DioException catch (error) {
-      throw _error(error);
+      throw AppException.fromDio(
+        error,
+        'Unable to retrieve scheme information. Please retry.',
+      );
     }
   }
 
@@ -199,7 +221,10 @@ class ApiMutualFundRepository implements MutualFundRepository {
           .map(MutualFundScheme.fromJson)
           .toList();
     } on DioException catch (error) {
-      throw _error(error);
+      throw AppException.fromDio(
+        error,
+        'Unable to retrieve scheme information. Please retry.',
+      );
     }
   }
 
@@ -208,7 +233,10 @@ class ApiMutualFundRepository implements MutualFundRepository {
     try {
       await _dio.post<void>('/api/v1/investors/me/watchlist/$id');
     } on DioException catch (error) {
-      throw _error(error);
+      throw AppException.fromDio(
+        error,
+        'Unable to retrieve scheme information. Please retry.',
+      );
     }
   }
 
@@ -217,7 +245,10 @@ class ApiMutualFundRepository implements MutualFundRepository {
     try {
       await _dio.delete<void>('/api/v1/investors/me/watchlist/$id');
     } on DioException catch (error) {
-      throw _error(error);
+      throw AppException.fromDio(
+        error,
+        'Unable to retrieve scheme information. Please retry.',
+      );
     }
   }
 
@@ -275,21 +306,4 @@ class ApiMutualFundRepository implements MutualFundRepository {
       .whereType<Map<String, dynamic>>()
       .map(MutualFundFilterOption.fromJson)
       .toList();
-
-  AppException _error(DioException error) {
-    final response = error.response?.data;
-    final errorBody = response is Map ? response['error'] : null;
-    final message = errorBody is Map && errorBody['message'] is String
-        ? errorBody['message'] as String
-        : error.type == DioExceptionType.connectionError ||
-              error.type == DioExceptionType.connectionTimeout
-        ? 'Unable to reach the mutual fund research service.'
-        : 'Unable to retrieve scheme information. Please retry.';
-    return AppException(message, statusCode: error.response?.statusCode);
-  }
-
-  String _date(DateTime value) =>
-      '${value.year.toString().padLeft(4, '0')}-'
-      '${value.month.toString().padLeft(2, '0')}-'
-      '${value.day.toString().padLeft(2, '0')}';
 }

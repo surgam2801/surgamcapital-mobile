@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:surgam_capital/features/mutual_funds/data/amfi_sample_mutual_fund_repository.dart';
-import 'package:surgam_capital/features/mutual_funds/data/mock_mutual_fund_repository.dart';
 import 'package:surgam_capital/features/mutual_funds/data/mutual_fund_providers.dart';
 import 'package:surgam_capital/features/mutual_funds/domain/amfi_scheme_classification.dart';
 import 'package:surgam_capital/features/mutual_funds/domain/fund_browse_categories.dart';
@@ -136,6 +135,15 @@ void main() {
       );
     });
 
+    test('watchlist saves are idempotent and removable', () async {
+      await repository.addToWatchlist('119769');
+      await repository.addToWatchlist('119769');
+      expect(await repository.watchlist(), hasLength(1));
+
+      await repository.removeFromWatchlist('119769');
+      expect(await repository.watchlist(), isEmpty);
+    });
+
     test('does not present a captured latest NAV as historical data', () async {
       final history = await repository.navHistory('119769', range: '1Y');
 
@@ -245,67 +253,6 @@ void main() {
       expect(
         AmfiSchemeClassification.marketCap('Debt Scheme - Liquid Fund'),
         isNull,
-      );
-    });
-  });
-
-  group('MockMutualFundRepository', () {
-    late MockMutualFundRepository repository;
-
-    setUp(() {
-      repository = MockMutualFundRepository();
-    });
-
-    test('search applies query, category and risk filters', () async {
-      final result = await repository.search(
-        query: 'equity',
-        category: 'DEMO-EQUITY',
-        risk: 'HIGH',
-        page: 0,
-        sortBy: 'schemeName',
-      );
-
-      expect(result.items, hasLength(1));
-      expect(result.items.single.mockData, isTrue);
-      expect(result.items.single.schemeName, contains('Equity'));
-    });
-
-    test('search applies plan, option and expense range filters', () async {
-      final result = await repository.search(
-        planType: 'REGULAR',
-        optionType: 'GROWTH',
-        minExpenseRatio: 1.2,
-        maxExpenseRatio: 1.3,
-      );
-
-      expect(result.items, hasLength(1));
-      expect(result.items.single.categoryCode, 'DEMO-EQUITY');
-      expect(result.items.single.expenseRatio, 1.25);
-    });
-
-    test('watchlist saves are idempotent and removable', () async {
-      const schemeId = '00000000-0000-4000-8000-000000000001';
-
-      await repository.addToWatchlist(schemeId);
-      await repository.addToWatchlist(schemeId);
-      expect(await repository.watchlist(), hasLength(1));
-
-      await repository.removeFromWatchlist(schemeId);
-      expect(await repository.watchlist(), isEmpty);
-    });
-
-    test('demo NAV and performance stay explicitly marked', () async {
-      const schemeId = '00000000-0000-4000-8000-000000000001';
-
-      final history = await repository.navHistory(schemeId, range: '1Y');
-      final metrics = await repository.performance(schemeId);
-
-      expect(history.mockData, isTrue);
-      expect(history.points, isNotEmpty);
-      expect(metrics.first.dataSource, 'MOCK_DEMO');
-      expect(
-        metrics.singleWhere((metric) => metric.period == '10Y').status,
-        'UNAVAILABLE',
       );
     });
   });

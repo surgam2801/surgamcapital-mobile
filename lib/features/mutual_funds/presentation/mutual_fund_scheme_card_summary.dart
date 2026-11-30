@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../domain/mutual_fund_scheme.dart';
+import '../../../core/utils/formatters.dart';
 
 class MutualFundSchemeCardSummary extends StatelessWidget {
   const MutualFundSchemeCardSummary({
@@ -76,7 +77,14 @@ class MutualFundSchemeCardSummary extends StatelessWidget {
               Expanded(
                 child: _metric('Expense', _percentage(scheme.expenseRatio)),
               ),
-              Expanded(child: _metric('Min SIP', _currency(scheme.minimumSip))),
+              Expanded(
+                child: _metric(
+                  'Min SIP',
+                  scheme.minimumSip == null
+                      ? '—'
+                      : formatInr(scheme.minimumSip!),
+                ),
+              ),
               ?trailingMetricAction,
             ],
           ),
@@ -144,9 +152,6 @@ class MutualFundSchemeCardSummary extends StatelessWidget {
 
   String _percentage(double? value) =>
       value == null ? '—' : '${value.toStringAsFixed(1)}%';
-
-  String _currency(double? value) =>
-      value == null ? '—' : '₹${value.toStringAsFixed(0)}';
 
   String _titleCase(String value) {
     final normalized = value

@@ -8,7 +8,6 @@ import 'package:surgam_capital/features/authentication/data/authentication_provi
 import 'package:surgam_capital/features/authentication/data/mock_authentication_repository.dart';
 import 'package:surgam_capital/features/authentication/data/token_storage.dart';
 import 'package:surgam_capital/features/mutual_funds/data/amfi_sample_mutual_fund_repository.dart';
-import 'package:surgam_capital/features/mutual_funds/data/mock_mutual_fund_repository.dart';
 import 'package:surgam_capital/features/mutual_funds/data/mutual_fund_providers.dart';
 import 'package:surgam_capital/features/mutual_funds/domain/mutual_fund_scheme.dart';
 import 'package:surgam_capital/features/mutual_funds/presentation/mutual_fund_scheme_card_summary.dart';
@@ -736,7 +735,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         mutualFundRepositoryProvider.overrideWithValue(
-          MockMutualFundRepository(),
+          AmfiSampleMutualFundRepository(),
         ),
       ],
     );
@@ -752,7 +751,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const ValueKey('explore-search')),
-      'Illustrative Equity Growth Fund',
+      'Kotak Contra Fund',
     );
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pump();
@@ -765,9 +764,9 @@ void main() {
           .widget<TextField>(find.byKey(const ValueKey('scheme-search')))
           .controller
           ?.text,
-      'Illustrative Equity Growth Fund',
+      'Kotak Contra Fund',
     );
-    expect(find.text('Illustrative Equity Growth Fund').last, findsOneWidget);
+    expect(find.text('Kotak Contra Fund').last, findsOneWidget);
     expect(find.byKey(const ValueKey('scheme-search')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -987,16 +986,15 @@ void main() {
   testWidgets('scheme details keep NAV and characteristics in compact tabs', (
     tester,
   ) async {
+    // The bundled catalog loads with real I/O, so load it outside fake time.
+    final repository = AmfiSampleMutualFundRepository();
+    await tester.runAsync(() => repository.details('119769'));
     final container = ProviderContainer(
-      overrides: [
-        mutualFundRepositoryProvider.overrideWithValue(
-          MockMutualFundRepository(),
-        ),
-      ],
+      overrides: [mutualFundRepositoryProvider.overrideWithValue(repository)],
     );
     addTearDown(container.dispose);
     final router = container.read(appRouterProvider);
-    router.go('${AppRoutes.schemeDetail}/00000000-0000-4000-8000-000000000001');
+    router.go('${AppRoutes.schemeDetail}/119769');
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -1004,7 +1002,8 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
 
     expect(find.text('LATEST NAV'), findsOneWidget);
     expect(find.text('Overview'), findsOneWidget);
@@ -1147,7 +1146,7 @@ void main() {
             MockOnboardingRepository(),
           ),
           mutualFundRepositoryProvider.overrideWithValue(
-            MockMutualFundRepository(),
+            AmfiSampleMutualFundRepository(),
           ),
           tokenStorageProvider.overrideWithValue(_TestTokenStorage()),
         ],
@@ -1229,7 +1228,7 @@ class _TestTokenStorage implements TokenStorage {
   }
 }
 
-class _UnavailableMutualFundRepository extends MockMutualFundRepository {
+class _UnavailableMutualFundRepository extends AmfiSampleMutualFundRepository {
   @override
   Future<List<MutualFundFilterOption>> categories() async =>
       throw StateError('Category service unavailable');

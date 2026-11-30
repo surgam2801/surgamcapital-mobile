@@ -1,8 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
-import '../errors/app_exception.dart';
 import '../../features/authentication/data/token_storage.dart';
+
+/// Backend origin, set with --dart-define=API_BASE_URL=...
+const apiBaseUrl = String.fromEnvironment(
+  'API_BASE_URL',
+  defaultValue: 'http://localhost:8081',
+);
 
 class DioClient {
   DioClient({
@@ -14,18 +19,12 @@ class DioClient {
            dio ??
            Dio(
              BaseOptions(
-               baseUrl:
-                   baseUrl ??
-                   const String.fromEnvironment(
-                     'API_BASE_URL',
-                     defaultValue: 'http://localhost:8081',
-                   ),
+               baseUrl: baseUrl ?? apiBaseUrl,
                connectTimeout: const Duration(seconds: 15),
                receiveTimeout: const Duration(seconds: 20),
              ),
            ) {
-    final apiUri = Uri.parse(this.dio.options.baseUrl);
-    if (kReleaseMode && apiUri.scheme != 'https') {
+    if (kReleaseMode && Uri.parse(this.dio.options.baseUrl).scheme != 'https') {
       throw StateError('Production API_BASE_URL must use HTTPS.');
     }
     if (tokenStorage != null) {
@@ -33,45 +32,9 @@ class DioClient {
         _AuthInterceptor(this.dio, tokenStorage, onSessionExpired),
       );
     }
-    this.dio.interceptors.add(
-      InterceptorsWrapper(
-        onRequest: (options, handler) {
-          handler.next(options);
-        },
-        onError: (error, handler) {
-          handler.next(error);
-        },
-      ),
-    );
   }
 
   final Dio dio;
-
-  AppException mapError(Object error) {
-    if (error is DioException) {
-      final data = error.response?.data;
-      if (data is Map &&
-          data['error'] is Map &&
-          (data['error'] as Map)['message'] is String) {
-        return AppException(
-          (data['error'] as Map)['message'] as String,
-          statusCode: error.response?.statusCode,
-        );
-      }
-      if (error.type == DioExceptionType.connectionTimeout ||
-          error.type == DioExceptionType.receiveTimeout ||
-          error.type == DioExceptionType.connectionError) {
-        return const AppException(
-          'Unable to connect. Check your internet connection and try again.',
-        );
-      }
-      return AppException(
-        'Unable to complete the request. Please try again.',
-        statusCode: error.response?.statusCode,
-      );
-    }
-    return const AppException('An unexpected error occurred.');
-  }
 }
 
 class _AuthInterceptor extends Interceptor {

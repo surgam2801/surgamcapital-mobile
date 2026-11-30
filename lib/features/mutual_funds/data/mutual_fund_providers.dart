@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../authentication/data/authentication_providers.dart';
 import 'api_mutual_fund_repository.dart';
 import 'amfi_sample_mutual_fund_repository.dart';
-import 'mock_mutual_fund_repository.dart';
 import 'mutual_fund_repository.dart';
 import '../domain/mutual_fund_scheme.dart';
 
@@ -14,8 +13,6 @@ const isAmfiSampleMode = bool.fromEnvironment(
 
 final mutualFundRepositoryProvider = Provider<MutualFundRepository>((ref) {
   if (isAmfiSampleMode) return AmfiSampleMutualFundRepository();
-  const authMode = String.fromEnvironment('AUTH_MODE', defaultValue: 'api');
-  if (authMode == 'mock') return MockMutualFundRepository();
   return ApiMutualFundRepository(ref.watch(apiDioProvider));
 });
 

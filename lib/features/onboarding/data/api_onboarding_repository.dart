@@ -17,7 +17,10 @@ class ApiOnboardingRepository implements OnboardingRepository {
       );
       return _parse(response.data);
     } on DioException catch (error) {
-      throw _friendlyError(error);
+      throw AppException.fromDio(
+        error,
+        'Unable to save onboarding details. Please retry.',
+      );
     }
   }
 
@@ -93,7 +96,10 @@ class ApiOnboardingRepository implements OnboardingRepository {
       );
       return _parse(response.data);
     } on DioException catch (error) {
-      throw _friendlyError(error);
+      throw AppException.fromDio(
+        error,
+        'Unable to save onboarding details. Please retry.',
+      );
     }
   }
 
@@ -109,7 +115,10 @@ class ApiOnboardingRepository implements OnboardingRepository {
       );
       return _parse(response.data);
     } on DioException catch (error) {
-      throw _friendlyError(error);
+      throw AppException.fromDio(
+        error,
+        'Unable to save onboarding details. Please retry.',
+      );
     }
   }
 
@@ -119,17 +128,5 @@ class ApiOnboardingRepository implements OnboardingRepository {
       throw const AppException('The onboarding response was invalid.');
     }
     return OnboardingApplication.fromJson(data);
-  }
-
-  AppException _friendlyError(DioException error) {
-    final response = error.response?.data;
-    final errorBody = response is Map ? response['error'] : null;
-    final message = errorBody is Map && errorBody['message'] is String
-        ? errorBody['message'] as String
-        : error.type == DioExceptionType.connectionError ||
-              error.type == DioExceptionType.connectionTimeout
-        ? 'Unable to reach the onboarding service. Check the connection and retry.'
-        : 'Unable to save onboarding details. Please retry.';
-    return AppException(message, statusCode: error.response?.statusCode);
   }
 }

@@ -7,10 +7,12 @@ import 'mock_authentication_repository.dart';
 import 'token_storage.dart';
 import '../application/auth_state.dart';
 
+/// 'api' (default) or 'mock', set with --dart-define=AUTH_MODE=...
+const authMode = String.fromEnvironment('AUTH_MODE', defaultValue: 'api');
+
 final authenticationRepositoryProvider = Provider<AuthenticationRepository>((
   ref,
 ) {
-  const authMode = String.fromEnvironment('AUTH_MODE', defaultValue: 'api');
   if (authMode == 'mock') return MockAuthenticationRepository();
   if (authMode != 'api') {
     throw StateError('Unsupported AUTH_MODE "$authMode". Use "api" or "mock".');
@@ -27,9 +29,5 @@ final apiDioProvider = Provider((ref) {
   return DioClient(
     tokenStorage: storage,
     onSessionExpired: () => ref.read(authenticatedProvider.notifier).clear(),
-    baseUrl: const String.fromEnvironment(
-      'API_BASE_URL',
-      defaultValue: 'http://localhost:8081',
-    ),
   ).dio;
 });

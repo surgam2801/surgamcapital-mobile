@@ -9,6 +9,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../domain/calculator_engine.dart';
 import 'calculator_tool_catalog.dart';
+import '../../../core/utils/formatters.dart';
 
 class CalculatorToolScreen extends StatefulWidget {
   const CalculatorToolScreen({super.key, required this.calculatorId});
@@ -714,7 +715,7 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
               ),
               SizedBox(height: _verticalSpace(context, 8)),
               Text(
-                _formatCurrency(
+                formatInr(
                   goalProjection != null
                       ? goalProjection.futureAmount
                       : _targetMode
@@ -730,14 +731,14 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
               if (goalProjection != null) ...[
                 SizedBox(height: _verticalSpace(context, 8)),
                 Text(
-                  'Monthly SIP needed: ${_formatCurrency(goalProjection.requiredMonthlySip)}',
+                  'Monthly SIP needed: ${formatInr(goalProjection.requiredMonthlySip)}',
                   style: const TextStyle(color: _goalText),
                 ),
               ],
               if (_isSip && !_targetMode) ...[
                 SizedBox(height: _verticalSpace(context, 8)),
                 Text(
-                  'Monthly SIP: ${_formatCurrency(monthlyAmount)}',
+                  'Monthly SIP: ${formatInr(monthlyAmount)}',
                   style: TextStyle(color: _isGoal ? _goalText : Colors.white),
                 ),
               ],
@@ -758,17 +759,17 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
           children: [
             _metric(
               'Invested',
-              _formatCurrency(invested),
+              formatInr(invested),
               _isGoal ? _goalText : AppColors.navy,
             ),
             _metric(
               'Estimated gains',
-              _formatCurrency(gains),
+              formatInr(gains),
               _isGoal ? _goalTeal : AppColors.blue,
             ),
             _metric(
               'Projected corpus',
-              _formatCurrency(corpus),
+              formatInr(corpus),
               const Color(0xFF526D82),
             ),
           ],
@@ -803,9 +804,9 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _keyValue('Invested', _formatCurrency(invested)),
-                    _keyValue('Estimated returns', _formatCurrency(gains)),
-                    _keyValue('Projected corpus', _formatCurrency(corpus)),
+                    _keyValue('Invested', formatInr(invested)),
+                    _keyValue('Estimated returns', formatInr(gains)),
+                    _keyValue('Projected corpus', formatInr(corpus)),
                   ],
                 ),
               ),
@@ -821,19 +822,19 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
               children: [
                 _keyValue(
                   'Goal amount in today’s value',
-                  _formatCurrency(goalProjection.todayAmount),
+                  formatInr(goalProjection.todayAmount),
                 ),
                 _keyValue(
                   'Future cost after inflation',
-                  _formatCurrency(goalProjection.futureAmount),
+                  formatInr(goalProjection.futureAmount),
                 ),
                 _keyValue(
                   'Required total monthly SIP',
-                  _formatCurrency(goalProjection.requiredMonthlySip),
+                  formatInr(goalProjection.requiredMonthlySip),
                 ),
                 _keyValue(
                   'Estimated final corpus',
-                  _formatCurrency(goalProjection.estimatedCorpus),
+                  formatInr(goalProjection.estimatedCorpus),
                 ),
               ],
             ),
@@ -878,8 +879,8 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
                 for (final point in _displayPoints(points))
                   _ProjectionRow(
                     year: '${point.year}',
-                    invested: _formatCurrency(point.invested),
-                    corpus: _formatCurrency(point.corpus),
+                    invested: formatInr(point.invested),
+                    corpus: formatInr(point.corpus),
                   ),
               ],
             ),
@@ -938,21 +939,6 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
       ],
     ),
   );
-
-  String _formatCurrency(double value) {
-    if (!value.isFinite) return '—';
-    final amount = value.round().toString();
-    final lastThree = amount.length > 3
-        ? amount.substring(amount.length - 3)
-        : amount;
-    final prefix = amount.length > 3
-        ? amount.substring(0, amount.length - 3)
-        : '';
-    final grouped = prefix.isEmpty
-        ? lastThree
-        : '${prefix.replaceAllMapped(RegExp(r'\B(?=(\d{2})+(?!\d))'), (match) => ',')},$lastThree';
-    return '₹$grouped';
-  }
 }
 
 class _CalculatorPanel extends StatelessWidget {

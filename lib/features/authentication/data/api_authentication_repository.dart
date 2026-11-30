@@ -158,11 +158,8 @@ class ApiAuthenticationRepository implements AuthenticationRepository {
       'REFRESH_TOKEN_REUSE' => 'Your session expired. Please sign in again.',
       'DUPLICATE_REGISTRATION' =>
         'An account could not be created with those details.',
-      _
-          when error.type == DioExceptionType.connectionTimeout ||
-              error.type == DioExceptionType.receiveTimeout ||
-              error.type == DioExceptionType.connectionError =>
-        'Unable to connect. Check your internet connection and try again.',
+      _ when AppException.isConnectionError(error) =>
+        AppException.connectionMessage,
       _
           when error.response?.statusCode != null &&
               error.response!.statusCode! >= 500 =>

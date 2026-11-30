@@ -12,38 +12,29 @@ class AppShell extends StatelessWidget {
   const AppShell({
     super.key,
     required this.body,
-    this.scroll = true,
     this.maxWidth = 1120,
     this.selectedNavigationIndex,
   });
 
   final Widget body;
-  final bool scroll;
   final double maxWidth;
   final int? selectedNavigationIndex;
 
   @override
   Widget build(BuildContext context) {
     final isMobile = AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width);
-    final content = scroll
-        ? SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: isMobile ? 16 : 24,
-              vertical: isMobile ? 20 : 28,
-            ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: maxWidth),
-                child: body,
-              ),
-            ),
-          )
-        : Center(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: maxWidth),
-              child: body,
-            ),
-          );
+    final content = SingleChildScrollView(
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 16 : 24,
+        vertical: isMobile ? 20 : 28,
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth),
+          child: body,
+        ),
+      ),
+    );
     return Scaffold(
       appBar: AppBar(
         title: const AppBrand(compact: true),

@@ -15,8 +15,7 @@ class AppBrand extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final height = compact ? 36.0 : 56.0;
-      final showFullLogo =
-          constraints.maxWidth >= height * _logoAspectRatio;
+      final showFullLogo = constraints.maxWidth >= height * _logoAspectRatio;
       return Semantics(
         label: 'Surgam Capital',
         image: true,

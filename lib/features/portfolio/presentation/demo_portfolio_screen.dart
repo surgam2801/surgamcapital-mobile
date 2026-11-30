@@ -10,6 +10,7 @@ import '../../../core/widgets/app_financial_widgets.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../data/demo_portfolio_repository.dart';
 import '../domain/demo_portfolio.dart';
+import '../../../core/utils/formatters.dart';
 
 const _repository = DemoPortfolioRepository();
 const _chartColors = [
@@ -172,7 +173,7 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
                             contentPadding: EdgeInsets.zero,
                             title: Text(sip.schemeName),
                             subtitle: Text(
-                              '${_money(sip.monthlyAmount)} monthly · next ${sip.nextInstallment}',
+                              '${formatInr(sip.monthlyAmount)} monthly · next ${sip.nextInstallment}',
                             ),
                             trailing: Text(sip.status),
                           ),
@@ -188,7 +189,7 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
                             contentPadding: EdgeInsets.zero,
                             title: Text('${order.type} · ${order.schemeName}'),
                             subtitle: Text('${order.date} · ${order.status}'),
-                            trailing: Text(_money(order.amount)),
+                            trailing: Text(formatInr(order.amount)),
                           ),
                       ],
                       onViewAll: () => context.push(AppRoutes.portfolioOrders),
@@ -206,7 +207,7 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
                             subtitle: Text(
                               '${transaction.date} · ${transaction.status}',
                             ),
-                            trailing: Text(_money(transaction.amount)),
+                            trailing: Text(formatInr(transaction.amount)),
                           ),
                       ],
                       onViewAll: () =>
@@ -318,7 +319,7 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      _money(summary.currentValue),
+                      formatInr(summary.currentValue),
                       style: Theme.of(context).textTheme.headlineMedium
                           ?.copyWith(
                             color: Colors.white,
@@ -338,15 +339,15 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
         Row(
           children: [
             Expanded(
-              child: _summaryMetric('Invested', _money(summary.invested)),
+              child: _summaryMetric('Invested', formatInr(summary.invested)),
             ),
             const SizedBox(width: 8),
-            Expanded(child: _summaryMetric('Gain', _money(summary.gain))),
+            Expanded(child: _summaryMetric('Gain', formatInr(summary.gain))),
             const SizedBox(width: 8),
             Expanded(
               child: _summaryMetric(
                 'Monthly SIP',
-                _money(monthlySipCommitment),
+                formatInr(monthlySipCommitment),
               ),
             ),
           ],
@@ -799,9 +800,12 @@ class _DemoPortfolioFeatureScreenState
                 spacing: 12,
                 runSpacing: 12,
                 children: [
-                  _smallMetric('Current value', _money(holding.currentValue)),
-                  _smallMetric('Invested', _money(holding.invested)),
-                  _smallMetric('Gain', _money(holding.gain)),
+                  _smallMetric(
+                    'Current value',
+                    formatInr(holding.currentValue),
+                  ),
+                  _smallMetric('Invested', formatInr(holding.invested)),
+                  _smallMetric('Gain', formatInr(holding.gain)),
                   _smallMetric(
                     'Return',
                     '${holding.returnPercent.toStringAsFixed(2)}%',
@@ -809,9 +813,9 @@ class _DemoPortfolioFeatureScreenState
                   _smallMetric('Units', holding.units.toStringAsFixed(3)),
                   _smallMetric(
                     'Average purchase NAV',
-                    _money(holding.averagePurchaseNav),
+                    formatInr(holding.averagePurchaseNav),
                   ),
-                  _smallMetric('Latest NAV', _money(holding.latestNav)),
+                  _smallMetric('Latest NAV', formatInr(holding.latestNav)),
                   _smallMetric('XIRR*', '${holding.xirr.toStringAsFixed(1)}%'),
                   _smallMetric('Folio', holding.folio),
                   _smallMetric(
@@ -897,7 +901,7 @@ class _DemoPortfolioFeatureScreenState
             children: [
               _smallMetric(
                 'Scheduled monthly amount',
-                _money(_repository.monthlySipCommitment),
+                formatInr(_repository.monthlySipCommitment),
               ),
               _smallMetric(
                 'Scheduled SIP plans',
@@ -951,7 +955,7 @@ class _DemoPortfolioFeatureScreenState
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      '${_money(sip.monthlyAmount)} monthly · ${sip.sipDay}th of month',
+                      '${formatInr(sip.monthlyAmount)} monthly · ${sip.sipDay}th of month',
                     ),
                     Text(
                       'Started ${sip.startDate} · Next: ${sip.nextInstallment}',
@@ -981,7 +985,7 @@ class _DemoPortfolioFeatureScreenState
             title: '${transaction.type} · ${transaction.schemeName}',
             subtitle:
                 '${transaction.date} · ${transaction.units.toStringAsFixed(2)} units · ${transaction.status}',
-            amount: _money(transaction.amount),
+            amount: formatInr(transaction.amount),
           ),
       ],
     ),
@@ -995,7 +999,7 @@ class _DemoPortfolioFeatureScreenState
           _TransactionRow(
             title: '${order.type} · ${order.schemeName}',
             subtitle: '${order.date} · ${order.status}',
-            amount: _money(order.amount),
+            amount: formatInr(order.amount),
           ),
       ],
     ),
@@ -1075,7 +1079,7 @@ class _DemoPortfolioFeatureScreenState
             Text(sip.schemeName, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 12),
             Text(
-              '${_money(sip.monthlyAmount)} every month on the ${sip.sipDay}th',
+              '${formatInr(sip.monthlyAmount)} every month on the ${sip.sipDay}th',
             ),
             Text('Start date: ${sip.startDate}'),
             Text('Next installment: ${sip.nextInstallment}'),
@@ -1120,11 +1124,11 @@ class _HoldingTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Text(
-            _money(holding.currentValue),
+            formatInr(holding.currentValue),
             style: const TextStyle(fontWeight: FontWeight.w800),
           ),
           Text(
-            '${holding.returnPercent.toStringAsFixed(2)}% · ${_money(holding.gain)}',
+            '${holding.returnPercent.toStringAsFixed(2)}% · ${formatInr(holding.gain)}',
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
               color: holding.gain >= 0 ? AppColors.success : AppColors.error,
             ),
@@ -1271,7 +1275,7 @@ class _AllocationRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          Text(_money(item.value)),
+          Text(formatInr(item.value)),
           const SizedBox(width: 10),
           SizedBox(
             width: 52,
@@ -1427,16 +1431,6 @@ void _showDemoNotice(BuildContext context, String action) {
       ),
     ),
   );
-}
-
-String _money(double amount) {
-  final text = amount.round().toString();
-  final lastThree = text.length > 3 ? text.substring(text.length - 3) : text;
-  final prefix = text.length > 3 ? text.substring(0, text.length - 3) : '';
-  final grouped = prefix.isEmpty
-      ? lastThree
-      : '${prefix.replaceAllMapped(RegExp(r'\B(?=(\d{2})+(?!\d))'), (_) => ',')},$lastThree';
-  return '₹$grouped';
 }
 
 String _month(int number) => const [

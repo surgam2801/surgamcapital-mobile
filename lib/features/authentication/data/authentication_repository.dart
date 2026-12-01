@@ -50,7 +50,10 @@ abstract class AuthenticationRepository {
     required String otp,
     required String newPassword,
   });
-  Future<void> register({
+
+  /// Starts sign-up and sends an OTP to [mobileNumber]. The account is
+  /// complete once [verifyOtp] succeeds for the returned challenge.
+  Future<AuthChallenge> register({
     required String username,
     required String password,
     required String email,

@@ -57,12 +57,20 @@ class MockAuthenticationRepository implements AuthenticationRepository {
   }
 
   @override
-  Future<void> register({
+  Future<AuthChallenge> register({
     required String username,
     required String password,
     required String email,
     required String mobileNumber,
-  }) async {}
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 450));
+    return AuthChallenge(
+      challengeId: 'local-mock-signup',
+      maskedDestination:
+          '******${mobileNumber.substring(mobileNumber.length - 4)}',
+      expiresInSeconds: 300,
+    );
+  }
 
   @override
   Future<void> logout() async {}

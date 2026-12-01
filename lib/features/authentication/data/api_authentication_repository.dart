@@ -95,13 +95,13 @@ class ApiAuthenticationRepository implements AuthenticationRepository {
   }
 
   @override
-  Future<void> register({
+  Future<AuthChallenge> register({
     required String username,
     required String password,
     required String email,
     required String mobileNumber,
   }) async {
-    await _request(
+    final response = await _request(
       () => _dio.post<dynamic>(
         '/api/v1/auth/register',
         data: {
@@ -112,6 +112,7 @@ class ApiAuthenticationRepository implements AuthenticationRepository {
         },
       ),
     );
+    return AuthChallenge.fromJson(_data(response));
   }
 
   @override

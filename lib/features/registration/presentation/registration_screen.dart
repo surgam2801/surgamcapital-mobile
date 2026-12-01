@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -43,21 +44,16 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
       _error = null;
     });
     try {
-      await ref
+      final challenge = await ref
           .read(authenticationRepositoryProvider)
           .register(
             username: _username.text.trim(),
             password: _password.text,
             email: _email.text.trim(),
-            mobileNumber: _mobile.text.trim(),
+            mobileNumber: '+91${Validators.digitsOnly(_mobile.text)}',
           );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Account created. Continue by signing in.'),
-        ),
-      );
-      context.go(AppRoutes.login);
+      context.push(AppRoutes.registrationOtp, extra: challenge);
     } on AppException catch (error) {
       if (mounted) setState(() => _error = error.message);
     } catch (_) {
@@ -85,15 +81,17 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                 eyebrow: 'Secure account access',
                 title: 'Create your investor account',
                 subtitle:
-                    'Registration begins a guided onboarding process for identity and KYC verification.',
+                    'We will send an OTP to your mobile number to verify it.',
               ),
               TextFormField(
+                key: const ValueKey('signup-username'),
                 controller: _username,
                 decoration: const InputDecoration(labelText: 'Username'),
                 validator: Validators.requiredUsername,
               ),
               SizedBox(height: isMobile ? 10 : 12),
               TextFormField(
+                key: const ValueKey('signup-email'),
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
                 decoration: const InputDecoration(labelText: 'Email'),
@@ -107,20 +105,23 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
               ),
               SizedBox(height: isMobile ? 10 : 12),
               TextFormField(
+                key: const ValueKey('signup-mobile'),
                 controller: _mobile,
                 keyboardType: TextInputType.phone,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(10),
+                ],
                 decoration: const InputDecoration(
                   labelText: 'Mobile number',
-                  hintText: '+919876543210',
+                  prefixText: '+91 ',
+                  hintText: '9876543210',
                 ),
-                validator: (value) =>
-                    value != null &&
-                        RegExp(r'^\+[1-9][0-9]{7,14}$').hasMatch(value.trim())
-                    ? null
-                    : 'Use international format, for example +919876543210',
+                validator: Validators.indianMobile,
               ),
               SizedBox(height: isMobile ? 10 : 12),
               TextFormField(
+                key: const ValueKey('signup-password'),
                 controller: _password,
                 obscureText: true,
                 decoration: const InputDecoration(
@@ -133,6 +134,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
               ),
               SizedBox(height: isMobile ? 12 : 16),
               Container(
+                width: double.infinity,
                 padding: EdgeInsets.all(isMobile ? 16 : 20),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
@@ -147,16 +149,11 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                       style: TextStyle(fontWeight: FontWeight.w800),
                     ),
                     SizedBox(height: isMobile ? 10 : 12),
-                    Text('1. Account details'),
+                    Text('1. Verify your mobile number with an OTP'),
                     SizedBox(height: isMobile ? 5 : 6),
-                    Text('2. Identity and KYC verification'),
+                    Text('2. Complete KYC with your PAN and Aadhaar'),
                     SizedBox(height: isMobile ? 5 : 6),
-                    Text('3. Nominee and investment profile setup'),
-                    SizedBox(height: isMobile ? 10 : 12),
-                    Text(
-                      'No PAN, Aadhaar, bank or other sensitive identity details are collected in Phase 1.',
-                      style: TextStyle(color: AppColors.secondaryText),
-                    ),
+                    Text('3. Explore funds and start investing'),
                   ],
                 ),
               ),

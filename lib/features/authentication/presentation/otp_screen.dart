@@ -16,9 +16,12 @@ import '../data/authentication_providers.dart';
 import '../../../core/errors/app_exception.dart';
 
 class OtpScreen extends ConsumerStatefulWidget {
-  const OtpScreen({super.key, required this.challenge});
+  const OtpScreen({super.key, required this.challenge, this.signUp = false});
 
   final AuthChallenge? challenge;
+
+  /// Verifying a new account's mobile number rather than a sign-in.
+  final bool signUp;
 
   @override
   ConsumerState<OtpScreen> createState() => _OtpScreenState();
@@ -83,7 +86,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
           .verifyOtp(challengeId: challenge.challengeId, otp: _otp.text);
       if (!mounted) return;
       ref.read(authenticatedProvider.notifier).authenticated();
-      context.go(AppRoutes.portfolio);
+      context.go(widget.signUp ? AppRoutes.onboarding : AppRoutes.portfolio);
     } on AppException catch (error) {
       if (!mounted) return;
       setState(() => _error = error.message);
@@ -130,10 +133,14 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     final isMobile = AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width);
     return AuthFormLayout(
       formKey: _formKey,
-      onBack: () => context.go(AppRoutes.login),
+      onBack: () => context.canPop()
+          ? context.pop()
+          : context.go(
+              widget.signUp ? AppRoutes.registration : AppRoutes.login,
+            ),
       children: [
         Text(
-          'Verify your identity',
+          widget.signUp ? 'Verify your mobile number' : 'Verify your identity',
           style: Theme.of(
             context,
           ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),

@@ -1,33 +1,24 @@
 import '../domain/onboarding_application.dart';
 
+/// KYC onboarding: the investor gives PAN and Aadhaar, confirms an Aadhaar
+/// OTP, and the identity details are fetched from the KYC provider.
 abstract interface class OnboardingRepository {
   Future<OnboardingApplication> startOrResume();
-  Future<OnboardingApplication> savePersonal({
-    required OnboardingApplication application,
-    required String firstName,
-    required String middleName,
-    required String lastName,
-    required String dateOfBirth,
-    required String gender,
-  });
-  Future<OnboardingApplication> verifyPan({
+
+  /// Sends an OTP to the mobile linked to [aadhaarNumber]. The full Aadhaar
+  /// number is passed through to the provider and never stored.
+  Future<OnboardingApplication> startKyc({
     required OnboardingApplication application,
     required String pan,
+    required String aadhaarNumber,
   });
-  Future<OnboardingApplication> checkKyc(OnboardingApplication application);
-  Future<OnboardingApplication> saveAddress({
+
+  /// Verifies the Aadhaar OTP and returns the fetched [KycDetails].
+  Future<OnboardingApplication> verifyKycOtp({
     required OnboardingApplication application,
-    required String addressLine1,
-    required String addressLine2,
-    required String city,
-    required String state,
-    required String postalCode,
-    required String countryCode,
+    required String otp,
   });
-  Future<OnboardingApplication> saveTaxResidency({
-    required OnboardingApplication application,
-    required bool taxResidentInIndia,
-    required String countryCode,
-  });
-  Future<OnboardingApplication> submit(OnboardingApplication application);
+
+  /// Investor confirms the fetched details; they are stored and KYC completes.
+  Future<OnboardingApplication> confirmKyc(OnboardingApplication application);
 }

@@ -87,6 +87,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const RegistrationScreen(),
       ),
       GoRoute(
+        path: AppRoutes.registrationOtp,
+        name: 'register-verify',
+        builder: (_, state) => OtpScreen(
+          challenge: state.extra is AuthChallenge
+              ? state.extra! as AuthChallenge
+              : null,
+          signUp: true,
+        ),
+      ),
+      GoRoute(
         path: AppRoutes.dashboard,
         name: 'investor-dashboard',
         builder: (_, _) => const InvestorDashboardScreen(),

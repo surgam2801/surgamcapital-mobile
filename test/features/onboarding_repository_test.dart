@@ -1,50 +1,43 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:surgam_capital/features/onboarding/data/mock_onboarding_repository.dart';
+import 'package:surgam_capital/features/onboarding/domain/onboarding_application.dart';
 
 void main() {
   test(
-    'mock provider journey stays pending and preserves separate KYC states',
+    'mock KYC fetches details after Aadhaar OTP and keeps only masked ids',
     () async {
       final repository = MockOnboardingRepository();
       var application = await repository.startOrResume();
+      expect(application.status, KycStatus.notStarted);
 
-      application = await repository.savePersonal(
-        application: application,
-        firstName: 'Demo',
-        middleName: '',
-        lastName: 'Investor',
-        dateOfBirth: '1990-01-01',
-        gender: 'PREFER_NOT_TO_SAY',
-      );
-      application = await repository.verifyPan(
+      application = await repository.startKyc(
         application: application,
         pan: 'ABCDE1234F',
+        aadhaarNumber: '234567891234',
       );
-      expect(application.panVerificationStatus, 'PENDING');
-      expect(application.maskedPan, '*****1234F');
-      application = await repository.checkKyc(application);
-      expect(application.kycProviderStatus, 'UNKNOWN');
-      expect(application.kycWorkflowStatus, 'NOT_STARTED');
+      expect(application.status, KycStatus.otpSent);
+      expect(application.maskedPan, '******234F');
+      expect(application.maskedAadhaar, 'XXXX XXXX 1234');
+      expect(application.details, isNull);
 
-      application = await repository.saveAddress(
+      application = await repository.verifyKycOtp(
         application: application,
-        addressLine1: '1 Example Road',
-        addressLine2: '',
-        city: 'Mumbai',
-        state: 'Maharashtra',
-        postalCode: '400001',
-        countryCode: 'IN',
+        otp: '123456',
       );
-      application = await repository.saveTaxResidency(
-        application: application,
-        taxResidentInIndia: true,
-        countryCode: 'IN',
-      );
-      application = await repository.submit(application);
+      expect(application.status, KycStatus.detailsFetched);
+      expect(application.details!.fullName, isNotEmpty);
+      expect(application.details!.address, isNotEmpty);
 
-      expect(application.onboardingStatus, 'PENDING_VERIFICATION');
-      expect(application.kycWorkflowStatus, 'PENDING');
-      expect(application.kycProviderStatus, 'UNKNOWN');
+      application = await repository.confirmKyc(application);
+      expect(application.status, KycStatus.completed);
+      expect((await repository.startOrResume()).status, KycStatus.completed);
     },
   );
+
+  test('API status values map to KYC steps', () {
+    expect(KycStatus.fromJson('OTP_SENT'), KycStatus.otpSent);
+    expect(KycStatus.fromJson('DETAILS_FETCHED'), KycStatus.detailsFetched);
+    expect(KycStatus.fromJson('COMPLETED'), KycStatus.completed);
+    expect(KycStatus.fromJson(null), KycStatus.notStarted);
+  });
 }

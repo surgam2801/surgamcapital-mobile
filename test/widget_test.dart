@@ -426,7 +426,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Create your investor account'), findsOneWidget);
     expect(
-      find.textContaining('Identity and KYC verification'),
+      find.textContaining('Complete KYC with your PAN and Aadhaar'),
       findsOneWidget,
     );
   });
@@ -1190,8 +1190,87 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Start investor onboarding'));
     await tester.pumpAndSettle();
-    expect(find.text('Let’s set up your investor profile'), findsOneWidget);
-    expect(find.text('Start onboarding'), findsOneWidget);
+    expect(find.text('Complete your KYC'), findsOneWidget);
+    expect(find.byKey(const ValueKey('kyc-pan')), findsOneWidget);
+    expect(find.byKey(const ValueKey('kyc-aadhaar')), findsOneWidget);
+  });
+
+  testWidgets('sign-up verifies the mobile by OTP, then KYC fetches details', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authenticationRepositoryProvider.overrideWithValue(
+            MockAuthenticationRepository(),
+          ),
+          onboardingRepositoryProvider.overrideWithValue(
+            MockOnboardingRepository(),
+          ),
+          tokenStorageProvider.overrideWithValue(_TestTokenStorage()),
+        ],
+        child: const SurgamCapitalApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('landing-sign-up')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const ValueKey('signup-username')),
+      'priya',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('signup-email')),
+      'priya@example.com',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('signup-mobile')),
+      '9876543210',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('signup-password')),
+      'a-long-password',
+    );
+    await tester.ensureVisible(
+      find.widgetWithText(ElevatedButton, 'Create account'),
+    );
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Create account'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Verify your mobile number'), findsOneWidget);
+    expect(find.textContaining('******3210'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('otp-field')), '123456');
+    await tester.tap(find.text('Verify'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Complete your KYC'), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('kyc-pan')), 'abcde1234f');
+    await tester.enterText(
+      find.byKey(const ValueKey('kyc-aadhaar')),
+      '234567891234',
+    );
+    await tester.tap(find.byKey(const ValueKey('kyc-consent')));
+    await tester.ensureVisible(find.text('Continue'));
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('XXXX XXXX 1234'), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('kyc-otp')), '654321');
+    await tester.tap(find.text('Verify and fetch details'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Priya Nair'), findsOneWidget);
+    expect(find.text('******234F'), findsOneWidget);
+    await tester.ensureVisible(find.text('Confirm and complete KYC'));
+    await tester.tap(find.text('Confirm and complete KYC'));
+    await tester.pumpAndSettle();
+    expect(find.text('KYC complete'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
 

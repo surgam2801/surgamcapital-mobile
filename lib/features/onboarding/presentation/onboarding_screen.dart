@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/app_financial_widgets.dart';
@@ -13,7 +14,65 @@ import '../../../core/widgets/app_shell.dart';
 import '../data/onboarding_providers.dart';
 import '../domain/onboarding_application.dart';
 
-/// KYC completion: PAN + Aadhaar → Aadhaar OTP → confirm fetched details.
+/// Short status title and explanation, shared by the KYC screen, the
+/// investor home card and the check before investing.
+(String, String) kycStatusText(KycStatus status) => switch (status) {
+  KycStatus.notStarted => (
+    'Complete your KYC',
+    'KYC is needed before you can invest. It takes about 3 minutes.',
+  ),
+  KycStatus.otpSent || KycStatus.selfieRequired || KycStatus.readyToSubmit => (
+    'Finish your KYC',
+    'You started KYC. Pick up where you left off.',
+  ),
+  KycStatus.underReview => (
+    'KYC under review',
+    'Verification usually takes a few hours and can take up to 2 working '
+        'days. You can invest once it is approved.',
+  ),
+  KycStatus.completed => ('KYC complete', 'You are ready to invest.'),
+  KycStatus.rejected => (
+    'KYC needs attention',
+    'Your KYC could not be verified. Please complete it again.',
+  ),
+};
+
+/// Returns true when the investor may invest. Otherwise explains the KYC
+/// status in a bottom sheet with a way to complete it, and returns false.
+Future<bool> ensureKycComplete(BuildContext context, WidgetRef ref) async {
+  final application = await ref.read(kycApplicationProvider.future);
+  if (application.canInvest || !context.mounted) return application.canInvest;
+  final (title, description) = kycStatusText(application.status);
+  await showModalBottomSheet<void>(
+    context: context,
+    builder: (sheetContext) => Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(title, style: Theme.of(sheetContext).textTheme.titleLarge),
+          const SizedBox(height: 8),
+          Text(description),
+          const SizedBox(height: 20),
+          PrimaryButton(
+            label: application.status == KycStatus.underReview
+                ? 'View KYC status'
+                : 'Complete KYC',
+            onPressed: () {
+              Navigator.pop(sheetContext);
+              context.push(AppRoutes.onboarding);
+            },
+          ),
+        ],
+      ),
+    ),
+  );
+  return false;
+}
+
+/// KYC: PAN + Aadhaar → existing KYC found (done), or Aadhaar OTP → live
+/// selfie → submit for review.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -34,7 +93,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   @override
   void initState() {
     super.initState();
-    _run(() => ref.read(onboardingRepositoryProvider).startOrResume());
+    _run(() => ref.read(kycApplicationProvider.future));
   }
 
   @override
@@ -45,7 +104,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     super.dispose();
   }
 
-  /// Runs one repository call with a shared loading and error state.
+  /// Runs one KYC call with a shared loading and error state, and refreshes
+  /// the shared KYC status for other screens.
   Future<void> _run(Future<OnboardingApplication> Function() call) async {
     setState(() {
       _loading = true;
@@ -53,7 +113,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     });
     try {
       final application = await call();
-      if (mounted) setState(() => _application = application);
+      if (!mounted) return;
+      setState(() => _application = application);
+      ref.invalidate(kycApplicationProvider);
     } on AppException catch (error) {
       if (mounted) setState(() => _error = error.message);
     } catch (_) {
@@ -89,15 +151,28 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 
-  void _confirm() => _run(
-    () => ref.read(onboardingRepositoryProvider).confirmKyc(_application!),
+  Future<void> _takeSelfie() async {
+    final photo = await ref.read(selfieCaptureProvider)();
+    if (photo == null || !mounted) return;
+    await _run(
+      () => ref
+          .read(onboardingRepositoryProvider)
+          .uploadSelfie(application: _application!, photo: photo),
+    );
+  }
+
+  void _submit() => _run(
+    () => ref.read(onboardingRepositoryProvider).submitKyc(_application!),
   );
+
+  void _refreshStatus() =>
+      _run(() => ref.read(onboardingRepositoryProvider).startOrResume());
 
   @override
   Widget build(BuildContext context) {
     final application = _application;
     return Scaffold(
-      appBar: AppBar(title: const Text('Complete KYC')),
+      appBar: AppBar(title: const Text('KYC')),
       body: AppAdaptiveBody(
         selectedTab: AppTab.profile,
         child: SingleChildScrollView(
@@ -125,10 +200,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 Text(_error!),
                 const SizedBox(height: 12),
                 OutlinedButton(
-                  onPressed: () => _run(
-                    () =>
-                        ref.read(onboardingRepositoryProvider).startOrResume(),
-                  ),
+                  onPressed: _refreshStatus,
                   child: const Text('Retry'),
                 ),
               ],
@@ -137,47 +209,70 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   );
 
   Widget _content(OnboardingApplication application) {
-    final (step, panel) = switch (application.status) {
-      KycStatus.notStarted => (1, _identityStep()),
-      KycStatus.otpSent => (2, _otpStep(application)),
-      KycStatus.detailsFetched => (3, _confirmStep(application.details!)),
-      KycStatus.completed => (3, _completed(application)),
-    };
+    final status = application.status;
+    final (title, description) = kycStatusText(status);
+    final inProgress =
+        status != KycStatus.underReview && status != KycStatus.completed;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const AppPageHeader(
-          eyebrow: 'KYC',
-          title: 'Complete your KYC',
-          subtitle:
-              'Enter your PAN and Aadhaar. Your details are fetched securely '
-              'from official records, so there are no forms to fill.',
+        AppPageHeader(eyebrow: 'KYC', title: title, subtitle: description),
+        if (inProgress) ...[
+          AppProgressSteps(
+            labels: const ['PAN & Aadhaar', 'Aadhaar OTP', 'Selfie', 'Submit'],
+            currentStep: switch (status) {
+              KycStatus.otpSent => 2,
+              KycStatus.selfieRequired => 3,
+              KycStatus.readyToSubmit => 4,
+              _ => 1,
+            },
+          ),
+          const SizedBox(height: 16),
+        ],
+        AppPanel(
+          child: switch (status) {
+            KycStatus.notStarted ||
+            KycStatus.rejected => _identityStep(application),
+            KycStatus.otpSent => _otpStep(application),
+            KycStatus.selfieRequired => _selfieStep(),
+            KycStatus.readyToSubmit => _submitStep(application),
+            KycStatus.underReview => _underReview(application),
+            KycStatus.completed => _completed(application),
+          },
         ),
-        AppProgressSteps(
-          labels: const ['PAN & Aadhaar', 'Verify OTP', 'Confirm details'],
-          currentStep: step,
-          completed: application.status == KycStatus.completed,
-        ),
-        const SizedBox(height: 16),
-        AppPanel(child: panel),
         if (_error != null) ...[
           const SizedBox(height: 12),
           Text(_error!, style: const TextStyle(color: AppColors.error)),
         ],
-        const SizedBox(height: 16),
+        if (inProgress)
+          TextButton(
+            key: const ValueKey('kyc-skip'),
+            onPressed: () => context.go(AppRoutes.portfolio),
+            child: const Text('Skip for now'),
+          ),
+        const SizedBox(height: 8),
         const AppSourceNote(
           source: 'Secure',
           caption:
-              'KYC takes about 3 minutes using Aadhaar OTP. Only the last four '
-              'digits of your Aadhaar are kept.',
+              'If you already have KYC, it is confirmed instantly. Otherwise '
+              'it takes about 3 minutes with Aadhaar OTP and a selfie. Only the '
+              'last four digits of your Aadhaar are kept.',
         ),
       ],
     );
   }
 
-  Widget _identityStep() => Column(
+  Widget _identityStep(OnboardingApplication application) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
+      if (application.rejectionReason != null) ...[
+        AppSourceNote(
+          source: 'Not verified',
+          caption: application.rejectionReason!,
+          tone: AppStatusTone.warning,
+        ),
+        const SizedBox(height: 12),
+      ],
       TextFormField(
         key: const ValueKey('kyc-pan'),
         controller: _pan,
@@ -216,8 +311,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         contentPadding: EdgeInsets.zero,
         controlAffinity: ListTileControlAffinity.leading,
         title: const Text(
-          'I consent to Surgam Capital fetching my KYC details using my PAN '
-          'and Aadhaar for investment account opening.',
+          'I consent to Surgam Capital checking and fetching my KYC details '
+          'using my PAN and Aadhaar for investment account opening.',
         ),
       ),
       const SizedBox(height: 8),
@@ -229,6 +324,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Text(
+        'No existing KYC was found for your PAN, so let’s complete it now. '
         'Enter the OTP sent to the mobile number linked to Aadhaar '
         '${application.maskedAadhaar} (${application.otpSentTo}).',
       ),
@@ -246,30 +342,78 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ),
       const SizedBox(height: 12),
       PrimaryButton(
-        label: 'Verify and fetch details',
+        label: 'Verify OTP',
         loading: _loading,
         onPressed: _verifyOtp,
-      ),
-      TextButton(
-        onPressed: _loading ? null : _startKyc,
-        child: const Text('Resend OTP'),
       ),
     ],
   );
 
-  Widget _confirmStep(KycDetails details) => Column(
+  Widget _selfieStep() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const Icon(
+        Icons.face_retouching_natural,
+        size: 48,
+        color: AppColors.blue,
+      ),
+      const SizedBox(height: 12),
+      const Text(
+        'Take a live selfie. It is matched with your Aadhaar photo. Face the '
+        'camera in good light, without a cap or sunglasses.',
+        textAlign: TextAlign.center,
+      ),
+      const SizedBox(height: 16),
+      PrimaryButton(
+        label: 'Take selfie',
+        loading: _loading,
+        onPressed: _takeSelfie,
+      ),
+    ],
+  );
+
+  Widget _submitStep(OnboardingApplication application) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       AppSectionHeading(
-        title: 'Your details',
-        subtitle: 'Fetched from ${details.source}. Check that they are yours.',
+        title: 'Check your details',
+        subtitle: 'Fetched from ${application.details!.source}.',
       ),
-      _detailsList(details),
+      _detailsList(application),
       const SizedBox(height: 16),
+      PrimaryButton(label: 'Submit KYC', loading: _loading, onPressed: _submit),
+    ],
+  );
+
+  Widget _underReview(OnboardingApplication application) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const Align(
+        alignment: Alignment.centerLeft,
+        child: AppStatusBadge(
+          label: 'Under review',
+          icon: Icons.hourglass_top_rounded,
+          tone: AppStatusTone.warning,
+        ),
+      ),
+      const SizedBox(height: 12),
+      _detailRow(
+        'Submitted',
+        application.submittedAt == null
+            ? '—'
+            : formatDate(application.submittedAt!),
+      ),
+      _detailRow('Reference', application.applicationReference),
+      const SizedBox(height: 16),
+      OutlinedButton.icon(
+        onPressed: _loading ? null : _refreshStatus,
+        icon: const Icon(Icons.refresh_rounded),
+        label: const Text('Refresh status'),
+      ),
+      const SizedBox(height: 8),
       PrimaryButton(
-        label: 'Confirm and complete KYC',
-        loading: _loading,
-        onPressed: _confirm,
+        label: 'Explore mutual funds',
+        onPressed: () => context.go(AppRoutes.explore),
       ),
     ],
   );
@@ -286,7 +430,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ),
       ),
       const SizedBox(height: 12),
-      _detailsList(application.details!),
+      if (application.details != null) _detailsList(application),
       const SizedBox(height: 16),
       PrimaryButton(
         label: 'Explore mutual funds',
@@ -295,39 +439,40 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     ],
   );
 
-  Widget _detailsList(KycDetails details) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      for (final (label, value) in [
-        ('Name', details.fullName),
-        ('Date of birth', details.dateOfBirth),
-        ('Gender', details.gender),
-        ('Address', details.address),
-        ('PAN', _application!.maskedPan ?? '—'),
-        ('Aadhaar', _application!.maskedAadhaar ?? '—'),
-      ])
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                width: 110,
-                child: Text(
-                  label,
-                  style: const TextStyle(color: AppColors.secondaryText),
-                ),
-              ),
-              Expanded(
-                child: Text(
-                  value,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-              ),
-            ],
+  Widget _detailsList(OnboardingApplication application) {
+    final details = application.details!;
+    return Column(
+      children: [
+        _detailRow('Name', details.fullName),
+        _detailRow('Date of birth', details.dateOfBirth),
+        _detailRow('Gender', details.gender),
+        _detailRow('Address', details.address),
+        _detailRow('PAN', application.maskedPan ?? '—'),
+        _detailRow('Aadhaar', application.maskedAadhaar ?? '—'),
+      ],
+    );
+  }
+
+  Widget _detailRow(String label, String value) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 110,
+          child: Text(
+            label,
+            style: const TextStyle(color: AppColors.secondaryText),
           ),
         ),
-    ],
+        Expanded(
+          child: Text(
+            value,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
+    ),
   );
 }
 

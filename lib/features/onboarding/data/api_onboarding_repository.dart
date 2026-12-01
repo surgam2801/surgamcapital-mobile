@@ -1,11 +1,14 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../domain/onboarding_application.dart';
 import 'onboarding_repository.dart';
 
-/// Production KYC journey. The backend calls the KYC provider (Aadhaar
-/// e-KYC / KRA) and returns only masked identifiers and the fetched details.
+/// Production KYC journey. The backend checks the KRA for existing KYC, runs
+/// Aadhaar e-KYC and the selfie face match with the provider, and returns only
+/// masked identifiers, the fetched details and the current status.
 class ApiOnboardingRepository implements OnboardingRepository {
   ApiOnboardingRepository(this._dio);
 
@@ -13,14 +16,14 @@ class ApiOnboardingRepository implements OnboardingRepository {
 
   @override
   Future<OnboardingApplication> startOrResume() =>
-      _send('/api/v1/onboarding', const {});
+      _send('/api/v1/onboarding', null);
 
   @override
   Future<OnboardingApplication> startKyc({
     required OnboardingApplication application,
     required String pan,
     required String aadhaarNumber,
-  }) => _send('/api/v1/onboarding/${application.applicationId}/kyc/start', {
+  }) => _send(_path(application, 'start'), {
     'pan': pan,
     'aadhaarNumber': aadhaarNumber,
     'consent': true,
@@ -30,22 +33,27 @@ class ApiOnboardingRepository implements OnboardingRepository {
   Future<OnboardingApplication> verifyKycOtp({
     required OnboardingApplication application,
     required String otp,
+  }) => _send(_path(application, 'verify-otp'), {'otp': otp});
+
+  @override
+  Future<OnboardingApplication> uploadSelfie({
+    required OnboardingApplication application,
+    required Uint8List photo,
   }) => _send(
-    '/api/v1/onboarding/${application.applicationId}/kyc/verify-otp',
-    {'otp': otp},
+    _path(application, 'selfie'),
+    FormData.fromMap({
+      'photo': MultipartFile.fromBytes(photo, filename: 'selfie.jpg'),
+    }),
   );
 
   @override
-  Future<OnboardingApplication> confirmKyc(OnboardingApplication application) =>
-      _send(
-        '/api/v1/onboarding/${application.applicationId}/kyc/confirm',
-        const {},
-      );
+  Future<OnboardingApplication> submitKyc(OnboardingApplication application) =>
+      _send(_path(application, 'submit'), null);
 
-  Future<OnboardingApplication> _send(
-    String path,
-    Map<String, dynamic> data,
-  ) async {
+  String _path(OnboardingApplication application, String action) =>
+      '/api/v1/onboarding/${application.applicationId}/kyc/$action';
+
+  Future<OnboardingApplication> _send(String path, Object? data) async {
     try {
       final response = await _dio.post<Map<String, dynamic>>(path, data: data);
       final body = response.data;

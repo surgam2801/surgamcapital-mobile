@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/routing/app_routes.dart';
@@ -8,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_financial_widgets.dart';
 import '../../../core/widgets/app_shell.dart';
+import '../../onboarding/presentation/onboarding_screen.dart';
 import '../data/demo_portfolio_repository.dart';
 import '../domain/demo_portfolio.dart';
 import '../../../core/utils/formatters.dart';
@@ -851,10 +853,17 @@ class _DemoPortfolioFeatureScreenState
           spacing: 10,
           runSpacing: 10,
           children: [
-            FilledButton.icon(
-              onPressed: () => _showDemoNotice(context, 'Invest more'),
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Invest more · demo'),
+            Consumer(
+              builder: (context, ref, _) => FilledButton.icon(
+                onPressed: () async {
+                  if (await ensureKycComplete(context, ref) &&
+                      context.mounted) {
+                    _showDemoNotice(context, 'Invest more');
+                  }
+                },
+                icon: const Icon(Icons.add_rounded),
+                label: const Text('Invest more · demo'),
+              ),
             ),
             OutlinedButton.icon(
               onPressed: () => _showDemoNotice(context, 'Redeem'),

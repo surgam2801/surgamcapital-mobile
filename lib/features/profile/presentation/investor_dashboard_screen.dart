@@ -10,6 +10,9 @@ import '../../../core/widgets/app_shell.dart';
 import '../../../core/widgets/app_financial_widgets.dart';
 import '../../authentication/application/auth_state.dart';
 import '../../authentication/data/authentication_providers.dart';
+import '../../onboarding/data/onboarding_providers.dart';
+import '../../onboarding/domain/onboarding_application.dart';
+import '../../onboarding/presentation/onboarding_screen.dart';
 
 class InvestorDashboardScreen extends ConsumerStatefulWidget {
   const InvestorDashboardScreen({super.key});
@@ -76,35 +79,7 @@ class _InvestorDashboardScreenState
                     subtitle:
                         'A clear place to continue onboarding, explore schemes and revisit your research.',
                   ),
-                  AppSpotlightPanel(
-                    compact: true,
-                    eyebrow: 'Your next step',
-                    title: 'Build your investor profile',
-                    description:
-                        'Complete guided onboarding at your pace. Your progress is saved as you go.',
-                    icon: Icons.account_balance_wallet_outlined,
-                    trailing: Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: [
-                        FilledButton.icon(
-                          onPressed: () => context.push(AppRoutes.onboarding),
-                          icon: const Icon(Icons.arrow_forward_rounded),
-                          label: const Text('Start investor onboarding'),
-                        ),
-                        OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.white,
-                            side: const BorderSide(color: Color(0xFFB5D9CE)),
-                          ),
-                          onPressed: () =>
-                              context.push(AppRoutes.schemeDiscovery),
-                          icon: const Icon(Icons.search_rounded),
-                          label: const Text('Explore mutual funds'),
-                        ),
-                      ],
-                    ),
-                  ),
+                  _kycCard(),
                   SizedBox(height: isMobile ? 12 : 16),
                   const AppSectionHeading(
                     title: 'Explore your platform',
@@ -161,6 +136,47 @@ class _InvestorDashboardScreenState
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  /// Next step for the investor, driven by their KYC status.
+  Widget _kycCard() {
+    final status =
+        ref.watch(kycApplicationProvider).value?.status ?? KycStatus.notStarted;
+    final (title, description) = kycStatusText(status);
+    return AppSpotlightPanel(
+      compact: true,
+      eyebrow: 'Your KYC',
+      title: title,
+      description: description,
+      icon: status == KycStatus.completed
+          ? Icons.verified_rounded
+          : Icons.badge_outlined,
+      trailing: Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [
+          FilledButton.icon(
+            onPressed: () => context.push(AppRoutes.onboarding),
+            icon: const Icon(Icons.arrow_forward_rounded),
+            label: Text(switch (status) {
+              KycStatus.notStarted => 'Start KYC',
+              KycStatus.underReview => 'View KYC status',
+              KycStatus.completed => 'View KYC details',
+              _ => 'Continue KYC',
+            }),
+          ),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.white,
+              side: const BorderSide(color: Color(0xFFB5D9CE)),
+            ),
+            onPressed: () => context.push(AppRoutes.schemeDiscovery),
+            icon: const Icon(Icons.search_rounded),
+            label: const Text('Explore mutual funds'),
+          ),
+        ],
       ),
     );
   }

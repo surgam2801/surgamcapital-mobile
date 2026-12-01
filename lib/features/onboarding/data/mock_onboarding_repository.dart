@@ -1,9 +1,24 @@
+import 'dart:typed_data';
+
 import '../domain/onboarding_application.dart';
 import 'onboarding_repository.dart';
 
-/// Offline stand-in for the KYC provider. Any valid PAN, Aadhaar number and
-/// six-digit OTP succeed and return the same sample investor.
+/// Offline stand-in for the KYC provider.
+///
+/// [existingKycPan] behaves as a PAN that already has KYC; any other valid PAN
+/// goes through Aadhaar OTP, selfie and review. Any six-digit OTP works.
+/// Submitted applications stay under review (a real review takes hours/days).
 class MockOnboardingRepository implements OnboardingRepository {
+  static const existingKycPan = 'ABCDE1234F';
+
+  static KycDetails _sampleDetails(String source) => KycDetails(
+    fullName: 'Priya Nair',
+    dateOfBirth: '1990-04-12',
+    gender: 'Female',
+    address: '14 Lake View Road, Indiranagar, Bengaluru, Karnataka 560038',
+    source: source,
+  );
+
   var _application = const OnboardingApplication(
     applicationId: 'mock-onboarding',
     applicationReference: 'SC-DEMO-0001',
@@ -20,12 +35,20 @@ class MockOnboardingRepository implements OnboardingRepository {
     required String aadhaarNumber,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 400));
-    return _application = OnboardingApplication(
-      applicationId: _application.applicationId,
-      applicationReference: _application.applicationReference,
+    final maskedPan = '******${pan.substring(6)}';
+    final maskedAadhaar = 'XXXX XXXX ${aadhaarNumber.substring(8)}';
+    if (pan == existingKycPan) {
+      return _application = _application.copyWith(
+        status: KycStatus.completed,
+        maskedPan: maskedPan,
+        maskedAadhaar: maskedAadhaar,
+        details: _sampleDetails('Existing KYC record (KRA, sample data)'),
+      );
+    }
+    return _application = _application.copyWith(
       status: KycStatus.otpSent,
-      maskedPan: '******${pan.substring(6)}',
-      maskedAadhaar: 'XXXX XXXX ${aadhaarNumber.substring(8)}',
+      maskedPan: maskedPan,
+      maskedAadhaar: maskedAadhaar,
       otpSentTo: '******3210',
     );
   }
@@ -36,31 +59,28 @@ class MockOnboardingRepository implements OnboardingRepository {
     required String otp,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 400));
-    return _application = OnboardingApplication(
-      applicationId: _application.applicationId,
-      applicationReference: _application.applicationReference,
-      status: KycStatus.detailsFetched,
-      maskedPan: _application.maskedPan,
-      maskedAadhaar: _application.maskedAadhaar,
-      details: const KycDetails(
-        fullName: 'Priya Nair',
-        dateOfBirth: '1990-04-12',
-        gender: 'Female',
-        address: '14 Lake View Road, Indiranagar, Bengaluru, Karnataka 560038',
-        source: 'Aadhaar e-KYC (sample data)',
-      ),
+    return _application = _application.copyWith(
+      status: KycStatus.selfieRequired,
+      details: _sampleDetails('Aadhaar e-KYC (sample data)'),
     );
   }
 
   @override
-  Future<OnboardingApplication> confirmKyc(
+  Future<OnboardingApplication> uploadSelfie({
+    required OnboardingApplication application,
+    required Uint8List photo,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    return _application = _application.copyWith(
+      status: KycStatus.readyToSubmit,
+    );
+  }
+
+  @override
+  Future<OnboardingApplication> submitKyc(
     OnboardingApplication application,
-  ) async => _application = OnboardingApplication(
-    applicationId: _application.applicationId,
-    applicationReference: _application.applicationReference,
-    status: KycStatus.completed,
-    maskedPan: _application.maskedPan,
-    maskedAadhaar: _application.maskedAadhaar,
-    details: _application.details,
+  ) async => _application = _application.copyWith(
+    status: KycStatus.underReview,
+    submittedAt: DateTime.now(),
   );
 }

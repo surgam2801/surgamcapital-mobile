@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +16,7 @@ import 'package:surgam_capital/features/mutual_funds/domain/mutual_fund_scheme.d
 import 'package:surgam_capital/features/mutual_funds/presentation/mutual_fund_scheme_card_summary.dart';
 import 'package:surgam_capital/features/onboarding/data/mock_onboarding_repository.dart';
 import 'package:surgam_capital/features/onboarding/data/onboarding_providers.dart';
+import 'package:surgam_capital/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:surgam_capital/features/portfolio/data/demo_portfolio_repository.dart';
 import 'package:surgam_capital/features/portfolio/presentation/demo_portfolio_screen.dart';
 
@@ -1188,14 +1191,14 @@ void main() {
     expect(find.byKey(const ValueKey('browse-group-Equity')), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Start investor onboarding'));
+    await tester.tap(find.text('Start KYC'));
     await tester.pumpAndSettle();
     expect(find.text('Complete your KYC'), findsOneWidget);
     expect(find.byKey(const ValueKey('kyc-pan')), findsOneWidget);
     expect(find.byKey(const ValueKey('kyc-aadhaar')), findsOneWidget);
   });
 
-  testWidgets('sign-up verifies the mobile by OTP, then KYC fetches details', (
+  testWidgets('sign-up verifies mobile by OTP; new KYC ends under review', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(412, 915);
@@ -1210,6 +1213,9 @@ void main() {
           ),
           onboardingRepositoryProvider.overrideWithValue(
             MockOnboardingRepository(),
+          ),
+          selfieCaptureProvider.overrideWithValue(
+            () async => Uint8List.fromList([1, 2, 3]),
           ),
           tokenStorageProvider.overrideWithValue(_TestTokenStorage()),
         ],
@@ -1236,10 +1242,9 @@ void main() {
       find.byKey(const ValueKey('signup-password')),
       'a-long-password',
     );
-    await tester.ensureVisible(
-      find.widgetWithText(ElevatedButton, 'Create account'),
-    );
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Create account'));
+    final createAccount = find.widgetWithText(ElevatedButton, 'Create account');
+    await tester.ensureVisible(createAccount);
+    await tester.tap(createAccount);
     await tester.pumpAndSettle();
 
     expect(find.text('Verify your mobile number'), findsOneWidget);
@@ -1249,7 +1254,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Complete your KYC'), findsOneWidget);
-    await tester.enterText(find.byKey(const ValueKey('kyc-pan')), 'abcde1234f');
+    expect(find.byKey(const ValueKey('kyc-skip')), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('kyc-pan')), 'pqrst6789k');
     await tester.enterText(
       find.byKey(const ValueKey('kyc-aadhaar')),
       '234567891234',
@@ -1259,18 +1265,88 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('XXXX XXXX 1234'), findsOneWidget);
+    expect(find.textContaining('No existing KYC'), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('kyc-otp')), '654321');
-    await tester.tap(find.text('Verify and fetch details'));
+    await tester.tap(find.text('Verify OTP'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Take selfie'));
     await tester.pumpAndSettle();
 
     expect(find.text('Priya Nair'), findsOneWidget);
-    expect(find.text('******234F'), findsOneWidget);
-    await tester.ensureVisible(find.text('Confirm and complete KYC'));
-    await tester.tap(find.text('Confirm and complete KYC'));
+    expect(find.text('******789K'), findsOneWidget);
+    await tester.ensureVisible(find.text('Submit KYC'));
+    await tester.tap(find.text('Submit KYC'));
     await tester.pumpAndSettle();
-    expect(find.text('KYC complete'), findsOneWidget);
+
+    expect(find.text('KYC under review'), findsOneWidget);
+    expect(find.text('Refresh status'), findsOneWidget);
+    expect(find.byKey(const ValueKey('kyc-skip')), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('existing KYC completes at once and allows investing', (
+    tester,
+  ) async {
+    final container = ProviderContainer(
+      overrides: [
+        onboardingRepositoryProvider.overrideWithValue(
+          MockOnboardingRepository(),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    Future<void> pump(Widget screen) async {
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(home: screen),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    // Before KYC, investing explains why it is blocked.
+    await pump(
+      const DemoPortfolioFeatureScreen(
+        title: 'Holding details',
+        schemeId: 'demo-large-cap',
+      ),
+    );
+    final investMore = find.text('Invest more · demo');
+    await tester.ensureVisible(investMore);
+    await tester.tap(investMore);
+    await tester.pumpAndSettle();
+    expect(find.text('Complete KYC'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10)); // dismiss the sheet
+    await tester.pumpAndSettle();
+
+    await pump(const OnboardingScreen());
+    await tester.enterText(
+      find.byKey(const ValueKey('kyc-pan')),
+      MockOnboardingRepository.existingKycPan,
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('kyc-aadhaar')),
+      '234567891234',
+    );
+    await tester.tap(find.byKey(const ValueKey('kyc-consent')));
+    await tester.ensureVisible(find.text('Continue'));
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('KYC complete'), findsWidgets);
+
+    await pump(
+      const DemoPortfolioFeatureScreen(
+        title: 'Holding details',
+        schemeId: 'demo-large-cap',
+      ),
+    );
+    await tester.ensureVisible(investMore);
+    await tester.tap(investMore);
+    await tester.pumpAndSettle();
+    expect(find.text('Complete KYC'), findsNothing);
+    expect(find.textContaining('demo interaction'), findsOneWidget);
   });
 }
 

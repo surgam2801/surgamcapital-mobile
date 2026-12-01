@@ -26,6 +26,9 @@ Widget testApp({TokenStorage? tokenStorage}) {
       tokenStorageProvider.overrideWithValue(
         tokenStorage ?? _TestTokenStorage(),
       ),
+      onboardingRepositoryProvider.overrideWithValue(
+        MockOnboardingRepository(),
+      ),
     ],
     child: const SurgamCapitalApp(),
   );
@@ -377,6 +380,8 @@ void main() {
     );
     await tester.pumpWidget(testApp(tokenStorage: tokenStorage));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('app-nav-portfolio')));
+    await tester.pumpAndSettle();
 
     expect(
       find.text(portfolioDemoMode ? 'Priya Nair' : 'Investor profile'),
@@ -453,32 +458,55 @@ void main() {
     expect(find.text('Welcome back'), findsOneWidget);
   });
 
-  testWidgets('stored session opens the portfolio on app start', (
-    tester,
-  ) async {
-    final tokenStorage = _TestTokenStorage();
-    await tokenStorage.saveTokens(
-      accessToken: 'access',
-      refreshToken: 'refresh',
-    );
-    final container = ProviderContainer(
-      overrides: [tokenStorageProvider.overrideWithValue(tokenStorage)],
-    );
-    addTearDown(container.dispose);
-    final router = container.read(appRouterProvider);
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp.router(routerConfig: router),
-      ),
-    );
-    await tester.pumpAndSettle();
+  for (final kycComplete in [false, true]) {
+    testWidgets(
+      'stored session opens ${kycComplete ? 'the portfolio' : 'the investor home'} '
+      'when KYC is ${kycComplete ? 'complete' : 'not done'}',
+      (tester) async {
+        final tokenStorage = _TestTokenStorage();
+        await tokenStorage.saveTokens(
+          accessToken: 'access',
+          refreshToken: 'refresh',
+        );
+        final kyc = MockOnboardingRepository();
+        if (kycComplete) {
+          // The mock imitates network delay, so run it outside fake time.
+          await tester.runAsync(
+            () async => kyc.startKyc(
+              application: await kyc.startOrResume(),
+              pan: MockOnboardingRepository.existingKycPan,
+              aadhaarNumber: '234567891234',
+            ),
+          );
+        }
+        final container = ProviderContainer(
+          overrides: [
+            tokenStorageProvider.overrideWithValue(tokenStorage),
+            onboardingRepositoryProvider.overrideWithValue(kyc),
+          ],
+        );
+        addTearDown(container.dispose);
+        final router = container.read(appRouterProvider);
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp.router(routerConfig: router),
+          ),
+        );
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pumpAndSettle();
 
-    expect(
-      find.text(portfolioDemoMode ? 'Priya Nair' : 'Investor profile'),
-      findsOneWidget,
+        expect(
+          find.text(
+            kycComplete
+                ? (portfolioDemoMode ? 'Priya Nair' : 'Investor profile')
+                : 'Welcome to your investor home',
+          ),
+          findsOneWidget,
+        );
+      },
     );
-  });
+  }
 
   testWidgets('public fund browsing follows the category hierarchy', (
     tester,
@@ -1135,7 +1163,7 @@ void main() {
     skip: !portfolioDemoMode,
   );
 
-  testWidgets('mock login and OTP navigate to the portfolio', (tester) async {
+  testWidgets('mock login without KYC opens the investor home', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -1164,10 +1192,8 @@ void main() {
     await tester.enterText(find.byKey(const Key('otp-field')), '123456');
     await tester.tap(find.text('Verify'));
     await tester.pumpAndSettle();
-    expect(
-      find.text(portfolioDemoMode ? 'Priya Nair' : 'Investor profile'),
-      findsOneWidget,
-    );
+    expect(find.text('Welcome to your investor home'), findsOneWidget);
+    expect(find.text('Complete your KYC'), findsOneWidget);
     expect(find.byKey(const ValueKey('app-nav-explore')), findsOneWidget);
     expect(find.byKey(const ValueKey('app-nav-portfolio')), findsOneWidget);
     expect(find.byKey(const ValueKey('app-nav-goals')), findsOneWidget);

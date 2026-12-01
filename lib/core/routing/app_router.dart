@@ -21,6 +21,7 @@ import '../../features/mutual_funds/presentation/scheme_detail_screen.dart';
 import '../../features/mutual_funds/presentation/scheme_discovery_screen.dart';
 import '../../features/mutual_funds/presentation/scheme_comparison_screen.dart';
 import '../../features/mutual_funds/presentation/watchlist_screen.dart';
+import '../../features/onboarding/data/onboarding_providers.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/portfolio/presentation/portfolio_screen.dart';
 import '../../features/profile/presentation/info_screen.dart';
@@ -44,7 +45,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       final signedIn =
           ref.read(authenticatedProvider) || await _restoreSession(ref);
-      if (isLanding) return signedIn ? AppRoutes.portfolio : null;
+      if (isLanding) {
+        return signedIn ? await ref.read(signedInHomeProvider.future) : null;
+      }
       return signedIn ? null : AppRoutes.login;
     },
     routes: [

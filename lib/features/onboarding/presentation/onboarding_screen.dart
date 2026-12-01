@@ -247,7 +247,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         if (inProgress)
           TextButton(
             key: const ValueKey('kyc-skip'),
-            onPressed: () => context.go(AppRoutes.portfolio),
+            onPressed: () => context.go(AppRoutes.dashboard),
             child: const Text('Skip for now'),
           ),
         const SizedBox(height: 8),

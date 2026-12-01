@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../core/routing/app_routes.dart';
 import '../../authentication/data/authentication_providers.dart';
+import '../../portfolio/data/demo_portfolio_repository.dart';
 import '../domain/onboarding_application.dart';
 import 'api_onboarding_repository.dart';
 import 'mock_onboarding_repository.dart';
@@ -23,7 +24,9 @@ final kycApplicationProvider = FutureProvider<OnboardingApplication>(
 
 /// Where a signed-in investor starts: the portfolio once KYC is complete,
 /// otherwise the investor home, whose KYC card shows what to do next.
+/// Builds with the demo portfolio always start on the portfolio.
 final signedInHomeProvider = FutureProvider<String>((ref) async {
+  if (portfolioDemoMode) return AppRoutes.portfolio;
   try {
     final application = await ref.watch(kycApplicationProvider.future);
     return application.canInvest ? AppRoutes.portfolio : AppRoutes.dashboard;

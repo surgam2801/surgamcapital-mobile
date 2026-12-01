@@ -28,9 +28,9 @@ class EducationListingScreen extends ConsumerWidget {
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
-              onPressed: () => context.push(AppRoutes.schemeDiscovery),
+              onPressed: () => context.go(AppRoutes.explore),
               icon: const Icon(Icons.search),
-              label: const Text('Explore mutual fund schemes'),
+              label: const Text('Explore funds'),
             ),
           ),
           const SizedBox(height: 12),

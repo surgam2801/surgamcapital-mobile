@@ -81,7 +81,9 @@ class ExploreHubScreen extends StatelessWidget {
                           icon: Icons.show_chart_rounded,
                           compact: true,
                           showArrow: false,
-                          onTap: () => context.push(AppRoutes.schemeDiscovery),
+                          onTap: () => context.push(
+                            '${AppRoutes.schemeDiscovery}?group=Equity',
+                          ),
                         ),
                       ),
                       SizedBox(

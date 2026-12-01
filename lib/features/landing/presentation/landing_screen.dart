@@ -276,7 +276,7 @@ class _HeroSection extends StatelessWidget {
                               ),
                               child: const FittedBox(
                                 fit: BoxFit.scaleDown,
-                                child: Text('Explore mutual funds'),
+                                child: Text('Explore funds'),
                               ),
                             ),
                           ),

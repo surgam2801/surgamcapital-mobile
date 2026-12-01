@@ -88,6 +88,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   OnboardingApplication? _application;
   bool _consent = false;
   bool _loading = false;
+
+  /// Step the investor switched to; null follows the application status.
+  int? _viewStep;
   String? _error;
 
   @override
@@ -114,7 +117,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     try {
       final application = await call();
       if (!mounted) return;
-      setState(() => _application = application);
+      setState(() {
+        _application = application;
+        _viewStep = null;
+      });
       ref.invalidate(kycApplicationProvider);
     } on AppException catch (error) {
       if (mounted) setState(() => _error = error.message);
@@ -213,6 +219,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final (title, description) = kycStatusText(status);
     final inProgress =
         status != KycStatus.underReview && status != KycStatus.completed;
+    final reachedStep = switch (status) {
+      KycStatus.otpSent => 2,
+      KycStatus.selfieRequired => 3,
+      KycStatus.readyToSubmit => 4,
+      _ => 1,
+    };
+    final shownStep = _viewStep ?? reachedStep;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -220,24 +233,27 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         if (inProgress) ...[
           AppProgressSteps(
             labels: const ['PAN & Aadhaar', 'Aadhaar OTP', 'Selfie', 'Submit'],
-            currentStep: switch (status) {
-              KycStatus.otpSent => 2,
-              KycStatus.selfieRequired => 3,
-              KycStatus.readyToSubmit => 4,
-              _ => 1,
-            },
+            currentStep: shownStep,
+            reachedStep: reachedStep,
+            onStepTap: _loading
+                ? null
+                : (step) => setState(() {
+                    _viewStep = step;
+                    _error = null;
+                  }),
           ),
           const SizedBox(height: 16),
         ],
         AppPanel(
           child: switch (status) {
-            KycStatus.notStarted ||
-            KycStatus.rejected => _identityStep(application),
-            KycStatus.otpSent => _otpStep(application),
-            KycStatus.selfieRequired => _selfieStep(),
-            KycStatus.readyToSubmit => _submitStep(application),
             KycStatus.underReview => _underReview(application),
             KycStatus.completed => _completed(application),
+            _ => switch (shownStep) {
+              1 => _identityStep(application),
+              2 => _otpStep(application),
+              3 => _selfieStep(),
+              _ => _submitStep(application),
+            },
           },
         ),
         if (_error != null) ...[
@@ -247,7 +263,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         if (inProgress)
           TextButton(
             key: const ValueKey('kyc-skip'),
-            onPressed: () => context.go(AppRoutes.dashboard),
+            onPressed: () async {
+              final home = await ref.read(signedInHomeProvider.future);
+              if (mounted) context.go(home);
+            },
             child: const Text('Skip for now'),
           ),
         const SizedBox(height: 8),
@@ -412,7 +431,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ),
       const SizedBox(height: 8),
       PrimaryButton(
-        label: 'Explore mutual funds',
+        label: 'Explore funds',
         onPressed: () => context.go(AppRoutes.explore),
       ),
     ],
@@ -433,7 +452,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       if (application.details != null) _detailsList(application),
       const SizedBox(height: 16),
       PrimaryButton(
-        label: 'Explore mutual funds',
+        label: 'Explore funds',
         onPressed: () => context.go(AppRoutes.explore),
       ),
     ],

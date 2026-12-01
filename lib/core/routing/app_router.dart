@@ -219,6 +219,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: 'scheme-discovery',
         builder: (_, state) => SchemeDiscoveryScreen(
           initialQuery: state.extra is String ? state.extra! as String : null,
+          initialGroup: state.uri.queryParameters['group'],
         ),
       ),
       GoRoute(

@@ -566,6 +566,27 @@ void main() {
       () => Future<void>.delayed(const Duration(milliseconds: 100)),
     );
     await tester.pumpAndSettle();
+    // Mutual Funds opens with Equity already selected; Back returns to Explore.
+    expect(find.text('Equity categories'), findsOneWidget);
+    expect(
+      tester
+          .widget<AppPillTab>(
+            find.byKey(const ValueKey('explore-fund-group-tab-Equity')),
+          )
+          .selected,
+      isTrue,
+    );
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('explore-mutual-funds')), findsOneWidget);
+
+    // Without a preselected group the fund browser starts at the category list.
+    router.go(AppRoutes.schemeDiscovery);
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pumpAndSettle();
     expect(find.text('Mutual Funds'), findsWidgets);
     expect(find.byKey(const ValueKey('scheme-search')), findsOneWidget);
     expect(
@@ -1205,17 +1226,10 @@ void main() {
     await tester.tap(find.text('Profile').last);
     await tester.pumpAndSettle();
     expect(find.text('Welcome to your investor home'), findsOneWidget);
-    await tester.tap(find.text('Explore mutual funds'));
+    await tester.tap(find.text('Explore funds'));
     await tester.pumpAndSettle();
-    expect(
-      find.descendant(
-        of: find.byType(AppBar),
-        matching: find.text('Mutual Funds'),
-      ),
-      findsOneWidget,
-    );
-    expect(find.byKey(const ValueKey('browse-group-Equity')), findsOneWidget);
-    await tester.pageBack();
+    expect(find.byKey(const ValueKey('explore-mutual-funds')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('app-nav-profile')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Start KYC'));
     await tester.pumpAndSettle();
@@ -1309,6 +1323,47 @@ void main() {
     expect(find.text('Refresh status'), findsOneWidget);
     expect(find.byKey(const ValueKey('kyc-skip')), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('KYC steps can be switched up to the step reached', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          onboardingRepositoryProvider.overrideWithValue(
+            MockOnboardingRepository(),
+          ),
+        ],
+        child: const MaterialApp(home: OnboardingScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('kyc-pan')), 'PQRST6789K');
+    await tester.enterText(
+      find.byKey(const ValueKey('kyc-aadhaar')),
+      '234567891234',
+    );
+    await tester.tap(find.byKey(const ValueKey('kyc-consent')));
+    await tester.ensureVisible(find.text('Continue'));
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('kyc-otp')), findsOneWidget);
+
+    // Back to step 1: the entered PAN is still there.
+    await tester.tap(find.byKey(const ValueKey('progress-step-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('PQRST6789K'), findsOneWidget);
+
+    // Step 3 is not reached yet, so it cannot be opened.
+    await tester.tap(find.byKey(const ValueKey('progress-step-3')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('kyc-pan')), findsOneWidget);
+
+    // Forward again to the OTP step.
+    await tester.tap(find.byKey(const ValueKey('progress-step-2')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('kyc-otp')), findsOneWidget);
   });
 
   testWidgets('existing KYC completes at once and allows investing', (

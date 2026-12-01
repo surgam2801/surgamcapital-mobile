@@ -20,9 +20,17 @@ import 'mutual_fund_scheme_card_summary.dart';
 const _exploreScale = 1.3;
 
 class SchemeDiscoveryScreen extends ConsumerStatefulWidget {
-  const SchemeDiscoveryScreen({super.key, this.initialQuery});
+  const SchemeDiscoveryScreen({
+    super.key,
+    this.initialQuery,
+    this.initialGroup,
+  });
 
   final String? initialQuery;
+
+  /// Fund group to open with, for example 'Equity'. Back then returns to the
+  /// previous page instead of the category list.
+  final String? initialGroup;
 
   @override
   ConsumerState<SchemeDiscoveryScreen> createState() =>
@@ -50,6 +58,9 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
   @override
   void initState() {
     super.initState();
+    if (FundBrowseCategories.groups.contains(widget.initialGroup)) {
+      _schemeClass = widget.initialGroup;
+    }
     final initialQuery = widget.initialQuery?.trim() ?? '';
     if (initialQuery.isNotEmpty) {
       _search.text = initialQuery;
@@ -706,7 +717,7 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
       });
       return;
     }
-    if (_schemeClass != null) {
+    if (_schemeClass != null && widget.initialGroup == null) {
       setState(() {
         _schemeClass = null;
         _subCategory = null;

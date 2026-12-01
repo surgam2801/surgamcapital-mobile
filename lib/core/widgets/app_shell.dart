@@ -374,72 +374,90 @@ class AppPanel extends StatelessWidget {
   }
 }
 
+/// Numbered step indicator. [currentStep] is highlighted; steps up to
+/// [reachedStep] are filled and, when [onStepTap] is set, can be tapped to
+/// switch between them.
 class AppProgressSteps extends StatelessWidget {
   const AppProgressSteps({
     super.key,
     required this.labels,
     required this.currentStep,
+    this.reachedStep,
     this.completed = false,
+    this.onStepTap,
   });
 
   final List<String> labels;
   final int currentStep;
+  final int? reachedStep;
   final bool completed;
+  final ValueChanged<int>? onStepTap;
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (var index = 0; index < labels.length; index++) ...[
-          SizedBox(
-            width: 76,
-            child: Column(
-              children: [
-                CircleAvatar(
-                  radius: 13,
-                  backgroundColor: index + 1 <= currentStep || completed
-                      ? AppColors.blue
-                      : const Color(0xFFE7ECEC),
-                  foregroundColor: index + 1 <= currentStep || completed
-                      ? Colors.white
-                      : AppColors.secondaryText,
-                  child: index + 1 < currentStep || completed
-                      ? const Icon(Icons.check, size: 17)
-                      : Text('${index + 1}'),
+  Widget build(BuildContext context) {
+    final reached = reachedStep ?? currentStep;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var step = 1; step <= labels.length; step++) ...[
+            InkWell(
+              key: ValueKey('progress-step-$step'),
+              borderRadius: BorderRadius.circular(8),
+              onTap: onStepTap != null && step <= reached && !completed
+                  ? () => onStepTap!(step)
+                  : null,
+              child: SizedBox(
+                width: 76,
+                child: Column(
+                  children: [
+                    CircleAvatar(
+                      radius: 13,
+                      backgroundColor: step <= reached || completed
+                          ? AppColors.blue
+                          : const Color(0xFFE7ECEC),
+                      foregroundColor: step <= reached || completed
+                          ? Colors.white
+                          : AppColors.secondaryText,
+                      child:
+                          (step < reached || completed) && step != currentStep
+                          ? const Icon(Icons.check, size: 17)
+                          : Text('$step'),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      labels[step - 1],
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: step == currentStep
+                            ? AppColors.navy
+                            : AppColors.secondaryText,
+                        fontWeight: step == currentStep
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  labels[index],
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: index + 1 == currentStep
-                        ? AppColors.navy
-                        : AppColors.secondaryText,
-                    fontWeight: index + 1 == currentStep
-                        ? FontWeight.w700
-                        : FontWeight.w500,
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
-          if (index != labels.length - 1)
-            Container(
-              width: 12,
-              height: 1,
-              margin: const EdgeInsets.only(top: 13),
-              color: index + 1 < currentStep || completed
-                  ? AppColors.blue
-                  : AppColors.border,
-            ),
+            if (step != labels.length)
+              Container(
+                width: 12,
+                height: 1,
+                margin: const EdgeInsets.only(top: 13),
+                color: step < reached || completed
+                    ? AppColors.blue
+                    : AppColors.border,
+              ),
+          ],
         ],
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 /// Rounded selectable tab used for horizontal tab rows across the app.

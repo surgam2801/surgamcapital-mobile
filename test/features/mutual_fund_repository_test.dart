@@ -144,12 +144,19 @@ void main() {
       expect(await repository.watchlist(), isEmpty);
     });
 
-    test('does not present a captured latest NAV as historical data', () async {
-      final history = await repository.navHistory('119769', range: '1Y');
+    test(
+      'NAV history is a marked mock that ends at the captured NAV',
+      () async {
+        final history = await repository.navHistory('119769', range: '3Y');
 
-      expect(history.points, isEmpty);
-      expect(history.dataSource, contains('history not included'));
-    });
+        expect(history.mockData, isTrue);
+        expect(history.dataSource, contains('Mock'));
+        expect(history.points, hasLength(37));
+        expect(history.points.last.nav, closeTo(188.505, 0.0001));
+        expect(history.benchmark, hasLength(37));
+        expect(history.benchmark.first.nav, history.points.first.nav);
+      },
+    );
   });
 
   group('AmfiSchemeClassification', () {

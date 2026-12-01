@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_financial_widgets.dart';
 import '../../../core/widgets/app_shell.dart';
+import '../../goals/presentation/your_goals_section.dart';
 import '../data/demo_portfolio_repository.dart';
 import 'demo_portfolio_screen.dart';
 
@@ -45,6 +46,8 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                         'Your name and advisor details will appear when profile data is connected.',
                   ),
                   const _PortfolioSummary(),
+                  SizedBox(height: isMobile ? 16 : 20),
+                  const YourGoalsSection(),
                   SizedBox(height: isMobile ? 10 : 12),
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,

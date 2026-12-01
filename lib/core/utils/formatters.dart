@@ -15,3 +15,12 @@ String formatDate(DateTime value) =>
     '${value.year.toString().padLeft(4, '0')}-'
     '${value.month.toString().padLeft(2, '0')}-'
     '${value.day.toString().padLeft(2, '0')}';
+
+/// Rupees in lakh/crore for headline figures: ₹45 L, ₹35.8 L, ₹1.2 Cr.
+String formatInrShort(double value) {
+  String trim(double number) =>
+      number.toStringAsFixed(1).replaceFirst(RegExp(r'\.0$'), '');
+  if (value >= 1e7) return '₹${trim(value / 1e7)} Cr';
+  if (value >= 1e5) return '₹${trim(value / 1e5)} L';
+  return formatInr(value);
+}

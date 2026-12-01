@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 
@@ -8,6 +9,41 @@ import '../domain/mutual_fund_scheme.dart';
 import 'mutual_fund_repository.dart';
 
 class AmfiSampleMutualFundRepository implements MutualFundRepository {
+  /// Sample advisor notes by browse subcategory (mock until advisors write them).
+  static const _sampleAdvisorNotes = {
+    'Large Cap':
+        'A steady core holding in India’s largest companies, with '
+        'smaller swings than mid or small cap funds.',
+    'Mid Cap':
+        'Adds growth from mid-sized companies for goals at least 7 '
+        'years away.',
+    'Small Cap':
+        'A small, high-growth slice for long goals; expect big swings '
+        'along the way.',
+    'Multi Cap':
+        'Invests across large, mid and small companies in set '
+        'proportions, so one fund covers the whole market.',
+    'Flexi Cap':
+        'A core holding for long goals. It spreads across large, mid '
+        'and small companies, so one fund can carry a 10 year goal.',
+    'Large & Mid Cap':
+        'Balances the stability of large companies with the '
+        'growth of mid-sized ones.',
+    'ELSS':
+        'Saves tax under Section 80C while investing in equity. Money is '
+        'locked in for 3 years.',
+    'Index':
+        'A low-cost way to match the market index without fund manager '
+        'calls.',
+    'Other Equity':
+        'A focused equity strategy that complements your core '
+        'funds.',
+    'Gold': 'Adds gold to cushion your portfolio when equity markets fall.',
+    'International':
+        'Spreads your money beyond India across global '
+        'companies.',
+  };
+
   Future<List<MutualFundScheme>>? _schemesFuture;
   final Set<String> _watchlist = {};
 
@@ -100,6 +136,11 @@ class AmfiSampleMutualFundRepository implements MutualFundRepository {
             latestNavDate: record['navDate'] as String,
             expenseRatio: (mockStats['expenseRatio'] as num).toDouble(),
             minimumSip: (mockStats['minimumSip'] as num).toDouble(),
+            advisorNote:
+                _sampleAdvisorNotes[record['browseSubcategory'] as String],
+            exitLoad: record['browseSubcategory'] == 'ELSS'
+                ? 'Nil (3 year lock-in)'
+                : '1% within 1 year',
             performance: rawPerformance
                 .whereType<Map<String, dynamic>>()
                 .map(PerformanceMetric.fromJson)
@@ -222,12 +263,40 @@ class AmfiSampleMutualFundRepository implements MutualFundRepository {
       _find(await _schemes, id);
 
   @override
+  /// The captured sample has only the latest NAV, so the history is a
+  /// generated, clearly marked mock that ends at that NAV and follows the
+  /// scheme's sample return for [range].
+  @override
   Future<NavHistory> navHistory(String id, {required String range}) async {
     final scheme = _find(await _schemes, id);
+    final latest = scheme.latestNav ?? 10;
+    final years = switch (range) {
+      '3Y' => 3,
+      '5Y' => 5,
+      _ => 1,
+    };
+    final fundRate = (scheme.returnFor('${years}Y') ?? 10) / 100;
+    final benchmarkRate = fundRate - .02;
+    final end = DateTime.parse(scheme.latestNavDate ?? '2026-01-01');
+    final months = years * 12;
+    final start = latest / math.pow(1 + fundRate, years);
+    List<NavPoint> series(double rate, double phase) => [
+      for (var month = 0; month <= months; month++)
+        NavPoint(
+          date: DateTime(end.year, end.month - months + month, end.day),
+          nav:
+              start *
+              math.pow(1 + rate, month / 12) *
+              (month == 0 || month == months
+                  ? 1
+                  : 1 + .025 * math.sin(month * .9 + phase)),
+        ),
+    ];
     return NavHistory(
-      points: const [],
-      mockData: false,
-      dataSource: 'AMFI (captured latest-NAV sample; history not included)',
+      points: series(fundRate, 0),
+      benchmark: series(benchmarkRate, 1.7),
+      mockData: true,
+      dataSource: 'Mock NAV history (sample, not real performance)',
       navDate: scheme.latestNavDate,
       importedAt: scheme.sourceUpdatedAt,
     );

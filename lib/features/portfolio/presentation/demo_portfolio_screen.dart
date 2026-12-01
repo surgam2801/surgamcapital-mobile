@@ -9,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_financial_widgets.dart';
 import '../../../core/widgets/app_shell.dart';
+import '../../goals/presentation/your_goals_section.dart';
 import '../../onboarding/presentation/onboarding_screen.dart';
 import '../data/demo_portfolio_repository.dart';
 import '../domain/demo_portfolio.dart';
@@ -85,6 +86,8 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
                 children: [
                   _investorGreeting(),
                   _summaryPanel(summary, _repository.monthlySipCommitment),
+                  SizedBox(height: isMobile ? 16 : 20),
+                  const YourGoalsSection(),
                   SizedBox(height: isMobile ? 10 : 12),
                   _advisorCard(),
                   SizedBox(height: isMobile ? 10 : 12),
@@ -440,69 +443,63 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
   }
 
   Widget _advisorCard() => Container(
-    padding: EdgeInsets.all(_isMobile ? 12 : 14),
+    padding: EdgeInsets.all(_isMobile ? 14 : 16),
     decoration: BoxDecoration(
       color: AppColors.surface,
       borderRadius: BorderRadius.circular(18),
       border: Border.all(color: AppColors.border),
     ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    child: Row(
       children: [
-        Row(
-          children: [
-            const CircleAvatar(
-              backgroundColor: AppColors.surfaceRaised,
-              foregroundColor: AppColors.blue,
-              child: Text('RK', style: TextStyle(fontWeight: FontWeight.w800)),
-            ),
-            SizedBox(width: _isMobile ? 10 : 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Your advisor',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  Text(
-                    'Rahul Kumar',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ],
-              ),
-            ),
-            const _DemoHeaderBadge(),
-          ],
+        const CircleAvatar(
+          radius: 24,
+          backgroundColor: AppColors.surfaceRaised,
+          foregroundColor: AppColors.blue,
+          child: Text('RK', style: TextStyle(fontWeight: FontWeight.w800)),
         ),
-        SizedBox(height: _isMobile ? 10 : 12),
-        const Divider(height: 1),
-        SizedBox(height: _isMobile ? 8 : 10),
-        _advisorDetail(Icons.phone_outlined, '+91 ••••• ••210'),
-        SizedBox(height: _isMobile ? 6 : 8),
-        _advisorDetail(Icons.email_outlined, 'rahul.kumar@example.invalid'),
-        const SizedBox(height: 8),
-        Text(
-          'Fictional sample contact details; not a real advisor.',
-          style: Theme.of(context).textTheme.bodySmall,
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Your advisor: Rahul Kumar',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                'Next review: 12 Dec',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        IconButton.filled(
+          key: const ValueKey('advisor-call'),
+          tooltip: 'Call your advisor',
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.blue,
+            foregroundColor: Colors.white,
+            shape: const CircleBorder(),
+          ),
+          onPressed: () => _showSampleOnly(context, 'Calling your advisor'),
+          icon: const Icon(Icons.call_outlined),
+        ),
+        const SizedBox(width: 8),
+        IconButton.outlined(
+          key: const ValueKey('advisor-message'),
+          tooltip: 'Message your advisor',
+          style: IconButton.styleFrom(
+            foregroundColor: AppColors.blue,
+            side: const BorderSide(color: AppColors.blue),
+            shape: const CircleBorder(),
+          ),
+          onPressed: () => _showSampleOnly(context, 'Messaging your advisor'),
+          icon: const Icon(Icons.chat_bubble_outline_rounded),
         ),
       ],
     ),
-  );
-
-  Widget _advisorDetail(IconData icon, String value) => Row(
-    children: [
-      Icon(icon, size: 18, color: AppColors.blue),
-      const SizedBox(width: 8),
-      Expanded(
-        child: Text(
-          value,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-      ),
-    ],
   );
 
   Widget _performanceChart(String selectedRange) {
@@ -1411,6 +1408,12 @@ class _DonutPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _DonutPainter oldDelegate) =>
       oldDelegate.values != values || oldDelegate.colors != colors;
+}
+
+void _showSampleOnly(BuildContext context, String action) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Text('$action is not available in the sample app.')),
+  );
 }
 
 void _showDemoNotice(BuildContext context, String action) {

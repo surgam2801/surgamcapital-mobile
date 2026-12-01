@@ -58,7 +58,7 @@ class MutualFundSchemeCardSummary extends StatelessWidget {
         ),
         const SizedBox(height: 3),
         Text(
-          '${_planLabel(scheme.planType)} · ${_optionLabel(scheme.optionType)} · ${_riskLabel(scheme.riskometer)}',
+          '${scheme.planLabel} · ${scheme.optionLabel} · ${scheme.riskLabel} risk',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: textTheme.labelSmall?.copyWith(
@@ -122,46 +122,8 @@ class MutualFundSchemeCardSummary extends StatelessWidget {
     softWrap: false,
   );
 
-  String _returnFor(String period) {
-    for (final metric in scheme.performance) {
-      if (metric.period.toUpperCase() == period &&
-          metric.status.toUpperCase() == 'AVAILABLE' &&
-          metric.value != null) {
-        return _percentage(metric.value);
-      }
-    }
-    return '—';
-  }
-
-  String _planLabel(String value) => switch (value.toUpperCase()) {
-    'DIRECT' => 'Direct plan',
-    'REGULAR' => 'Regular plan',
-    _ => _titleCase(value),
-  };
-
-  String _optionLabel(String value) => switch (value.toUpperCase()) {
-    'GROWTH' => 'Growth',
-    'IDCW' => 'IDCW',
-    _ => value.toUpperCase() == 'UNKNOWN' ? '—' : _titleCase(value),
-  };
-
-  String _riskLabel(String? value) {
-    final risk = value?.trim();
-    return risk == null || risk.isEmpty || risk.toUpperCase() == 'UNKNOWN'
-        ? '— risk'
-        : '${_titleCase(risk)} risk';
-  }
+  String _returnFor(String period) => _percentage(scheme.returnFor(period));
 
   String _percentage(double? value) =>
       value == null ? '—' : '${value.toStringAsFixed(1)}%';
-
-  String _titleCase(String value) {
-    final normalized = value
-        .toLowerCase()
-        .replaceAll(RegExp(r'[_\s]+'), ' ')
-        .trim();
-    return normalized.isEmpty
-        ? normalized
-        : '${normalized[0].toUpperCase()}${normalized.substring(1)}';
-  }
 }

@@ -10,6 +10,7 @@ import 'package:surgam_capital/core/routing/app_routes.dart';
 import 'package:surgam_capital/features/authentication/data/authentication_providers.dart';
 import 'package:surgam_capital/features/authentication/data/mock_authentication_repository.dart';
 import 'package:surgam_capital/features/authentication/data/token_storage.dart';
+import 'package:surgam_capital/features/goals/data/goal_repository.dart';
 import 'package:surgam_capital/features/mutual_funds/data/amfi_sample_mutual_fund_repository.dart';
 import 'package:surgam_capital/features/mutual_funds/data/mutual_fund_providers.dart';
 import 'package:surgam_capital/features/mutual_funds/domain/mutual_fund_scheme.dart';
@@ -29,6 +30,7 @@ Widget testApp({TokenStorage? tokenStorage}) {
       onboardingRepositoryProvider.overrideWithValue(
         MockOnboardingRepository(),
       ),
+      goalRepositoryProvider.overrideWithValue(MockGoalRepository()),
     ],
     child: const SurgamCapitalApp(),
   );
@@ -483,6 +485,7 @@ void main() {
           overrides: [
             tokenStorageProvider.overrideWithValue(tokenStorage),
             onboardingRepositoryProvider.overrideWithValue(kyc),
+            goalRepositoryProvider.overrideWithValue(MockGoalRepository()),
           ],
         );
         addTearDown(container.dispose);
@@ -904,7 +907,7 @@ void main() {
     expect(find.text('Suggested mix for a 10 year goal'), findsNothing);
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.byKey(const ValueKey('goal-ask-advisor')), findsOneWidget);
-    expect(find.text('Build my plan'), findsNothing);
+    expect(find.byKey(const ValueKey('goal-build-plan')), findsOneWidget);
     expect(
       find.textContaining('Past performance does not guarantee'),
       findsOneWidget,
@@ -1032,14 +1035,23 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('scheme details keep NAV and characteristics in compact tabs', (
+  testWidgets('fund page shows NAV chart, advisor note, facts and actions', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     // The bundled catalog loads with real I/O, so load it outside fake time.
     final repository = AmfiSampleMutualFundRepository();
     await tester.runAsync(() => repository.details('119769'));
     final container = ProviderContainer(
-      overrides: [mutualFundRepositoryProvider.overrideWithValue(repository)],
+      overrides: [
+        mutualFundRepositoryProvider.overrideWithValue(repository),
+        onboardingRepositoryProvider.overrideWithValue(
+          MockOnboardingRepository(),
+        ),
+      ],
     );
     addTearDown(container.dispose);
     final router = container.read(appRouterProvider);
@@ -1052,16 +1064,28 @@ void main() {
     );
     await tester.pump();
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    expect(find.text('LATEST NAV'), findsOneWidget);
-    expect(find.text('Overview'), findsOneWidget);
-    await tester.tap(find.text('Performance'));
+    expect(find.text('Kotak Contra Fund'), findsOneWidget);
+    expect(find.text('NAV (sample)'), findsOneWidget);
+    expect(find.text('₹188.5050'), findsOneWidget);
+    expect(find.textContaining('% in 1Y'), findsOneWidget);
+    expect(find.text('Why your advisor chose this'), findsOneWidget);
+    expect(find.text('Exit load'), findsOneWidget);
+    expect(find.text('Benchmark'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('nav-range-3Y')));
+    await tester.pump();
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pumpAndSettle();
-    expect(find.text('Historical NAV'), findsOneWidget);
-    await tester.tap(find.text('Fund details & risk'));
+    expect(find.textContaining('% in 3Y'), findsOneWidget);
+
+    // Investing needs KYC first.
+    await tester.tap(find.text('Start a SIP'));
+    await tester.pump();
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pumpAndSettle();
-    expect(find.text('Scheme characteristics'), findsOneWidget);
+    expect(find.text('Complete KYC'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -1074,7 +1098,13 @@ void main() {
         refreshToken: 'refresh',
       );
       final container = ProviderContainer(
-        overrides: [tokenStorageProvider.overrideWithValue(tokenStorage)],
+        overrides: [
+          tokenStorageProvider.overrideWithValue(tokenStorage),
+          goalRepositoryProvider.overrideWithValue(MockGoalRepository()),
+          onboardingRepositoryProvider.overrideWithValue(
+            MockOnboardingRepository(),
+          ),
+        ],
       );
       addTearDown(container.dispose);
       final router = container.read(appRouterProvider);
@@ -1095,10 +1125,12 @@ void main() {
       expect(find.text('PORTFOLIO XIRR'), findsOneWidget);
       expect(find.text('My SIPs'), findsOneWidget);
       expect(find.text('Allotment'), findsNothing);
+      await tester.ensureVisible(find.text('Holdings').first);
       await tester.tap(find.text('Holdings').first);
       await tester.pumpAndSettle();
       expect(find.text('My holdings'), findsOneWidget);
       expect(find.text('No synchronized holdings'), findsOneWidget);
+      await tester.ensureVisible(find.text('Overview').first);
       await tester.tap(find.text('Overview').first);
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('My SIPs'));
@@ -1145,8 +1177,10 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('portfolio-return-toggle')));
       await tester.pumpAndSettle();
       expect(find.text('XIRR 14.8%'), findsOneWidget);
-      expect(find.text('Rahul Kumar'), findsOneWidget);
-      expect(find.text('rahul.kumar@example.invalid'), findsOneWidget);
+      expect(find.text('Your advisor: Rahul Kumar'), findsOneWidget);
+      expect(find.text('Next review: 12 Dec'), findsOneWidget);
+      expect(find.byKey(const ValueKey('advisor-call')), findsOneWidget);
+      expect(find.byKey(const ValueKey('advisor-message')), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -1322,6 +1356,46 @@ void main() {
     expect(find.text('KYC under review'), findsOneWidget);
     expect(find.text('Refresh status'), findsOneWidget);
     expect(find.byKey(const ValueKey('kyc-skip')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Build my plan saves the goal and shows it on the portfolio', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final tokenStorage = _TestTokenStorage();
+    await tokenStorage.saveTokens(accessToken: 'a', refreshToken: 'r');
+    final container = ProviderContainer(
+      overrides: [
+        tokenStorageProvider.overrideWithValue(tokenStorage),
+        goalRepositoryProvider.overrideWithValue(MockGoalRepository()),
+        onboardingRepositoryProvider.overrideWithValue(
+          MockOnboardingRepository(),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    final router = container.read(appRouterProvider);
+    router.go('${AppRoutes.calculator}/education');
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('goal-build-plan')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Your goals'), findsOneWidget);
+    expect(find.text('Child education'), findsOneWidget);
+    expect(find.text('Aarav’s education'), findsOneWidget);
+    expect(find.textContaining('· on track'), findsOneWidget);
+    expect(find.textContaining('· add ₹3,000/mo'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

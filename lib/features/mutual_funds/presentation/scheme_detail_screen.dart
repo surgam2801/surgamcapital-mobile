@@ -3,15 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_financial_widgets.dart';
 import '../../../core/widgets/app_shell.dart';
+import '../../onboarding/presentation/onboarding_screen.dart';
 import '../data/mutual_fund_providers.dart';
 import '../domain/mutual_fund_scheme.dart';
-import '../../../core/utils/formatters.dart';
 
+/// Fund page: NAV, NAV vs benchmark chart, the advisor's reason for the fund,
+/// key facts, and Lump sum / Start a SIP actions (KYC required).
 class SchemeDetailScreen extends ConsumerStatefulWidget {
   const SchemeDetailScreen({super.key, required this.schemeId});
+
   final String schemeId;
 
   @override
@@ -19,536 +22,398 @@ class SchemeDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _SchemeDetailScreenState extends ConsumerState<SchemeDetailScreen> {
-  String _range = '1Y';
-  late Future<MutualFundScheme> _details;
+  static const _ranges = ['1Y', '3Y', '5Y'];
+
+  late final Future<MutualFundScheme> _scheme;
   late Future<NavHistory> _history;
-  int? _selectedPoint;
+  String _range = '1Y';
+  bool _inWatchlist = false;
 
   @override
   void initState() {
     super.initState();
-    _reload();
-  }
-
-  void _reload() {
     final repository = ref.read(mutualFundRepositoryProvider);
-    _details = repository.details(widget.schemeId);
+    _scheme = repository.details(widget.schemeId);
     _history = repository.navHistory(widget.schemeId, range: _range);
+    repository.watchlist().then((schemes) {
+      if (mounted) {
+        setState(
+          () => _inWatchlist = schemes.any((s) => s.id == widget.schemeId),
+        );
+      }
+    }, onError: (_) {});
   }
 
-  void _setRange(String value) {
-    setState(() {
-      _range = value;
-      _selectedPoint = null;
-      _history = ref
-          .read(mutualFundRepositoryProvider)
-          .navHistory(widget.schemeId, range: value);
-    });
-  }
+  void _setRange(String range) => setState(() {
+    _range = range;
+    _history = ref
+        .read(mutualFundRepositoryProvider)
+        .navHistory(widget.schemeId, range: range);
+  });
 
-  @override
-  Widget build(BuildContext context) {
-    final selectedForComparison = ref
-        .watch(comparisonSelectionProvider)
-        .any((scheme) => scheme.id == widget.schemeId);
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Scheme details'),
-        actions: [
-          if (!isAmfiSampleMode)
-            IconButton(
-              tooltip: 'Add to watchlist',
-              onPressed: () async {
-                try {
-                  await ref
-                      .read(mutualFundRepositoryProvider)
-                      .addToWatchlist(widget.schemeId);
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Added to watchlist')),
-                    );
-                  }
-                } catch (error) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(
-                      context,
-                    ).showSnackBar(SnackBar(content: Text(error.toString())));
-                  }
-                }
-              },
-              icon: const Icon(Icons.bookmark_add_outlined),
-            ),
-          IconButton(
-            tooltip: selectedForComparison
-                ? 'Remove from comparison'
-                : 'Add to comparison',
-            onPressed: () async {
-              try {
-                final scheme = await _details;
-                final selection = ref.read(comparisonSelectionProvider);
-                if (selection.length >= 4 &&
-                    !selection.any((item) => item.id == scheme.id)) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Compare up to four schemes.'),
-                      ),
-                    );
-                  }
-                  return;
-                }
-                ref.read(comparisonSelectionProvider.notifier).toggle(scheme);
-              } catch (error) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(SnackBar(content: Text(error.toString())));
-                }
-              }
-            },
-            icon: Icon(
-              selectedForComparison ? Icons.check_box : Icons.compare_arrows,
-            ),
+  Future<void> _toggleWatchlist() async {
+    final repository = ref.read(mutualFundRepositoryProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      if (_inWatchlist) {
+        await repository.removeFromWatchlist(widget.schemeId);
+      } else {
+        await repository.addToWatchlist(widget.schemeId);
+      }
+      if (!mounted) return;
+      setState(() => _inWatchlist = !_inWatchlist);
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            _inWatchlist ? 'Added to your watchlist' : 'Removed from watchlist',
           ),
-          const AppAuthActions(),
-        ],
-      ),
-      body: AppAdaptiveBody(
-        selectedTab: AppTab.explore,
-        child: FutureBuilder<MutualFundScheme>(
-          future: _details,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (snapshot.hasError || !snapshot.hasData) {
-              return _error(snapshot.error);
-            }
-            return _body(snapshot.data!);
-          },
         ),
-      ),
+      );
+    } on AppException catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(error.message)));
+    }
+  }
+
+  Future<void> _invest(String action) async {
+    if (!await ensureKycComplete(context, ref) || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('$action is a demo. No real order was placed.')),
     );
   }
 
-  Widget _body(MutualFundScheme scheme) {
-    final isMobile = AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width);
-    return Center(
+  @override
+  Widget build(BuildContext context) => FutureBuilder<MutualFundScheme>(
+    future: _scheme,
+    builder: (context, snapshot) {
+      final scheme = snapshot.data;
+      return Scaffold(
+        appBar: AppBar(
+          title: scheme == null
+              ? const Text('Fund details')
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      scheme.schemeName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      '${scheme.planLabel} · ${scheme.optionLabel}',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+          actions: [
+            IconButton.outlined(
+              key: const ValueKey('scheme-watchlist'),
+              tooltip: _inWatchlist
+                  ? 'Remove from watchlist'
+                  : 'Add to watchlist',
+              style: IconButton.styleFrom(
+                side: const BorderSide(color: AppColors.border),
+                shape: const CircleBorder(),
+              ),
+              onPressed: scheme == null ? null : _toggleWatchlist,
+              icon: Icon(
+                _inWatchlist ? Icons.favorite : Icons.favorite_border,
+                color: _inWatchlist ? AppColors.error : null,
+              ),
+            ),
+            const SizedBox(width: 8),
+          ],
+        ),
+        body: AppAdaptiveBody(
+          selectedTab: AppTab.explore,
+          bottomAction: scheme == null ? null : _actions(),
+          child: switch (snapshot.connectionState) {
+            ConnectionState.done when scheme != null => _body(scheme),
+            ConnectionState.done => Center(
+              child: Text(
+                snapshot.error is AppException
+                    ? (snapshot.error! as AppException).message
+                    : 'This fund could not be loaded.',
+              ),
+            ),
+            _ => const Center(child: CircularProgressIndicator()),
+          },
+        ),
+      );
+    },
+  );
+
+  Widget _actions() => SafeArea(
+    top: false,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: OutlinedButton(
+              onPressed: () => _invest('Lump sum'),
+              child: const Text('Lump sum'),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: ElevatedButton(
+              onPressed: () => _invest('Start a SIP'),
+              child: const Text('Start a SIP'),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _body(MutualFundScheme scheme) => SingleChildScrollView(
+    padding: const EdgeInsets.all(16),
+    child: Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1050),
-        child: DefaultTabController(
-          length: 3,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  isMobile ? 16 : 20,
-                  isMobile ? 10 : 12,
-                  isMobile ? 16 : 20,
-                  4,
+        constraints: const BoxConstraints(maxWidth: 720),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            FutureBuilder<NavHistory>(
+              future: _history,
+              builder: (context, snapshot) =>
+                  _navAndChart(scheme, snapshot.data),
+            ),
+            if (scheme.advisorNote != null) ...[
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceRaised,
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      scheme.schemeName,
-                      style: Theme.of(context).textTheme.titleLarge,
+                      'Why your advisor chose this',
+                      style: Theme.of(context).textTheme.titleSmall,
                     ),
-                    SizedBox(height: isMobile ? 4 : 6),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        _metadataTag(scheme.amcName),
-                        _metadataTag(scheme.category),
-                        _metadataTag(
-                          '${scheme.planType} · ${scheme.optionType}',
-                        ),
-                      ],
-                    ),
+                    const SizedBox(height: 6),
+                    Text(scheme.advisorNote!),
                   ],
                 ),
               ),
-              const TabBar(
-                isScrollable: true,
-                tabAlignment: TabAlignment.start,
-                tabs: [
-                  Tab(text: 'Overview'),
-                  Tab(text: 'Performance'),
-                  Tab(text: 'Fund details & risk'),
+            ],
+            const SizedBox(height: 12),
+            AppPanel(
+              child: Column(
+                children: [
+                  _fact('Risk level', scheme.riskLabel),
+                  _fact(
+                    'Expense ratio (${scheme.planLabel.split(' ').first.toLowerCase()})',
+                    scheme.expenseRatio == null
+                        ? '—'
+                        : '${scheme.expenseRatio!.toStringAsFixed(2)}%',
+                  ),
+                  _fact(
+                    'Advisor service share',
+                    scheme.advisorServiceShare ?? 'Shown before you invest',
+                  ),
+                  _fact('Exit load', scheme.exitLoad ?? '—'),
+                  _fact(
+                    'Minimum SIP',
+                    scheme.minimumSip == null
+                        ? '—'
+                        : formatInr(scheme.minimumSip!),
+                  ),
+                  _fact('Fund house', scheme.amcName),
+                  _fact('Category', scheme.category),
                 ],
               ),
-              Expanded(
-                child: TabBarView(
-                  children: [
-                    _overviewTab(scheme),
-                    _performanceTab(scheme),
-                    _fundDetailsTab(scheme),
-                  ],
-                ),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 12),
+            AppSourceNote(
+              source: scheme.dataSource ?? 'Source unavailable',
+              caption:
+                  'NAV as of ${scheme.latestNavDate ?? '—'}. '
+                  '${scheme.financialStatsAreMock ? 'Chart, returns and fees are sample values. ' : ''}'
+                  'Mutual fund investments are subject to market risks; read '
+                  'all scheme documents carefully.',
+              tone: scheme.financialStatsAreMock
+                  ? AppStatusTone.warning
+                  : AppStatusTone.info,
+            ),
+          ],
         ),
       ),
-    );
-  }
-
-  EdgeInsets _tabPadding() {
-    final isMobile = AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width);
-    return EdgeInsets.fromLTRB(
-      isMobile ? 16 : 20,
-      isMobile ? 10 : 12,
-      isMobile ? 16 : 20,
-      isMobile ? 18 : 24,
-    );
-  }
-
-  Widget _overviewTab(MutualFundScheme scheme) => ListView(
-    padding: _tabPadding(),
-    children: [
-      if (scheme.mockData) const _MockDataDisclosure(),
-      LayoutBuilder(
-        builder: (context, constraints) {
-          final columns = constraints.maxWidth >= 680 ? 2 : 1;
-          final gap = 8.0;
-          final itemWidth =
-              (constraints.maxWidth - gap * (columns - 1)) / columns;
-          return Wrap(
-            spacing: gap,
-            runSpacing: gap,
-            children: [
-              SizedBox(
-                width: itemWidth,
-                child: AppMetricTile(
-                  label: 'Latest NAV',
-                  value: scheme.latestNav?.toStringAsFixed(4) ?? 'N/A',
-                  caption: 'As of ${scheme.latestNavDate ?? 'unavailable'}',
-                  accent: true,
-                ),
-              ),
-              SizedBox(
-                width: itemWidth,
-                child: AppMetricTile(
-                  label: 'Scheme code',
-                  value: scheme.schemeCode,
-                  caption: 'AMFI scheme identifier',
-                  icon: Icons.tag_rounded,
-                ),
-              ),
-            ],
-          );
-        },
-      ),
-      SizedBox(
-        height: AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width)
-            ? 8
-            : 10,
-      ),
-      AppSourceNote(
-        source: scheme.dataSource ?? 'Source unavailable',
-        caption:
-            'NAV dated ${scheme.latestNavDate ?? 'unavailable'} · values are not real-time.',
-        tone: isAmfiSampleMode ? AppStatusTone.warning : AppStatusTone.info,
-      ),
-      SizedBox(
-        height: AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width)
-            ? 8
-            : 10,
-      ),
-      const Text(
-        'Mutual Fund investments are subject to market risks. Please read all scheme related documents carefully.',
-        style: TextStyle(color: AppColors.secondaryText),
-      ),
-      SizedBox(
-        height: AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width)
-            ? 3
-            : 4,
-      ),
-      const Text(
-        'This research is informational and is not personalised investment advice. No purchase or SIP transaction is available.',
-        style: TextStyle(color: AppColors.secondaryText),
-      ),
-    ],
+    ),
   );
 
-  Widget _performanceTab(MutualFundScheme scheme) => ListView(
-    padding: _tabPadding(),
-    children: [
-      AppSectionHeading(
-        title: 'Historical NAV',
-        subtitle: isAmfiSampleMode
-            ? 'Historical NAV is not included in this saved sample.'
-            : 'Explore NAV movement across available periods.',
-      ),
-      if (!isAmfiSampleMode) ...[
-        Wrap(
-          spacing: 6,
+  Widget _navAndChart(MutualFundScheme scheme, NavHistory? history) {
+    final points = history?.points ?? const <NavPoint>[];
+    final change = points.length < 2
+        ? null
+        : (points.last.nav / points.first.nav - 1) * 100;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          scheme.financialStatsAreMock ? 'NAV (sample)' : 'NAV',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            for (final range in const [
-              '1M',
-              '3M',
-              '6M',
-              '1Y',
-              '3Y',
-              '5Y',
-              '10Y',
-            ])
-              ChoiceChip(
-                label: Text(range),
-                selected: range == _range,
-                onSelected: (_) => _setRange(range),
+            Expanded(
+              child: Text(
+                scheme.latestNav == null
+                    ? '—'
+                    : '₹${scheme.latestNav!.toStringAsFixed(4)}',
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+            if (change != null)
+              Text(
+                '${change >= 0 ? '+' : ''}${change.toStringAsFixed(1)}% in $_range',
+                style: TextStyle(
+                  color: change >= 0 ? AppColors.success : AppColors.error,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
           ],
         ),
-        const SizedBox(height: 10),
-        FutureBuilder<NavHistory>(
-          future: _history,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const SizedBox(
-                height: 200,
-                child: Center(child: CircularProgressIndicator()),
-              );
-            }
-            if (snapshot.hasError) {
-              return SizedBox(
-                height: 180,
-                child: Center(
-                  child: TextButton(
-                    onPressed: () => _setRange(_range),
-                    child: const Text('NAV history unavailable · Retry'),
-                  ),
-                ),
-              );
-            }
-            final history = snapshot.data;
-            if (history == null || history.points.isEmpty) {
-              return const SizedBox(
-                height: 160,
-                child: Center(child: Text('No NAV history available.')),
-              );
-            }
-            final selected = _selectedPoint == null
-                ? history.points.last
-                : history.points[_selectedPoint!
-                      .clamp(0, history.points.length - 1)
-                      .toInt()];
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (history.mockData) const _MockDataDisclosure(),
-                LayoutBuilder(
-                  builder: (context, constraints) => SizedBox(
-                    height: 190,
-                    width: double.infinity,
-                    child: GestureDetector(
-                      onTapDown: (details) {
-                        if (history.points.length < 2 ||
-                            constraints.maxWidth <= 0) {
-                          return;
-                        }
-                        setState(
-                          () => _selectedPoint =
-                              ((details.localPosition.dx /
-                                          constraints.maxWidth) *
-                                      history.points.length)
-                                  .floor()
-                                  .clamp(0, history.points.length - 1)
-                                  .toInt(),
-                        );
-                      },
-                      child: CustomPaint(
-                        painter: _NavChartPainter(history.points),
-                        child: const SizedBox.expand(),
+        const SizedBox(height: 12),
+        AppPanel(
+          padding: 14,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                height: 150,
+                child: points.length < 2
+                    ? const Center(child: Text('NAV history unavailable'))
+                    : CustomPaint(
+                        painter: _NavChartPainter(
+                          fund: points,
+                          benchmark: history!.benchmark,
+                        ),
                       ),
-                    ),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                runSpacing: 10,
+                children: [
+                  Wrap(
+                    spacing: 6,
+                    children: [
+                      for (final range in _ranges)
+                        AppPillTab(
+                          key: ValueKey('nav-range-$range'),
+                          label: range,
+                          selected: range == _range,
+                          onTap: () => _setRange(range),
+                        ),
+                    ],
                   ),
-                ),
-                Text(
-                  '${formatDate(selected.date)} · NAV ${selected.nav.toStringAsFixed(4)}',
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
-                Text(
-                  'Source: ${history.dataSource} · Latest NAV: ${history.navDate ?? 'N/A'}',
-                ),
-              ],
-            );
-          },
-        ),
-      ],
-      if (!isAmfiSampleMode) ...[
-        const SizedBox(height: 14),
-        const Text('Historical performance'),
-        const SizedBox(height: 4),
-        const Text(
-          'Past performance is not indicative of future returns. NAV-based; distributions excluded.',
-        ),
-        for (final metric in scheme.performance)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(metric.period),
-            subtitle: Text(
-              '${metric.methodology.replaceAll('_', ' ')} · as of ${metric.asOfDate ?? 'N/A'}',
-            ),
-            trailing: Text(
-              metric.status != 'AVAILABLE' || metric.value == null
-                  ? 'N/A'
-                  : '${metric.value!.toStringAsFixed(2)}%',
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
+                  Wrap(
+                    spacing: 10,
+                    children: [
+                      const _Legend(color: AppColors.blue, label: 'Fund'),
+                      if (history?.benchmark.isNotEmpty ?? false)
+                        const _Legend(
+                          color: AppColors.secondaryText,
+                          label: 'Benchmark',
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
           ),
-      ],
-    ],
-  );
-
-  Widget _fundDetailsTab(MutualFundScheme scheme) => ListView(
-    padding: _tabPadding(),
-    children: [
-      if (scheme.mockData) const _MockDataDisclosure(),
-      if (!isAmfiSampleMode)
-        AppMetricTile(
-          label: 'Riskometer',
-          value: scheme.riskometer ?? 'Unavailable',
-          caption: 'Scheme risk indicator',
-          icon: Icons.shield_outlined,
         ),
-      Text(
-        'Scheme characteristics',
-        style: Theme.of(context).textTheme.titleMedium,
-      ),
-      if (isAmfiSampleMode) ...[
-        _detail('Scheme type', scheme.schemeType),
-        _detail('Scheme code', scheme.schemeCode),
-        _detail('ISIN payout/growth', scheme.isinDivPayoutOrGrowth),
-        _detail('ISIN reinvestment', scheme.isinDivReinvestment),
-        _detail('Data source', scheme.dataSource),
       ],
-      if (!isAmfiSampleMode) ...[
-        _detail('Benchmark', scheme.benchmarkName),
-        _detail(
-          'Expense ratio',
-          scheme.expenseRatio == null
-              ? null
-              : '${scheme.expenseRatio!.toStringAsFixed(3)}%',
+    );
+  }
+
+  Widget _fact(String label, String value) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 7),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: const TextStyle(color: AppColors.secondaryText)),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
         ),
-        _detail('AUM', scheme.aum == null ? null : formatInr(scheme.aum!)),
-        _detail('Exit load', scheme.exitLoad),
-        _detail('Minimum lump sum', scheme.minimumLumpsum?.toStringAsFixed(0)),
-        _detail('Minimum SIP', scheme.minimumSip?.toStringAsFixed(0)),
-        _detail('Inception date', scheme.inceptionDate),
-        _detail('Fund manager', scheme.fundManager),
-        _detail('Scheme code', scheme.schemeCode),
-        _detail('ISIN', scheme.isin),
-        _detail('Scheme status', scheme.schemeStatus),
-        _detail('Objective', scheme.investmentObjective),
       ],
-    ],
-  );
-
-  Widget _metadataTag(String label) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: AppColors.blue.withValues(alpha: .08),
-      borderRadius: BorderRadius.circular(20),
-    ),
-    child: Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width)
-            ? 5
-            : 7,
-      ),
-      child: Text(
-        label,
-        style: Theme.of(
-          context,
-        ).textTheme.labelMedium?.copyWith(color: AppColors.navy),
-      ),
-    ),
-  );
-
-  Widget _detail(String label, String? value) => ListTile(
-    contentPadding: EdgeInsets.zero,
-    title: Text(label),
-    subtitle: Text(value == null || value.isEmpty ? 'Unavailable' : value),
-  );
-
-  Widget _error(Object? error) => Center(
-    child: Padding(
-      padding: EdgeInsets.all(
-        AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width) ? 18 : 24,
-      ),
-      child: Text(
-        error is AppException ? error.message : 'Unable to load this scheme.',
-        textAlign: TextAlign.center,
-      ),
     ),
   );
 }
 
-class _MockDataDisclosure extends StatelessWidget {
-  const _MockDataDisclosure();
+class _Legend extends StatelessWidget {
+  const _Legend({required this.color, required this.label});
+
+  final Color color;
+  final String label;
+
   @override
-  Widget build(BuildContext context) => Card(
-    color: AppColors.warning.withValues(alpha: .12),
-    child: const Padding(
-      padding: EdgeInsets.all(12),
-      child: Text(
-        'Illustrative sample values only — not actual schemes or market performance.',
-      ),
-    ),
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(width: 10, height: 10, color: color),
+      const SizedBox(width: 4),
+      Text(label, style: Theme.of(context).textTheme.bodySmall),
+    ],
   );
 }
 
+/// Fund NAV as a solid line and the benchmark as a dashed line, on one scale.
 class _NavChartPainter extends CustomPainter {
-  _NavChartPainter(this.points);
-  final List<NavPoint> points;
+  _NavChartPainter({required this.fund, required this.benchmark});
+
+  final List<NavPoint> fund;
+  final List<NavPoint> benchmark;
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (points.length < 2 || size.isEmpty) return;
-    const horizontalInset = 12.0;
-    const verticalInset = 14.0;
-    final values = points.map((point) => point.nav);
-    final minimum = values.reduce((a, b) => a < b ? a : b);
-    final maximum = values.reduce((a, b) => a > b ? a : b);
-    final spread = maximum - minimum;
-    final paint = Paint()
-      ..color = AppColors.blue
-      ..strokeWidth = 2.5
+    final values = [...fund, ...benchmark].map((point) => point.nav);
+    final low = values.reduce((a, b) => a < b ? a : b);
+    final high = values.reduce((a, b) => a > b ? a : b);
+    Path line(List<NavPoint> points) {
+      final path = Path();
+      for (var i = 0; i < points.length; i++) {
+        final x = size.width * i / (points.length - 1);
+        final y = high == low
+            ? size.height / 2
+            : size.height * (1 - (points[i].nav - low) / (high - low));
+        i == 0 ? path.moveTo(x, y) : path.lineTo(x, y);
+      }
+      return path;
+    }
+
+    Paint stroke(Color color, double width) => Paint()
+      ..color = color
+      ..strokeWidth = width
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
-    final path = Path();
-    for (var index = 0; index < points.length; index++) {
-      final x =
-          horizontalInset +
-          (size.width - horizontalInset * 2) * index / (points.length - 1);
-      final normalized = spread == 0
-          ? .5
-          : (points[index].nav - minimum) / spread;
-      final y =
-          size.height -
-          verticalInset -
-          (size.height - verticalInset * 2) * normalized;
-      if (index == 0) {
-        path.moveTo(x, y);
-      } else {
-        path.lineTo(x, y);
+
+    if (benchmark.length > 1) {
+      final dashed = stroke(AppColors.secondaryText.withValues(alpha: .7), 2);
+      for (final metric in line(benchmark).computeMetrics()) {
+        for (var start = 0.0; start < metric.length; start += 8) {
+          canvas.drawPath(metric.extractPath(start, start + 4), dashed);
+        }
       }
     }
-    canvas.drawPath(path, paint);
-    final baseline = Paint()
-      ..color = AppColors.border
-      ..strokeWidth = 1;
-    canvas.drawLine(
-      Offset(0, size.height - 1),
-      Offset(size.width, size.height - 1),
-      baseline,
-    );
+    canvas.drawPath(line(fund), stroke(AppColors.blue, 2.5));
   }
 
   @override
   bool shouldRepaint(covariant _NavChartPainter oldDelegate) =>
-      !identical(points, oldDelegate.points);
+      !identical(fund, oldDelegate.fund);
 }

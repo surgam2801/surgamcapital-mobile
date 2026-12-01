@@ -71,6 +71,8 @@ class MutualFundScheme {
     this.performance = const [],
     this.dataSource,
     this.financialStatsAreMock = false,
+    this.advisorNote,
+    this.advisorServiceShare,
   });
 
   final String id;
@@ -107,6 +109,49 @@ class MutualFundScheme {
   final String? fundManager;
   final String? sourceUpdatedAt;
   final List<PerformanceMetric> performance;
+
+  /// Why the advisor recommends this fund, shown on the fund page.
+  final String? advisorNote;
+
+  /// Share of the expense ratio paid to the advisor, as disclosed.
+  final String? advisorServiceShare;
+
+  String get planLabel => switch (planType.toUpperCase()) {
+    'DIRECT' => 'Direct plan',
+    'REGULAR' => 'Regular plan',
+    _ => _titleCase(planType),
+  };
+
+  String get optionLabel => switch (optionType.toUpperCase()) {
+    'GROWTH' => 'Growth',
+    'IDCW' => 'IDCW',
+    'UNKNOWN' => '—',
+    _ => _titleCase(optionType),
+  };
+
+  /// For example "Very high"; "—" when unknown.
+  String get riskLabel {
+    final risk = riskometer?.trim() ?? '';
+    return risk.isEmpty || risk.toUpperCase() == 'UNKNOWN'
+        ? '—'
+        : _titleCase(risk);
+  }
+
+  /// Available return for [period] ("1Y", "3Y", ...) in percent, else null.
+  double? returnFor(String period) {
+    for (final metric in performance) {
+      if (metric.period.toUpperCase() == period &&
+          metric.status.toUpperCase() == 'AVAILABLE') {
+        return metric.value;
+      }
+    }
+    return null;
+  }
+
+  static String _titleCase(String value) {
+    final text = value.toLowerCase().replaceAll(RegExp(r'[_\s]+'), ' ').trim();
+    return text.isEmpty ? text : '${text[0].toUpperCase()}${text.substring(1)}';
+  }
 
   factory MutualFundScheme.fromJson(Map<String, dynamic> json) {
     final metric = json['oneYearReturn'];
@@ -147,6 +192,8 @@ class MutualFundScheme {
       description: json['description'] as String?,
       fundManager: json['fundManager'] as String?,
       sourceUpdatedAt: json['sourceUpdatedAt'] as String?,
+      advisorNote: json['advisorNote'] as String?,
+      advisorServiceShare: json['advisorServiceShare'] as String?,
       performance: (json['performance'] as List<dynamic>? ?? const [])
           .whereType<Map<String, dynamic>>()
           .map(PerformanceMetric.fromJson)
@@ -182,12 +229,16 @@ class SchemePage {
 class NavHistory {
   const NavHistory({
     required this.points,
+    this.benchmark = const [],
     required this.mockData,
     required this.dataSource,
     this.navDate,
     this.importedAt,
   });
   final List<NavPoint> points;
+
+  /// Benchmark index on the same scale as [points]; empty when unavailable.
+  final List<NavPoint> benchmark;
   final bool mockData;
   final String dataSource;
   final String? navDate;
@@ -195,6 +246,10 @@ class NavHistory {
 
   factory NavHistory.fromJson(Map<String, dynamic> json) => NavHistory(
     points: (json['points'] as List<dynamic>? ?? const [])
+        .whereType<Map<String, dynamic>>()
+        .map(NavPoint.fromJson)
+        .toList(),
+    benchmark: (json['benchmarkPoints'] as List<dynamic>? ?? const [])
         .whereType<Map<String, dynamic>>()
         .map(NavPoint.fromJson)
         .toList(),

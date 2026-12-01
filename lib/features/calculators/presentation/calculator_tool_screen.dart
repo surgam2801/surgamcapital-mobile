@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/routing/app_routes.dart';
@@ -8,6 +9,10 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../domain/calculator_engine.dart';
+import '../../../core/errors/app_exception.dart';
+import '../../authentication/application/auth_state.dart';
+import '../../goals/data/goal_repository.dart';
+import '../../goals/domain/investment_goal.dart';
 import 'calculator_tool_catalog.dart';
 import '../../../core/utils/formatters.dart';
 
@@ -193,16 +198,79 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
     bottom: false,
     child: Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      child: SizedBox(
-        width: double.infinity,
-        child: OutlinedButton(
-          key: const ValueKey('goal-ask-advisor'),
-          onPressed: () => context.go(AppRoutes.contact),
-          child: const Text('Ask my advisor'),
-        ),
+      child: Row(
+        children: [
+          Expanded(
+            child: OutlinedButton(
+              key: const ValueKey('goal-ask-advisor'),
+              onPressed: () => context.go(AppRoutes.contact),
+              child: const Text('Ask my advisor'),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Consumer(
+              builder: (context, ref, _) => ElevatedButton(
+                key: const ValueKey('goal-build-plan'),
+                onPressed: () => _buildPlan(ref),
+                child: const Text('Build my plan'),
+              ),
+            ),
+          ),
+        ],
       ),
     ),
   );
+
+  GoalProjection _goalProjection() => CalculatorEngine.goal(
+    amountToday: _investmentAmount,
+    years: _yearValue,
+    inflationPercent: _number(_inflation, 6).clamp(0, 100),
+    annualReturnPercent: _returnRate,
+  );
+
+  /// Saves this goal to the investor's goals and shows it on the portfolio.
+  Future<void> _buildPlan(WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    if (!ref.read(authenticatedProvider)) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Sign in to save your plan.')),
+      );
+      context.push(AppRoutes.login);
+      return;
+    }
+    final tool = goalCalculatorTools.firstWhere(
+      (tool) => tool.id == widget.calculatorId,
+    );
+    try {
+      final projection = _goalProjection();
+      await ref
+          .read(goalRepositoryProvider)
+          .addGoal(
+            InvestmentGoal(
+              id: 'goal-${DateTime.now().microsecondsSinceEpoch}',
+              name: tool.title,
+              targetYear: DateTime.now().year + projection.years,
+              targetAmount: projection.futureAmount,
+              savedAmount: projection.existingSavings,
+              // Nothing is invested yet; the card shows the SIP to start.
+              monthlySip: 0,
+              requiredMonthlySip: projection.requiredMonthlySip,
+            ),
+          );
+      ref.invalidate(goalsProvider);
+      messenger.showSnackBar(
+        SnackBar(content: Text('${tool.title} added to your goals.')),
+      );
+      if (mounted) context.go(AppRoutes.portfolio);
+    } on RangeError {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Check the values above and try again.')),
+      );
+    } on AppException catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(error.message)));
+    }
+  }
 
   void _switchCalculator(String calculatorId) {
     if (calculatorId != widget.calculatorId) {
@@ -577,12 +645,7 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
     var monthlyAmount = 0.0;
     try {
       if (_isGoal) {
-        goalProjection = CalculatorEngine.goal(
-          amountToday: _investmentAmount,
-          years: years,
-          inflationPercent: _number(_inflation, 6).clamp(0, 100),
-          annualReturnPercent: annualReturn,
-        );
+        goalProjection = _goalProjection();
         primaryLabel = 'Inflation-adjusted goal';
       } else if (_isLumpsum) {
         projection = CalculatorEngine.lumpsum(

@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_action_tile.dart';
 import '../../../core/widgets/app_financial_widgets.dart';
 import '../../../core/widgets/app_shell.dart';
+import '../../goals/presentation/your_goals_section.dart';
 import 'calculator_tool_catalog.dart';
 
 class CalculatorLandingScreen extends StatelessWidget {
@@ -37,6 +38,8 @@ class CalculatorLandingScreen extends StatelessWidget {
                     icon: Icons.calculate_rounded,
                     compact: true,
                   ),
+                  SizedBox(height: isMobile ? 16 : 20),
+                  const YourGoalsSection(showSeeAll: false),
                   SizedBox(height: isMobile ? 16 : 20),
                   _section(
                     context,

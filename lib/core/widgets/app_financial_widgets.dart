@@ -322,3 +322,131 @@ class AppSourceNote extends StatelessWidget {
     );
   }
 }
+
+/// Two or three headline figures in one compact card.
+class AppSummaryStrip extends StatelessWidget {
+  const AppSummaryStrip(this.items, {super.key});
+
+  final List<(String, String)> items;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        children: [
+          for (final (label, value) in items)
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: Theme.of(context).textTheme.bodySmall),
+                  Text(
+                    value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Rows in one card, separated by dividers.
+class AppRecordCard extends StatelessWidget {
+  const AppRecordCard(this.rows, {super.key});
+
+  final List<Widget> rows;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: rows.isEmpty
+        ? const Padding(
+            padding: EdgeInsets.all(16),
+            child: Text('Nothing to show for this filter.'),
+          )
+        : Column(
+            children: [
+              for (final (index, row) in rows.indexed) ...[
+                if (index > 0) const Divider(height: 1, indent: 16),
+                row,
+              ],
+            ],
+          ),
+  );
+}
+
+/// One record: title and details on the left, amount and status on the right.
+class AppRecordRow extends StatelessWidget {
+  const AppRecordRow({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.amount,
+    this.badge,
+    this.below,
+    this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final String amount;
+  final Widget? badge;
+  final Widget? below;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    dense: true,
+    onTap: onTap,
+    title: Text(
+      title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: Theme.of(context).textTheme.titleSmall,
+    ),
+    subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
+    trailing: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Text(amount, style: Theme.of(context).textTheme.titleSmall),
+        ?below,
+        if (badge != null) ...[const SizedBox(height: 2), badge!],
+      ],
+    ),
+  );
+}
+
+/// Label on the left, value on the right; used for facts lists.
+class AppFactRow extends StatelessWidget {
+  const AppFactRow(this.label, this.value, {super.key});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: const TextStyle(color: AppColors.secondaryText)),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ),
+      ],
+    ),
+  );
+}

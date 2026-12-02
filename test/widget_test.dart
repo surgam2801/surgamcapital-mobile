@@ -1444,6 +1444,48 @@ void main() {
     expect(find.byKey(const ValueKey('kyc-otp')), findsOneWidget);
   });
 
+  testWidgets('goal details show status; only goals behind offer to invest', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final tokenStorage = _TestTokenStorage();
+    await tokenStorage.saveTokens(accessToken: 'a', refreshToken: 'r');
+    final container = ProviderContainer(
+      overrides: [
+        tokenStorageProvider.overrideWithValue(tokenStorage),
+        goalRepositoryProvider.overrideWithValue(MockGoalRepository()),
+        investRepositoryProvider.overrideWithValue(MockInvestRepository()),
+        onboardingRepositoryProvider.overrideWithValue(
+          MockOnboardingRepository(),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    final router = container.read(appRouterProvider);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+
+    router.go('${AppRoutes.portfolioGoal}/goal-education');
+    await tester.pumpAndSettle();
+    expect(find.text('On track'), findsOneWidget);
+    expect(find.text('Funds for this goal'), findsOneWidget);
+    expect(find.text('[DEMO] Cedar Flexi Cap Fund'), findsOneWidget);
+    expect(find.byKey(const ValueKey('goal-invest')), findsNothing);
+
+    router.go('${AppRoutes.portfolioGoal}/goal-home');
+    await tester.pumpAndSettle();
+    expect(find.text('Behind by ₹3,000/mo'), findsOneWidget);
+    expect(find.text('Add ₹3,000/mo to stay on track'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('portfolio sub-pages share one compact layout', (tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;

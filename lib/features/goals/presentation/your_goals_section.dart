@@ -7,9 +7,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../../authentication/application/auth_state.dart';
-import '../../invest/data/invest_repository.dart';
-import '../../invest/domain/invest_order.dart';
-import '../../invest/presentation/invest_screen.dart';
 import '../data/goal_repository.dart';
 import '../domain/investment_goal.dart';
 
@@ -46,7 +43,8 @@ class YourGoalsSection extends ConsumerWidget {
               for (final goal in goals) ...[
                 _GoalCard(
                   goal: goal,
-                  onTap: () => _investFor(context, ref, goal),
+                  onTap: () =>
+                      context.push('${AppRoutes.portfolioGoal}/${goal.id}'),
                 ),
                 const SizedBox(width: 10),
               ],
@@ -56,25 +54,6 @@ class YourGoalsSection extends ConsumerWidget {
       ],
     );
   }
-}
-
-Future<void> _investFor(
-  BuildContext context,
-  WidgetRef ref,
-  InvestmentGoal goal,
-) async {
-  final lines = await ref.read(investRepositoryProvider).goalPlan(goal.id);
-  if (!context.mounted) return;
-  await startInvesting(
-    context,
-    ref,
-    InvestRequest(
-      mode: InvestMode.sip,
-      lines: lines,
-      amount: goal.onTrack ? goal.requiredMonthlySip : goal.monthlyShortfall,
-      goalId: goal.id,
-    ),
-  );
 }
 
 class _GoalCard extends StatelessWidget {

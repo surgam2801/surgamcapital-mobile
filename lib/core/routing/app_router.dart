@@ -13,6 +13,7 @@ import '../../features/authentication/data/authentication_repository.dart';
 import '../../features/authentication/data/token_storage.dart';
 import '../../features/education/presentation/article_detail_screen.dart';
 import '../../features/education/presentation/education_listing_screen.dart';
+import '../../features/goals/presentation/goal_detail_screen.dart';
 import '../../features/invest/domain/invest_order.dart';
 import '../../features/invest/presentation/invest_screen.dart';
 import '../../features/landing/presentation/explore_hub_screen.dart';
@@ -144,6 +145,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ],
           schemeId: state.pathParameters['schemeId'],
         ),
+      ),
+      GoRoute(
+        path: '${AppRoutes.portfolioGoal}/:goalId',
+        name: 'portfolio-goal',
+        builder: (_, state) =>
+            GoalDetailScreen(goalId: state.pathParameters['goalId']!),
       ),
       GoRoute(
         path: AppRoutes.portfolioHoldings,

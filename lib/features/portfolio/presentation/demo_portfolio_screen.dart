@@ -217,9 +217,9 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
               child: const Text('See all'),
             ),
           ),
-          _RecordCard([
+          AppRecordCard([
             for (final order in orders.reversed)
-              _RecordRow(
+              AppRecordRow(
                 title: order.goalName ?? order.lines.first.schemeName,
                 subtitle: order.mode == InvestMode.sip
                     ? 'New SIP · first debit ${formatDayMonth(order.firstDebit)}'
@@ -575,7 +575,7 @@ class _DemoPortfolioFeatureScreenState
           );
     final summary = _repository.summaryOf(holdings);
     return [
-      _SummaryStrip([
+      AppSummaryStrip([
         ('Current value', formatInr(summary.currentValue)),
         ('Invested', formatInr(summary.invested)),
         ('Gain', formatInr(summary.gain)),
@@ -592,7 +592,7 @@ class _DemoPortfolioFeatureScreenState
         ],
       ),
       const SizedBox(height: 8),
-      _RecordCard([
+      AppRecordCard([
         for (final holding in holdings) _holdingRow(context, holding),
       ]),
     ];
@@ -609,7 +609,7 @@ class _DemoPortfolioFeatureScreenState
         style: Theme.of(context).textTheme.bodySmall,
       ),
       const SizedBox(height: 12),
-      _SummaryStrip([
+      AppSummaryStrip([
         ('Current value', formatInr(holding.currentValue)),
         ('Invested', formatInr(holding.invested)),
         ('Return', _signedPercent(holding.returnPercent)),
@@ -645,7 +645,7 @@ class _DemoPortfolioFeatureScreenState
         ),
       ),
       const SizedBox(height: 12),
-      _RecordCard([
+      AppRecordCard([
         for (final (label, value) in [
           ('Gain', formatInr(holding.gain)),
           ('Units', holding.units.toStringAsFixed(3)),
@@ -666,7 +666,7 @@ class _DemoPortfolioFeatureScreenState
             },
           ),
         ])
-          _FactRow(label, value),
+          AppFactRow(label, value),
       ]),
     ];
   }
@@ -712,7 +712,7 @@ class _DemoPortfolioFeatureScreenState
         .where((sip) => _filter == 'All' || sip.status == _filter)
         .toList();
     return [
-      _SummaryStrip([
+      AppSummaryStrip([
         ('Monthly total', formatInr(_repository.monthlySipCommitment)),
         ('Running', '${_repository.scheduledSipCount}'),
         ('All SIPs', '${_repository.sips.length}'),
@@ -720,9 +720,9 @@ class _DemoPortfolioFeatureScreenState
       const SizedBox(height: 12),
       _filters(const ['All', 'Active', 'Upcoming', 'Paused', 'Completed']),
       const SizedBox(height: 8),
-      _RecordCard([
+      AppRecordCard([
         for (final sip in sips)
-          _RecordRow(
+          AppRecordRow(
             title: sip.schemeName,
             subtitle:
                 '${_ordinal(sip.sipDay)} of month · next ${sip.nextInstallment} · '
@@ -743,9 +743,9 @@ class _DemoPortfolioFeatureScreenState
         final placed = _filter == 'All' || _filter == 'Processing'
             ? ref.watch(placedOrdersProvider).value ?? const <PlacedOrder>[]
             : const <PlacedOrder>[];
-        return _RecordCard([
+        return AppRecordCard([
           for (final order in placed.reversed)
-            _RecordRow(
+            AppRecordRow(
               title: order.goalName ?? order.lines.first.schemeName,
               subtitle:
                   '${order.mode == InvestMode.sip ? 'SIP' : 'Lump sum'} · '
@@ -755,7 +755,7 @@ class _DemoPortfolioFeatureScreenState
             ),
           for (final order in _repository.orders)
             if (_filter == 'All' || order.status == _filter)
-              _RecordRow(
+              AppRecordRow(
                 title: order.schemeName,
                 subtitle: '${order.type} · ${order.date}',
                 amount: formatInr(order.amount),
@@ -771,10 +771,10 @@ class _DemoPortfolioFeatureScreenState
     return [
       _filters(['All', ...types]),
       const SizedBox(height: 8),
-      _RecordCard([
+      AppRecordCard([
         for (final transaction in _repository.transactions)
           if (_filter == 'All' || transaction.type == _filter)
-            _RecordRow(
+            AppRecordRow(
               title: transaction.schemeName,
               subtitle:
                   '${transaction.type} · ${transaction.date} · '
@@ -822,7 +822,7 @@ class _DemoPortfolioFeatureScreenState
               ('Status', sip.status),
               ('Mandate', sip.mandateStatus),
             ])
-              _FactRow(label, value),
+              AppFactRow(label, value),
             const SizedBox(height: 12),
             OutlinedButton(
               onPressed: () {
@@ -860,7 +860,7 @@ AppStatusBadge _statusBadge(String status) => AppStatusBadge(
 );
 
 /// A holding as one compact row; opens the holding details.
-Widget _holdingRow(BuildContext context, DemoHolding holding) => _RecordRow(
+Widget _holdingRow(BuildContext context, DemoHolding holding) => AppRecordRow(
   title: holding.schemeName,
   subtitle: switch (_repository.activeSipFor(holding.schemeName)) {
     final sip? =>
@@ -904,133 +904,6 @@ class _PillRow extends StatelessWidget {
           ),
           const SizedBox(width: 8),
         ],
-      ],
-    ),
-  );
-}
-
-/// Two or three headline figures in one compact card.
-class _SummaryStrip extends StatelessWidget {
-  const _SummaryStrip(this.items);
-
-  final List<(String, String)> items;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        children: [
-          for (final (label, value) in items)
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label, style: Theme.of(context).textTheme.bodySmall),
-                  Text(
-                    value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    ),
-  );
-}
-
-/// Rows in one card, separated by dividers.
-class _RecordCard extends StatelessWidget {
-  const _RecordCard(this.rows);
-
-  final List<Widget> rows;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    child: rows.isEmpty
-        ? const Padding(
-            padding: EdgeInsets.all(16),
-            child: Text('Nothing to show for this filter.'),
-          )
-        : Column(
-            children: [
-              for (final (index, row) in rows.indexed) ...[
-                if (index > 0) const Divider(height: 1, indent: 16),
-                row,
-              ],
-            ],
-          ),
-  );
-}
-
-/// One record: title and details on the left, amount and status on the right.
-class _RecordRow extends StatelessWidget {
-  const _RecordRow({
-    required this.title,
-    required this.subtitle,
-    required this.amount,
-    this.badge,
-    this.below,
-    this.onTap,
-  });
-
-  final String title;
-  final String subtitle;
-  final String amount;
-  final Widget? badge;
-  final Widget? below;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => ListTile(
-    dense: true,
-    onTap: onTap,
-    title: Text(
-      title,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: Theme.of(context).textTheme.titleSmall,
-    ),
-    subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
-    trailing: Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Text(amount, style: Theme.of(context).textTheme.titleSmall),
-        ?below,
-        if (badge != null) ...[const SizedBox(height: 2), badge!],
-      ],
-    ),
-  );
-}
-
-/// Label on the left, value on the right; used for facts lists.
-class _FactRow extends StatelessWidget {
-  const _FactRow(this.label, this.value);
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(color: AppColors.secondaryText)),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Text(
-            value,
-            textAlign: TextAlign.end,
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-        ),
       ],
     ),
   );

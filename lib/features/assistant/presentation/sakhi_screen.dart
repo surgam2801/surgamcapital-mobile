@@ -162,7 +162,7 @@ class _SakhiScreenState extends ConsumerState<SakhiScreen> {
         children: [
           const CircleAvatar(
             radius: 16,
-            backgroundColor: AppColors.navy,
+            backgroundColor: AppColors.blue,
             foregroundColor: Colors.white,
             child: Icon(Icons.support_agent_rounded, size: 18),
           ),

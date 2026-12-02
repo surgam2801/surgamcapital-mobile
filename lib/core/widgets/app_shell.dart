@@ -560,7 +560,7 @@ class _SakhiButton extends StatelessWidget {
     key: const ValueKey('sakhi-button'),
     heroTag: 'sakhi',
     tooltip: 'Ask Sakhi, your Surgam Capital assistant',
-    backgroundColor: AppColors.navy,
+    backgroundColor: AppColors.blue,
     foregroundColor: Colors.white,
     extendedPadding: const EdgeInsets.symmetric(horizontal: 14),
     onPressed: () => context.push(AppRoutes.assistant),

@@ -1425,19 +1425,51 @@ void main() {
     expect(find.byKey(const ValueKey('kyc-otp')), findsOneWidget);
 
     // Back to step 1: the entered PAN is still there.
+    await tester.ensureVisible(find.byKey(const ValueKey('progress-step-1')));
     await tester.tap(find.byKey(const ValueKey('progress-step-1')));
     await tester.pumpAndSettle();
     expect(find.text('PQRST6789K'), findsOneWidget);
 
     // Step 3 is not reached yet, so it cannot be opened.
+    await tester.ensureVisible(find.byKey(const ValueKey('progress-step-3')));
     await tester.tap(find.byKey(const ValueKey('progress-step-3')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('kyc-pan')), findsOneWidget);
 
     // Forward again to the OTP step.
+    await tester.ensureVisible(find.byKey(const ValueKey('progress-step-2')));
     await tester.tap(find.byKey(const ValueKey('progress-step-2')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('kyc-otp')), findsOneWidget);
+  });
+
+  testWidgets('mock test panel sets any KYC status in one tap', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          onboardingRepositoryProvider.overrideWithValue(
+            MockOnboardingRepository(),
+          ),
+        ],
+        child: const MaterialApp(home: OnboardingScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('kyc-test-panel')), findsOneWidget);
+
+    for (final (key, title) in [
+      ('kyc-test-completed', 'KYC complete'),
+      ('kyc-test-underReview', 'KYC under review'),
+      ('kyc-test-rejected', 'KYC needs attention'),
+      ('kyc-test-selfieRequired', 'Finish your KYC'),
+    ]) {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      expect(find.text(title), findsWidgets);
+    }
+    expect(find.text('Take selfie'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('existing KYC completes at once and allows investing', (

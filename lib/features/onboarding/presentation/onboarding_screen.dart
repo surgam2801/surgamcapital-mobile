@@ -11,6 +11,7 @@ import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/app_financial_widgets.dart';
 import '../../../core/widgets/app_shell.dart';
+import '../data/mock_onboarding_repository.dart';
 import '../data/onboarding_providers.dart';
 import '../domain/onboarding_application.dart';
 
@@ -277,9 +278,68 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               'it takes about 3 minutes with Aadhaar OTP and a selfie. Only the '
               'last four digits of your Aadhaar are kept.',
         ),
+        if (ref.read(onboardingRepositoryProvider)
+            case final MockOnboardingRepository mock) ...[
+          const SizedBox(height: 16),
+          _testPanel(mock, status),
+        ],
       ],
     );
   }
+
+  /// Mock builds only: jump to any KYC status to test the flows around it.
+  Widget _testPanel(MockOnboardingRepository mock, KycStatus current) =>
+      Container(
+        key: const ValueKey('kyc-test-panel'),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          border: Border.all(color: AppColors.warning.withValues(alpha: .4)),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Test mode · set KYC status',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 2),
+            Text(
+              'Mock data only. Not shown in production.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final (status, label) in const [
+                  (KycStatus.notStarted, 'Not started'),
+                  (KycStatus.otpSent, 'OTP sent'),
+                  (KycStatus.selfieRequired, 'Selfie step'),
+                  (KycStatus.readyToSubmit, 'Review & submit'),
+                  (KycStatus.underReview, 'In review'),
+                  (KycStatus.completed, 'Completed'),
+                  (KycStatus.rejected, 'Rejected'),
+                ])
+                  AppPillTab(
+                    key: ValueKey('kyc-test-${status.name}'),
+                    label: label,
+                    selected: status == current,
+                    onTap: () {
+                      setState(() {
+                        _application = mock.jumpTo(status);
+                        _viewStep = null;
+                        _error = null;
+                      });
+                      ref.invalidate(kycApplicationProvider);
+                    },
+                  ),
+              ],
+            ),
+          ],
+        ),
+      );
 
   Widget _identityStep(OnboardingApplication application) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,

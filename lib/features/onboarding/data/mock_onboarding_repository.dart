@@ -83,4 +83,34 @@ class MockOnboardingRepository implements OnboardingRepository {
     status: KycStatus.underReview,
     submittedAt: DateTime.now(),
   );
+
+  /// Test helper for the on-screen test panel: jumps straight to [status]
+  /// with matching sample data.
+  OnboardingApplication jumpTo(KycStatus status) {
+    final started = status != KycStatus.notStarted;
+    final hasDetails = const {
+      KycStatus.selfieRequired,
+      KycStatus.readyToSubmit,
+      KycStatus.underReview,
+      KycStatus.completed,
+    }.contains(status);
+    return _application = OnboardingApplication(
+      applicationId: _application.applicationId,
+      applicationReference: _application.applicationReference,
+      status: status,
+      maskedPan: started ? '******234F' : null,
+      maskedAadhaar: started ? 'XXXX XXXX 1234' : null,
+      otpSentTo: started ? '******3210' : null,
+      details: hasDetails
+          ? _sampleDetails('Aadhaar e-KYC (sample data)')
+          : null,
+      submittedAt:
+          status == KycStatus.underReview || status == KycStatus.completed
+          ? DateTime.now()
+          : null,
+      rejectionReason: status == KycStatus.rejected
+          ? 'The selfie did not match the Aadhaar photo (sample reason).'
+          : null,
+    );
+  }
 }

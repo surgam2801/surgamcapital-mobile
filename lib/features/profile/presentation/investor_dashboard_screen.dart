@@ -86,46 +86,34 @@ class _InvestorDashboardScreenState
                     subtitle:
                         'Research and learning are available before investing services are enabled.',
                   ),
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final columns = constraints.maxWidth >= 760
-                          ? 3
-                          : constraints.maxWidth >= 420
-                          ? 2
-                          : 1;
-                      return GridView.count(
-                        crossAxisCount: columns,
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        mainAxisSpacing: isMobile ? 12 : 16,
-                        crossAxisSpacing: isMobile ? 12 : 16,
-                        childAspectRatio: columns == 1 ? 2.5 : 1.3,
-                        children: [
-                          _DashboardAction(
-                            icon: Icons.bookmark_border_rounded,
-                            title: 'Your watchlist',
-                            description:
-                                'Return to the schemes you have saved for research.',
-                            onTap: () => context.push(AppRoutes.watchlist),
-                          ),
-                          _DashboardAction(
-                            icon: Icons.calculate_outlined,
-                            title: 'Plan an investment',
-                            description:
-                                'Use free calculators to explore goal and SIP projections.',
-                            onTap: () => context.push(AppRoutes.calculators),
-                          ),
-                          _DashboardAction(
-                            icon: Icons.menu_book_outlined,
-                            title: 'Learn the basics',
-                            description:
-                                'Build your understanding with plain-language education.',
-                            onTap: () => context.push(AppRoutes.education),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
+                  for (final (icon, title, subtitle, route) in const [
+                    (
+                      Icons.bookmark_border_rounded,
+                      'Your watchlist',
+                      'Return to the schemes you have saved for research.',
+                      AppRoutes.watchlist,
+                    ),
+                    (
+                      Icons.calculate_outlined,
+                      'Plan an investment',
+                      'Use free calculators to explore goal and SIP projections.',
+                      AppRoutes.calculators,
+                    ),
+                    (
+                      Icons.menu_book_outlined,
+                      'Learn the basics',
+                      'Build your understanding with plain-language education.',
+                      AppRoutes.education,
+                    ),
+                  ]) ...[
+                    AppLinkCard(
+                      icon: icon,
+                      title: title,
+                      subtitle: subtitle,
+                      onTap: () => context.push(route),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
                   SizedBox(height: isMobile ? 16 : 20),
                   const Text(
                     'Research information is not personalised investment advice. KYC and account activation require authorised verification.',
@@ -180,50 +168,4 @@ class _InvestorDashboardScreenState
       ),
     );
   }
-}
-
-class _DashboardAction extends StatelessWidget {
-  const _DashboardAction({
-    required this.icon,
-    required this.title,
-    required this.description,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final String description;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    child: InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: AppColors.blue, size: 26),
-            const SizedBox(height: 8),
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 6),
-            Expanded(
-              child: Text(
-                description,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.secondaryText,
-                ),
-              ),
-            ),
-            const Icon(
-              Icons.arrow_forward_rounded,
-              color: AppColors.blue,
-              size: 20,
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
 }

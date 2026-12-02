@@ -24,3 +24,7 @@ String formatInrShort(double value) {
   if (value >= 1e5) return '₹${trim(value / 1e5)} L';
   return formatInr(value);
 }
+
+/// Short day and month: 5 Dec.
+String formatDayMonth(DateTime value) =>
+    '${value.day} ${const ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][value.month - 1]}';

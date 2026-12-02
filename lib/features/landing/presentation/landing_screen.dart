@@ -41,8 +41,6 @@ class LandingScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _HeroSection(),
-                  SizedBox(height: isMobile ? 10 : 12),
-                  SizedBox(height: isMobile ? 18 : 24),
                   _Section(
                     title: 'Learn before you invest',
                     child: FutureBuilder(
@@ -379,7 +377,7 @@ class _Section extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         isMobile ? 16 : 20,
-        isMobile ? 24 : 36,
+        isMobile ? 16 : 24,
         isMobile ? 16 : 20,
         0,
       ),

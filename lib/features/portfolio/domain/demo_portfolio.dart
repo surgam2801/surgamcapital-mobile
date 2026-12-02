@@ -15,9 +15,13 @@ class DemoHolding {
     required this.xirr,
     required this.plan,
     required this.option,
+    this.owner = 'Priya',
   });
 
   final String id;
+
+  /// Family member who owns the holding: a first name, or 'Family' (joint).
+  final String owner;
   final String schemeName;
   final String amcName;
   final String category;

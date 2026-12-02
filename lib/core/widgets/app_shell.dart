@@ -513,3 +513,30 @@ class AppPillTab extends StatelessWidget {
     ),
   );
 }
+
+/// Compact tappable row in a card: icon, title, short description, chevron.
+class AppLinkCard extends StatelessWidget {
+  const AppLinkCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: ListTile(
+      onTap: onTap,
+      leading: Icon(icon, color: AppColors.blue),
+      title: Text(title, style: Theme.of(context).textTheme.titleSmall),
+      subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
+      trailing: const Icon(Icons.chevron_right_rounded),
+    ),
+  );
+}

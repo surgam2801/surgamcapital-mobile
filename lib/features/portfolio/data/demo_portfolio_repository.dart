@@ -62,6 +62,7 @@ class DemoPortfolioRepository {
     ),
     DemoHolding(
       id: 'demo-index',
+      owner: 'Rohan',
       schemeName: '[DEMO] Meridian Nifty 50 Index Fund',
       amcName: '[DEMO] Meridian Asset Management',
       category: 'Nifty 50 Index',
@@ -79,6 +80,7 @@ class DemoPortfolioRepository {
     ),
     DemoHolding(
       id: 'demo-debt',
+      owner: 'Family',
       schemeName: '[DEMO] Willow Short Duration Fund',
       amcName: '[DEMO] Willow Asset Management',
       category: 'Short Duration Debt',
@@ -96,6 +98,7 @@ class DemoPortfolioRepository {
     ),
     DemoHolding(
       id: 'demo-hybrid',
+      owner: 'Rohan',
       schemeName: '[DEMO] Juniper Aggressive Hybrid Fund',
       amcName: '[DEMO] Juniper Asset Management',
       category: 'Aggressive Hybrid',
@@ -238,15 +241,37 @@ class DemoPortfolioRepository {
     ),
   ];
 
-  DemoPortfolioSummary get summary => DemoPortfolioSummary(
-    invested: holdings.fold(0, (total, holding) => total + holding.invested),
-    currentValue: holdings.fold(
-      0,
-      (total, holding) => total + holding.currentValue,
-    ),
-    xirr: 14.8,
-    lastUpdated: DateTime(2026, 11, 23),
-  );
+  DemoPortfolioSummary get summary => summaryOf(holdings);
+
+  /// Family members with holdings, then 'Family' for joint holdings.
+  static const members = ['Priya', 'Rohan', 'Family'];
+
+  /// Holdings of one family member, or all when [member] is null.
+  List<DemoHolding> holdingsOf(String? member) => member == null
+      ? holdings
+      : holdings.where((holding) => holding.owner == member).toList();
+
+  DemoPortfolioSummary summaryOf(List<DemoHolding> items) =>
+      DemoPortfolioSummary(
+        invested: items.fold(0, (total, holding) => total + holding.invested),
+        currentValue: items.fold(
+          0,
+          (total, holding) => total + holding.currentValue,
+        ),
+        xirr: 14.8,
+        lastUpdated: DateTime(2026, 11, 23),
+      );
+
+  /// Active or upcoming SIP for a scheme, if any.
+  DemoSip? activeSipFor(String schemeName) {
+    for (final sip in sips) {
+      if (sip.schemeName == schemeName &&
+          (sip.status == 'Active' || sip.status == 'Upcoming')) {
+        return sip;
+      }
+    }
+    return null;
+  }
 
   double get monthlySipCommitment => sips
       .where((sip) => sip.status == 'Active' || sip.status == 'Upcoming')
@@ -276,9 +301,9 @@ class DemoPortfolioRepository {
     return points.where((point) => !point.date.isBefore(start)).toList();
   }
 
-  List<DemoAllocation> allocation(String groupBy) {
+  List<DemoAllocation> allocation(String groupBy, {List<DemoHolding>? of}) {
     final grouped = <String, double>{};
-    for (final holding in holdings) {
+    for (final holding in of ?? holdings) {
       final key = switch (groupBy) {
         'Category' => holding.category,
         'AMC' => holding.amcName,

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,7 +8,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_financial_widgets.dart';
 import '../../../core/widgets/app_shell.dart';
-import '../../onboarding/presentation/onboarding_screen.dart';
+import '../../invest/domain/invest_order.dart';
+import '../../invest/presentation/invest_screen.dart';
 import '../data/mutual_fund_providers.dart';
 import '../domain/mutual_fund_scheme.dart';
 
@@ -74,12 +77,21 @@ class _SchemeDetailScreenState extends ConsumerState<SchemeDetailScreen> {
     }
   }
 
-  Future<void> _invest(String action) async {
-    if (!await ensureKycComplete(context, ref) || !mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$action is a demo. No real order was placed.')),
-    );
-  }
+  Future<void> _invest(MutualFundScheme scheme, InvestMode mode) =>
+      startInvesting(
+        context,
+        ref,
+        InvestRequest.single(
+          mode: mode,
+          schemeId: scheme.id,
+          schemeName: scheme.schemeName,
+          assetClass: scheme.assetClass,
+          // Sensible starting amounts; editable on the confirm page.
+          amount: mode == InvestMode.sip
+              ? math.max(5000, scheme.minimumSip ?? 0)
+              : 25000,
+        ),
+      );
 
   @override
   Widget build(BuildContext context) => FutureBuilder<MutualFundScheme>(
@@ -125,7 +137,7 @@ class _SchemeDetailScreenState extends ConsumerState<SchemeDetailScreen> {
         ),
         body: AppAdaptiveBody(
           selectedTab: AppTab.explore,
-          bottomAction: scheme == null ? null : _actions(),
+          bottomAction: scheme == null ? null : _actions(scheme),
           child: switch (snapshot.connectionState) {
             ConnectionState.done when scheme != null => _body(scheme),
             ConnectionState.done => Center(
@@ -142,7 +154,7 @@ class _SchemeDetailScreenState extends ConsumerState<SchemeDetailScreen> {
     },
   );
 
-  Widget _actions() => SafeArea(
+  Widget _actions(MutualFundScheme scheme) => SafeArea(
     top: false,
     child: Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
@@ -150,14 +162,14 @@ class _SchemeDetailScreenState extends ConsumerState<SchemeDetailScreen> {
         children: [
           Expanded(
             child: OutlinedButton(
-              onPressed: () => _invest('Lump sum'),
+              onPressed: () => _invest(scheme, InvestMode.lumpsum),
               child: const Text('Lump sum'),
             ),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: ElevatedButton(
-              onPressed: () => _invest('Start a SIP'),
+              onPressed: () => _invest(scheme, InvestMode.sip),
               child: const Text('Start a SIP'),
             ),
           ),

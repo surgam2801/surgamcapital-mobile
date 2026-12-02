@@ -11,6 +11,7 @@ import 'package:surgam_capital/features/authentication/data/authentication_provi
 import 'package:surgam_capital/features/authentication/data/mock_authentication_repository.dart';
 import 'package:surgam_capital/features/authentication/data/token_storage.dart';
 import 'package:surgam_capital/features/goals/data/goal_repository.dart';
+import 'package:surgam_capital/features/invest/data/invest_repository.dart';
 import 'package:surgam_capital/features/mutual_funds/data/amfi_sample_mutual_fund_repository.dart';
 import 'package:surgam_capital/features/mutual_funds/data/mutual_fund_providers.dart';
 import 'package:surgam_capital/features/mutual_funds/domain/mutual_fund_scheme.dart';
@@ -1500,7 +1501,7 @@ void main() {
         schemeId: 'demo-large-cap',
       ),
     );
-    final investMore = find.text('Invest more · demo');
+    final investMore = find.text('Invest more');
     await tester.ensureVisible(investMore);
     await tester.tap(investMore);
     await tester.pumpAndSettle();
@@ -1522,18 +1523,76 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     expect(find.text('KYC complete'), findsWidgets);
+    expect(
+      (await container.read(kycApplicationProvider.future)).canInvest,
+      isTrue,
+    );
+  });
 
-    await pump(
-      const DemoPortfolioFeatureScreen(
-        title: 'Holding details',
-        schemeId: 'demo-large-cap',
+  testWidgets('Start a SIP confirms with OTP and places the order', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final funds = AmfiSampleMutualFundRepository();
+    final kyc = MockOnboardingRepository();
+    final invest = MockInvestRepository();
+    await tester.runAsync(() async {
+      await funds.details('119769');
+      await kyc.startKyc(
+        application: await kyc.startOrResume(),
+        pan: MockOnboardingRepository.existingKycPan,
+        aadhaarNumber: '234567891234',
+      );
+    });
+    final tokenStorage = _TestTokenStorage();
+    await tokenStorage.saveTokens(accessToken: 'a', refreshToken: 'r');
+    final container = ProviderContainer(
+      overrides: [
+        tokenStorageProvider.overrideWithValue(tokenStorage),
+        mutualFundRepositoryProvider.overrideWithValue(funds),
+        onboardingRepositoryProvider.overrideWithValue(kyc),
+        goalRepositoryProvider.overrideWithValue(MockGoalRepository()),
+        investRepositoryProvider.overrideWithValue(invest),
+      ],
+    );
+    addTearDown(container.dispose);
+    final router = container.read(appRouterProvider);
+    router.go('${AppRoutes.schemeDetail}/119769');
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(routerConfig: router),
       ),
     );
-    await tester.ensureVisible(investMore);
-    await tester.tap(investMore);
+    await tester.pump();
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pumpAndSettle();
-    expect(find.text('Complete KYC'), findsNothing);
-    expect(find.textContaining('demo interaction'), findsOneWidget);
+
+    await tester.tap(find.text('Start a SIP'));
+    await tester.pumpAndSettle();
+    expect(find.text('Confirm your SIP'), findsOneWidget);
+    expect(find.text('Kotak Contra Fund'), findsOneWidget);
+    expect(find.text('Raise SIP 10% every year'), findsOneWidget);
+    expect(find.text('Rohan Nair (spouse)'), findsOneWidget);
+    expect(find.text('Confirm with OTP · ₹5,000/mo'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('invest-confirm')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('invest-otp')), '123456');
+    await tester.tap(find.text('Confirm'));
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 500)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('SIP confirmed · SC-ORD-1001'), findsOneWidget);
+    final orders = await tester.runAsync(invest.orders);
+    expect(orders!.single.amount, 5000);
+    expect(tester.takeException(), isNull);
   });
 }
 

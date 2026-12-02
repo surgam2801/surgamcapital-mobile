@@ -13,6 +13,8 @@ import '../../features/authentication/data/authentication_repository.dart';
 import '../../features/authentication/data/token_storage.dart';
 import '../../features/education/presentation/article_detail_screen.dart';
 import '../../features/education/presentation/education_listing_screen.dart';
+import '../../features/invest/domain/invest_order.dart';
+import '../../features/invest/presentation/invest_screen.dart';
 import '../../features/landing/presentation/explore_hub_screen.dart';
 import '../../features/calculators/presentation/calculator_landing_screen.dart';
 import '../../features/calculators/presentation/calculator_tool_screen.dart';
@@ -244,6 +246,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.watchlist,
         name: 'scheme-watchlist',
         builder: (_, _) => const WatchlistScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.invest,
+        name: 'invest',
+        builder: (_, state) => state.extra is InvestRequest
+            ? InvestScreen(request: state.extra! as InvestRequest)
+            : const InvestorDashboardScreen(),
       ),
       GoRoute(
         path: AppRoutes.compareFunds,

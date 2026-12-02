@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -1480,16 +1481,26 @@ void main() {
     expect(find.text('सीखें'), findsOneWidget);
     expect(find.text('सखी'), findsOneWidget);
 
-    // Quick toggle switches straight to Marathi.
+    // The quick toggle offers English and the preferred language only.
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
         child: const MaterialApp(home: Scaffold(body: AppLanguageToggle())),
       ),
     );
-    await tester.tap(find.byKey(const ValueKey('language-toggle-mr')));
+    expect(find.byKey(const ValueKey('language-toggle-hi')), findsOneWidget);
+    expect(find.byKey(const ValueKey('language-toggle-mr')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('language-toggle-en')));
     await tester.pumpAndSettle();
-    expect(container.read(localeProvider).languageCode, 'mr');
+    expect(container.read(languageProvider).current, 'en');
+    expect(container.read(languageProvider).preferred, 'hi');
+
+    // Choosing Marathi makes it the preferred language on the toggle.
+    // Saving to device storage never completes in tests, so don't await it.
+    unawaited(container.read(languageProvider.notifier).select('mr'));
+    await tester.pumpAndSettle();
+    expect(find.text('म'), findsOneWidget);
+    expect(find.text('हि'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

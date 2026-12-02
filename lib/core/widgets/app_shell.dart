@@ -592,7 +592,8 @@ class _SakhiButton extends StatelessWidget {
   );
 }
 
-/// Compact EN | हि | म switch for the app language.
+/// Two-way switch: English and the investor's preferred language
+/// (set on the Language page).
 class AppLanguageToggle extends ConsumerWidget {
   const AppLanguageToggle({super.key});
 
@@ -600,7 +601,7 @@ class AppLanguageToggle extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final current = ref.watch(localeProvider).languageCode;
+    final language = ref.watch(languageProvider);
     return Container(
       padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(
@@ -610,32 +611,26 @@ class AppLanguageToggle extends ConsumerWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (final (code, _, english) in appLanguages)
-            Tooltip(
-              message: english.isEmpty ? 'English' : english,
-              child: InkWell(
-                key: ValueKey('language-toggle-$code'),
-                customBorder: const StadiumBorder(),
-                onTap: () => ref.read(localeProvider.notifier).select(code),
-                child: Container(
-                  constraints: const BoxConstraints(minWidth: 34),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: code == current ? AppColors.blue : null,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Text(
-                    _short[code]!,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: code == current
-                          ? Colors.white
-                          : AppColors.primaryText,
-                    ),
+          for (final code in ['en', language.preferred])
+            InkWell(
+              key: ValueKey('language-toggle-$code'),
+              customBorder: const StadiumBorder(),
+              onTap: () => ref.read(languageProvider.notifier).select(code),
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 36),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: code == language.current ? AppColors.blue : null,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Text(
+                  _short[code] ?? code.toUpperCase(),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: code == language.current
+                        ? Colors.white
+                        : AppColors.primaryText,
                   ),
                 ),
               ),

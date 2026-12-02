@@ -19,35 +19,60 @@ extension AppL10n on BuildContext {
       AppLocalizations.of(this) ?? lookupAppLocalizations(const Locale('en'));
 }
 
-/// The chosen app language, remembered on the device.
-final localeProvider = NotifierProvider<LocaleController, Locale>(
-  LocaleController.new,
+/// The language shown now, and the investor's preferred language besides
+/// English (offered next to EN in the quick toggle).
+class AppLanguage {
+  const AppLanguage({required this.current, required this.preferred});
+
+  final String current;
+  final String preferred;
+
+  Locale get locale => Locale(current);
+}
+
+final languageProvider = NotifierProvider<LanguageController, AppLanguage>(
+  LanguageController.new,
 );
 
-class LocaleController extends Notifier<Locale> {
-  static const _key = 'app_language';
+/// Current locale, for MaterialApp.
+final localeProvider = Provider<Locale>(
+  (ref) => ref.watch(languageProvider).locale,
+);
+
+/// Remembers the language choice on the device.
+class LanguageController extends Notifier<AppLanguage> {
+  static const _currentKey = 'app_language';
+  static const _preferredKey = 'preferred_language';
 
   @override
-  Locale build() {
+  AppLanguage build() {
     _restore();
-    return const Locale('en');
+    return const AppLanguage(current: 'en', preferred: 'hi');
   }
 
   Future<void> _restore() async {
     try {
-      final code = (await SharedPreferences.getInstance()).getString(_key);
-      if (ref.mounted && code != null && code != state.languageCode) {
-        state = Locale(code);
-      }
+      final prefs = await SharedPreferences.getInstance();
+      if (!ref.mounted) return;
+      state = AppLanguage(
+        current: prefs.getString(_currentKey) ?? state.current,
+        preferred: prefs.getString(_preferredKey) ?? state.preferred,
+      );
     } catch (_) {
-      // No saved choice (or storage unavailable): stay in English.
+      // No saved choice (or storage unavailable): keep the defaults.
     }
   }
 
+  /// Shows [code]; any language other than English becomes the preferred one.
   Future<void> select(String code) async {
-    state = Locale(code);
+    state = AppLanguage(
+      current: code,
+      preferred: code == 'en' ? state.preferred : code,
+    );
     try {
-      await (await SharedPreferences.getInstance()).setString(_key, code);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_currentKey, state.current);
+      await prefs.setString(_preferredKey, state.preferred);
     } catch (_) {
       // The choice still applies for this session.
     }

@@ -17,7 +17,7 @@ class LanguageScreen extends ConsumerStatefulWidget {
 }
 
 class _LanguageScreenState extends ConsumerState<LanguageScreen> {
-  late String _selected = ref.read(localeProvider).languageCode;
+  late String _selected = ref.read(languageProvider).current;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +32,7 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
             child: ElevatedButton(
               key: const ValueKey('language-apply'),
               onPressed: () async {
-                await ref.read(localeProvider.notifier).select(_selected);
+                await ref.read(languageProvider.notifier).select(_selected);
                 if (!context.mounted) return;
                 context.canPop()
                     ? context.pop()

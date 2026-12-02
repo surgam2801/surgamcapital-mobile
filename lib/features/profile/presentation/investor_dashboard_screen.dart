@@ -10,6 +10,7 @@ import '../../../core/widgets/app_shell.dart';
 import '../../../core/widgets/app_financial_widgets.dart';
 import '../../authentication/application/auth_state.dart';
 import '../../authentication/data/authentication_providers.dart';
+import '../../../l10n/l10n.dart';
 import '../../onboarding/data/onboarding_providers.dart';
 import '../../onboarding/domain/onboarding_application.dart';
 import '../../onboarding/presentation/onboarding_screen.dart';
@@ -86,6 +87,14 @@ class _InvestorDashboardScreenState
                     subtitle:
                         'Research and learning are available before investing services are enabled.',
                   ),
+                  AppLinkCard(
+                    key: const ValueKey('profile-language'),
+                    icon: Icons.translate_rounded,
+                    title: context.l10n.languageLink,
+                    subtitle: context.l10n.languageLinkSubtitle,
+                    onTap: () => context.push(AppRoutes.language),
+                  ),
+                  const SizedBox(height: 8),
                   for (final (icon, title, subtitle, route) in const [
                     (
                       Icons.bookmark_border_rounded,

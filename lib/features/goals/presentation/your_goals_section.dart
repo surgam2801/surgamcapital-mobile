@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../../authentication/application/auth_state.dart';
+import '../../../l10n/l10n.dart';
 import '../data/goal_repository.dart';
 import '../domain/investment_goal.dart';
 
@@ -27,11 +28,11 @@ class YourGoalsSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppSectionHeading(
-          title: 'Your goals',
+          title: context.l10n.yourGoals,
           trailing: showSeeAll
               ? TextButton(
                   onPressed: () => context.go(AppRoutes.calculators),
-                  child: const Text('See all'),
+                  child: Text(context.l10n.seeAll),
                 )
               : null,
         ),
@@ -64,9 +65,13 @@ class _GoalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final status = goal.onTrack
-        ? '${goal.targetYear} · on track'
-        : '${goal.targetYear} · add ${formatInr(goal.monthlyShortfall)}/mo';
+        ? l10n.goalOnTrack('${goal.targetYear}')
+        : l10n.goalAddPerMonth(
+            '${goal.targetYear}',
+            formatInr(goal.monthlyShortfall),
+          );
     return SizedBox(
       width: 178,
       child: Card(
@@ -106,8 +111,10 @@ class _GoalCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  '${(goal.progress * 100).round()}% of '
-                  '${formatInrShort(goal.targetAmount)}',
+                  l10n.goalProgress(
+                    (goal.progress * 100).round(),
+                    formatInrShort(goal.targetAmount),
+                  ),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],

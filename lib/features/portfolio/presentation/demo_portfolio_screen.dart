@@ -13,6 +13,7 @@ import '../../goals/presentation/your_goals_section.dart';
 import '../../invest/data/invest_repository.dart';
 import '../../invest/domain/invest_order.dart';
 import '../../invest/presentation/invest_screen.dart';
+import '../../../l10n/l10n.dart';
 import '../data/demo_portfolio_repository.dart';
 import '../domain/demo_portfolio.dart';
 import '../../../core/utils/formatters.dart';
@@ -57,9 +58,11 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Portfolio'),
+        title: Text(context.l10n.navPortfolio),
         actions: const [
           AppAuthActions(),
+          AppLanguageToggle(),
+          SizedBox(width: 8),
           _DemoHeaderBadge(),
           SizedBox(width: 12),
         ],
@@ -109,7 +112,7 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Good morning',
+                context.l10n.goodMorning,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               Text('Priya Nair', style: Theme.of(context).textTheme.titleLarge),
@@ -119,14 +122,14 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
         OutlinedButton(
           style: _compactButton,
           onPressed: () => _showSampleOnly(context, 'Tax reports'),
-          child: const Text('Tax'),
+          child: Text(context.l10n.tax),
         ),
         const SizedBox(width: 8),
         FilledButton(
           key: const ValueKey('portfolio-redeem'),
           style: _compactButton,
           onPressed: () => _redeem(holdings),
-          child: const Text('Redeem'),
+          child: Text(context.l10n.redeem),
         ),
       ],
     ),
@@ -144,7 +147,11 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
         for (final member in [null, ...DemoPortfolioRepository.members]) ...[
           AppPillTab(
             key: ValueKey('portfolio-member-${member ?? 'all'}'),
-            label: member ?? 'All goals',
+            label: switch (member) {
+              null => context.l10n.allGoals,
+              'Family' => context.l10n.family,
+              _ => member,
+            },
             selected: _member == member,
             onTap: () => setState(() => _member = member),
           ),
@@ -155,7 +162,7 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
   );
 
   Widget _assetMix(List<DemoAllocation> allocation) =>
-      _AllocationCard(allocation, title: 'Asset mix (sample)');
+      _AllocationCard(allocation, title: context.l10n.assetMixSample);
 
   /// Suggests a rebalance when equity is 5 or more points above the plan.
   List<Widget> _rebalanceBanner(List<DemoAllocation> allocation) {
@@ -181,12 +188,12 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
               child: Text.rich(
                 TextSpan(
                   children: [
-                    const TextSpan(
-                      text: 'Rebalance suggested. ',
-                      style: TextStyle(fontWeight: FontWeight.w700),
+                    TextSpan(
+                      text: '${context.l10n.rebalanceSuggested} ',
+                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     TextSpan(
-                      text: 'Equity is $gap% above your $equityTarget% target.',
+                      text: context.l10n.equityAboveTarget(gap, equityTarget),
                     ),
                   ],
                 ),
@@ -196,7 +203,7 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
             FilledButton(
               style: _compactButton,
               onPressed: () => context.push(AppRoutes.portfolioAllocation),
-              child: const Text('Review'),
+              child: Text(context.l10n.review),
             ),
           ],
         ),
@@ -211,10 +218,10 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AppSectionHeading(
-            title: 'Holdings',
+            title: context.l10n.holdings,
             trailing: TextButton(
               onPressed: () => context.push(AppRoutes.portfolioHoldings),
-              child: const Text('See all'),
+              child: Text(context.l10n.seeAll),
             ),
           ),
           AppRecordCard([
@@ -237,12 +244,12 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
   Widget _recordLinks() => Wrap(
     spacing: 4,
     children: [
-      for (final (label, route) in const [
-        ('Holdings', AppRoutes.portfolioHoldings),
-        ('SIPs', AppRoutes.portfolioSips),
-        ('Orders', AppRoutes.portfolioOrders),
-        ('Transactions', AppRoutes.portfolioTransactions),
-        ('Allocation', AppRoutes.portfolioAllocation),
+      for (final (label, route) in [
+        (context.l10n.holdings, AppRoutes.portfolioHoldings),
+        (context.l10n.sips, AppRoutes.portfolioSips),
+        (context.l10n.orders, AppRoutes.portfolioOrders),
+        (context.l10n.transactions, AppRoutes.portfolioTransactions),
+        (context.l10n.allocation, AppRoutes.portfolioAllocation),
       ])
         TextButton(onPressed: () => context.push(route), child: Text(label)),
     ],
@@ -300,7 +307,7 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Current value · SAMPLE DATA',
+                    context.l10n.currentValueSample,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       color: const Color(0xFFDCEDEA),
                     ),
@@ -330,14 +337,19 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
         Row(
           children: [
             Expanded(
-              child: _summaryMetric('Invested', formatInr(summary.invested)),
+              child: _summaryMetric(
+                context.l10n.invested,
+                formatInr(summary.invested),
+              ),
             ),
             const SizedBox(width: 8),
-            Expanded(child: _summaryMetric('Gain', formatInr(summary.gain))),
+            Expanded(
+              child: _summaryMetric(context.l10n.gain, formatInr(summary.gain)),
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: _summaryMetric(
-                'Monthly SIP',
+                context.l10n.monthlySip,
                 formatInr(monthlySipCommitment),
               ),
             ),
@@ -347,7 +359,7 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
         Text(
           'Updated ${summary.lastUpdated.day.toString().padLeft(2, '0')} '
           '${_month(summary.lastUpdated.month)} ${summary.lastUpdated.year}. '
-          '*XIRR is an illustrative demo assumption, not computed performance.',
+          '${context.l10n.xirrNote}',
           style: Theme.of(
             context,
           ).textTheme.bodySmall?.copyWith(color: const Color(0xFFDCE5EF)),
@@ -457,12 +469,12 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Your advisor: Rahul Kumar',
+                context.l10n.yourAdvisor('Rahul Kumar'),
                 style: Theme.of(context).textTheme.titleSmall,
               ),
               const SizedBox(height: 2),
               Text(
-                'Next review: 12 Dec',
+                context.l10n.nextReview('12 Dec'),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
@@ -471,7 +483,7 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
         const SizedBox(width: 8),
         IconButton.filled(
           key: const ValueKey('advisor-call'),
-          tooltip: 'Call your advisor',
+          tooltip: context.l10n.callAdvisor,
           style: IconButton.styleFrom(
             backgroundColor: AppColors.blue,
             foregroundColor: Colors.white,
@@ -483,7 +495,7 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
         const SizedBox(width: 8),
         IconButton.outlined(
           key: const ValueKey('advisor-message'),
-          tooltip: 'Message your advisor',
+          tooltip: context.l10n.messageAdvisor,
           style: IconButton.styleFrom(
             foregroundColor: AppColors.blue,
             side: const BorderSide(color: AppColors.blue),
@@ -680,7 +692,7 @@ class _DemoPortfolioFeatureScreenState
           Expanded(
             child: OutlinedButton(
               onPressed: () => _showDemoNotice(context, 'Redeem'),
-              child: const Text('Redeem'),
+              child: Text(context.l10n.redeem),
             ),
           ),
           const SizedBox(width: 12),
@@ -863,9 +875,15 @@ AppStatusBadge _statusBadge(String status) => AppStatusBadge(
 Widget _holdingRow(BuildContext context, DemoHolding holding) => AppRecordRow(
   title: holding.schemeName,
   subtitle: switch (_repository.activeSipFor(holding.schemeName)) {
-    final sip? =>
-      'SIP ${formatInr(sip.monthlyAmount)} · ${sip.status.toLowerCase()}',
-    null => 'No active SIP',
+    final sip? => context.l10n.sipWithStatus(
+      formatInr(sip.monthlyAmount),
+      switch (sip.status) {
+        'Active' => context.l10n.statusActive,
+        'Upcoming' => context.l10n.statusUpcoming,
+        _ => sip.status.toLowerCase(),
+      },
+    ),
+    null => context.l10n.noActiveSip,
   },
   amount: formatInr(holding.currentValue),
   below: Text(
@@ -993,9 +1011,9 @@ class _DemoDisclaimer extends StatelessWidget {
   const _DemoDisclaimer();
 
   @override
-  Widget build(BuildContext context) => const AppSourceNote(
-    source: 'Sample portfolio',
-    caption: 'Fictional records and values; no real orders are placed.',
+  Widget build(BuildContext context) => AppSourceNote(
+    source: context.l10n.samplePortfolio,
+    caption: context.l10n.samplePortfolioNote,
     tone: AppStatusTone.warning,
     compact: true,
   );

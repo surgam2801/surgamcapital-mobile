@@ -32,8 +32,13 @@ class SakhiMessage {
 /// Sakhi, the in-app assistant: answers quick questions and connects the
 /// investor with the Surgam Capital team.
 abstract interface class AssistantRepository {
-  /// Reply to [question]. [kycStatus] is a short status line for context.
-  Future<SakhiMessage> reply(String question, {String? kycStatus});
+  /// Reply to [question] in [language] ('en', 'hi', 'mr'). [kycStatus] is a
+  /// short status line for context.
+  Future<SakhiMessage> reply(
+    String question, {
+    String? kycStatus,
+    String language = 'en',
+  });
 
   /// Books a callback; returns the booking reference.
   Future<String> requestCallback({
@@ -56,7 +61,11 @@ class MockAssistantRepository implements AssistantRepository {
   var _bookings = 0;
 
   @override
-  Future<SakhiMessage> reply(String question, {String? kycStatus}) async {
+  Future<SakhiMessage> reply(
+    String question, {
+    String? kycStatus,
+    String language = 'en',
+  }) async {
     await Future<void>.delayed(const Duration(milliseconds: 300));
     final q = question.toLowerCase();
     // Match at the start of a word, so "hi" does not match "which".
@@ -199,12 +208,16 @@ class ApiAssistantRepository implements AssistantRepository {
   final Dio _dio;
 
   @override
-  Future<SakhiMessage> reply(String question, {String? kycStatus}) async {
+  Future<SakhiMessage> reply(
+    String question, {
+    String? kycStatus,
+    String language = 'en',
+  }) async {
     final data =
         await _send(
               () => _dio.post(
                 '/api/v1/assistant/messages',
-                data: {'text': question},
+                data: {'text': question, 'language': language},
               ),
             )
             as Map<String, dynamic>;

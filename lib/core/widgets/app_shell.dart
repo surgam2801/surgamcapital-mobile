@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../routing/app_routes.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import '../../l10n/l10n.dart';
 import '../../features/authentication/application/auth_state.dart';
 import 'app_brand.dart';
 
@@ -126,7 +127,24 @@ class AppAdaptiveBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tabs = ref.watch(authenticatedProvider) ? _signedInTabs : _publicTabs;
-    final destinations = [for (final tab in tabs) _destinations[tab]!];
+    final l10n = context.l10n;
+    final labels = {
+      AppTab.home: l10n.navHome,
+      AppTab.explore: l10n.navExplore,
+      AppTab.portfolio: l10n.navPortfolio,
+      AppTab.goals: l10n.navGoals,
+      AppTab.learn: l10n.navLearn,
+      AppTab.profile: l10n.navProfile,
+    };
+    final destinations = [
+      for (final tab in tabs)
+        NavigationDestination(
+          key: _destinations[tab]!.key,
+          icon: _destinations[tab]!.icon,
+          selectedIcon: _destinations[tab]!.selectedIcon,
+          label: labels[tab]!,
+        ),
+    ];
     final index = tabs.indexWhere((tab) => tab == selectedTab);
     final railIndex = index < 0 ? null : index;
 
@@ -556,15 +574,74 @@ class _SakhiButton extends StatelessWidget {
   const _SakhiButton();
 
   @override
-  Widget build(BuildContext context) => FloatingActionButton.extended(
-    key: const ValueKey('sakhi-button'),
-    heroTag: 'sakhi',
-    tooltip: 'Ask Sakhi, your Surgam Capital assistant',
-    backgroundColor: AppColors.blue,
-    foregroundColor: Colors.white,
-    extendedPadding: const EdgeInsets.symmetric(horizontal: 14),
-    onPressed: () => context.push(AppRoutes.assistant),
-    icon: const Icon(Icons.support_agent_rounded),
-    label: const Text('Sakhi'),
+  Widget build(BuildContext context) => Transform.scale(
+    // 80% of the standard button, anchored to the corner it sits in.
+    scale: .8,
+    alignment: Alignment.bottomRight,
+    child: FloatingActionButton.extended(
+      key: const ValueKey('sakhi-button'),
+      heroTag: 'sakhi',
+      tooltip: context.l10n.sakhiTooltip,
+      backgroundColor: AppColors.blue,
+      foregroundColor: Colors.white,
+      extendedPadding: const EdgeInsets.symmetric(horizontal: 14),
+      onPressed: () => context.push(AppRoutes.assistant),
+      icon: const Icon(Icons.support_agent_rounded),
+      label: Text(context.l10n.sakhiName),
+    ),
   );
+}
+
+/// Compact EN | हि | म switch for the app language.
+class AppLanguageToggle extends ConsumerWidget {
+  const AppLanguageToggle({super.key});
+
+  static const _short = {'en': 'EN', 'hi': 'हि', 'mr': 'म'};
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final current = ref.watch(localeProvider).languageCode;
+    return Container(
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (code, _, english) in appLanguages)
+            Tooltip(
+              message: english.isEmpty ? 'English' : english,
+              child: InkWell(
+                key: ValueKey('language-toggle-$code'),
+                customBorder: const StadiumBorder(),
+                onTap: () => ref.read(localeProvider.notifier).select(code),
+                child: Container(
+                  constraints: const BoxConstraints(minWidth: 34),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: code == current ? AppColors.blue : null,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Text(
+                    _short[code]!,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: code == current
+                          ? Colors.white
+                          : AppColors.primaryText,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }

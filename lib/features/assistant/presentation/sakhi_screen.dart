@@ -10,6 +10,7 @@ import '../../../core/widgets/app_shell.dart';
 import '../../authentication/application/auth_state.dart';
 import '../../onboarding/data/onboarding_providers.dart';
 import '../../onboarding/domain/onboarding_application.dart';
+import '../../../l10n/l10n.dart';
 import '../data/assistant_repository.dart';
 
 /// Sakhi: quick answers to common questions, plus a way to reach the
@@ -22,27 +23,20 @@ class SakhiScreen extends ConsumerStatefulWidget {
 }
 
 class _SakhiScreenState extends ConsumerState<SakhiScreen> {
-  static const _quickQuestions = [
-    'KYC status',
-    'How do I start a SIP?',
-    'Pause or stop a SIP',
-    'Redeem my money',
-    'NAV cut-off time',
-    'Tax statement',
-    'Charges',
+  /// Quick questions: translated label, and the topic sent to Sakhi.
+  List<(String, String)> _quickQuestions(AppLocalizations l10n) => [
+    (l10n.sakhiAskKyc, 'KYC status'),
+    (l10n.sakhiAskSip, 'How do I start a SIP?'),
+    (l10n.sakhiAskPause, 'Pause or stop a SIP'),
+    (l10n.sakhiAskRedeem, 'Redeem my money'),
+    (l10n.sakhiAskNav, 'NAV cut-off time'),
+    (l10n.sakhiAskTax, 'Tax statement'),
+    (l10n.sakhiAskCharges, 'Charges'),
   ];
 
   final _input = TextEditingController();
   final _scroll = ScrollController();
-  final _messages = <SakhiMessage>[
-    const SakhiMessage(
-      fromUser: false,
-      offerTeam: true,
-      text:
-          'Namaste, I’m Sakhi! Ask me a quick question, or talk to the '
-          'Surgam Capital team about investing.',
-    ),
-  ];
+  final _messages = <SakhiMessage>[];
   bool _typing = false;
 
   @override
@@ -65,7 +59,9 @@ class _SakhiScreenState extends ConsumerState<SakhiScreen> {
     });
   }
 
-  Future<void> _ask(String question) async {
+  /// Shows [question]; sends [topic] (the English quick-question topic)
+  /// when given, else the question itself.
+  Future<void> _ask(String question, {String? topic}) async {
     final text = question.trim();
     if (text.isEmpty || _typing) return;
     _input.clear();
@@ -75,7 +71,11 @@ class _SakhiScreenState extends ConsumerState<SakhiScreen> {
       _add(
         await ref
             .read(assistantRepositoryProvider)
-            .reply(text, kycStatus: await _kycLine()),
+            .reply(
+              topic ?? text,
+              kycStatus: await _kycLine(),
+              language: ref.read(localeProvider).languageCode,
+            ),
       );
     } on AppException catch (error) {
       _add(SakhiMessage(text: error.message, fromUser: false, offerTeam: true));
@@ -171,9 +171,9 @@ class _SakhiScreenState extends ConsumerState<SakhiScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Sakhi'),
+                Text(context.l10n.sakhiName),
                 Text(
-                  'Surgam Capital assistant',
+                  context.l10n.sakhiSubtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.bodySmall,
@@ -192,12 +192,19 @@ class _SakhiScreenState extends ConsumerState<SakhiScreen> {
               controller: _scroll,
               padding: const EdgeInsets.all(16),
               children: [
+                _bubble(
+                  SakhiMessage(
+                    fromUser: false,
+                    offerTeam: true,
+                    text: context.l10n.sakhiIntro,
+                  ),
+                ),
                 for (final message in _messages) _bubble(message),
                 if (_typing)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
-                      'Sakhi is typing…',
+                      context.l10n.sakhiTyping,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
@@ -210,11 +217,11 @@ class _SakhiScreenState extends ConsumerState<SakhiScreen> {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               children: [
-                for (final question in _quickQuestions) ...[
+                for (final (label, topic) in _quickQuestions(context.l10n)) ...[
                   AppPillTab(
-                    label: question,
+                    label: label,
                     selected: false,
-                    onTap: () => _ask(question),
+                    onTap: () => _ask(label, topic: topic),
                   ),
                   const SizedBox(width: 8),
                 ],
@@ -233,8 +240,8 @@ class _SakhiScreenState extends ConsumerState<SakhiScreen> {
                       controller: _input,
                       textInputAction: TextInputAction.send,
                       onSubmitted: _ask,
-                      decoration: const InputDecoration(
-                        hintText: 'Ask Sakhi a question',
+                      decoration: InputDecoration(
+                        hintText: context.l10n.sakhiHint,
                         isDense: true,
                       ),
                     ),
@@ -252,7 +259,7 @@ class _SakhiScreenState extends ConsumerState<SakhiScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
             child: Text(
-              'Sakhi shares general information, not investment advice.',
+              context.l10n.sakhiDisclaimer,
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ),
@@ -299,13 +306,13 @@ class _SakhiScreenState extends ConsumerState<SakhiScreen> {
                       key: const ValueKey('sakhi-callback'),
                       onPressed: _requestCallback,
                       icon: const Icon(Icons.call_outlined, size: 18),
-                      label: const Text('Request a callback'),
+                      label: Text(context.l10n.sakhiCallback),
                     ),
                     TextButton.icon(
                       key: const ValueKey('sakhi-advisor'),
                       onPressed: _chatWithAdvisor,
                       icon: const Icon(Icons.forum_outlined, size: 18),
-                      label: const Text('Chat with advisor'),
+                      label: Text(context.l10n.sakhiAdvisor),
                     ),
                   ],
                 ],
@@ -364,11 +371,14 @@ class _CallbackSheetState extends State<_CallbackSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Request a callback',
+          context.l10n.callbackTitle,
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: 12),
-        Text('About', style: Theme.of(context).textTheme.bodySmall),
+        Text(
+          context.l10n.callbackAbout,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
         const SizedBox(height: 4),
         Wrap(
           spacing: 8,
@@ -383,7 +393,10 @@ class _CallbackSheetState extends State<_CallbackSheet> {
           ],
         ),
         const SizedBox(height: 12),
-        Text('When', style: Theme.of(context).textTheme.bodySmall),
+        Text(
+          context.l10n.callbackWhen,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
         const SizedBox(height: 4),
         Wrap(
           spacing: 8,
@@ -408,7 +421,7 @@ class _CallbackSheetState extends State<_CallbackSheet> {
               LengthLimitingTextInputFormatter(10),
             ],
             decoration: InputDecoration(
-              labelText: 'Mobile number',
+              labelText: context.l10n.mobileNumber,
               prefixText: '+91 ',
               errorText: _error,
             ),
@@ -428,7 +441,7 @@ class _CallbackSheetState extends State<_CallbackSheet> {
               widget.askMobile ? '+91${_mobile.text}' : null,
             ));
           },
-          child: const Text('Book callback'),
+          child: Text(context.l10n.callbackBook),
         ),
       ],
     ),

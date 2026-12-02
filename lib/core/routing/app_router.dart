@@ -29,6 +29,7 @@ import '../../features/onboarding/data/onboarding_providers.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/portfolio/presentation/portfolio_screen.dart';
 import '../../features/profile/presentation/info_screen.dart';
+import '../../features/profile/presentation/language_screen.dart';
 import '../../features/registration/presentation/registration_screen.dart';
 import '../../features/profile/presentation/investor_dashboard_screen.dart';
 import 'app_routes.dart';
@@ -272,6 +273,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.watchlist,
         name: 'scheme-watchlist',
         builder: (_, _) => const WatchlistScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.language,
+        name: 'language',
+        builder: (_, _) => const LanguageScreen(),
       ),
       GoRoute(
         path: AppRoutes.assistant,

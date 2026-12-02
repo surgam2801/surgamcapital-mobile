@@ -8,6 +8,7 @@ import 'package:surgam_capital/app.dart';
 import 'package:surgam_capital/core/routing/app_router.dart';
 import 'package:surgam_capital/core/routing/app_routes.dart';
 import 'package:surgam_capital/features/assistant/data/assistant_repository.dart';
+import 'package:surgam_capital/l10n/l10n.dart';
 import 'package:surgam_capital/features/authentication/data/authentication_providers.dart';
 import 'package:surgam_capital/features/authentication/data/mock_authentication_repository.dart';
 import 'package:surgam_capital/features/authentication/data/token_storage.dart';
@@ -1443,6 +1444,53 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('progress-step-2')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('kyc-otp')), findsOneWidget);
+  });
+
+  testWidgets('app switches to Hindi and Marathi', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final container = ProviderContainer(
+      overrides: [
+        tokenStorageProvider.overrideWithValue(_TestTokenStorage()),
+        mutualFundRepositoryProvider.overrideWithValue(
+          AmfiSampleMutualFundRepository(),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    final router = container.read(appRouterProvider);
+    router.go(AppRoutes.language);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const SurgamCapitalApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Apply language'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('language-hi')));
+    await tester.tap(find.byKey(const ValueKey('language-apply')));
+    await tester.pumpAndSettle();
+    router.go(AppRoutes.explore);
+    await tester.pumpAndSettle();
+    expect(find.text('खोजें'), findsWidgets);
+    expect(find.text('सीखें'), findsOneWidget);
+    expect(find.text('सखी'), findsOneWidget);
+
+    // Quick toggle switches straight to Marathi.
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: Scaffold(body: AppLanguageToggle())),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('language-toggle-mr')));
+    await tester.pumpAndSettle();
+    expect(container.read(localeProvider).languageCode, 'mr');
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Sakhi answers quick questions and books a callback', (

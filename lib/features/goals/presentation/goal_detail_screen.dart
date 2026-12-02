@@ -8,6 +8,7 @@ import '../../../core/widgets/app_shell.dart';
 import '../../invest/data/invest_repository.dart';
 import '../../invest/domain/invest_order.dart';
 import '../../invest/presentation/invest_screen.dart';
+import '../../../l10n/l10n.dart';
 import '../data/goal_repository.dart';
 import '../domain/investment_goal.dart';
 
@@ -33,7 +34,7 @@ class GoalDetailScreen extends ConsumerWidget {
             ? Center(
                 child: goals.isLoading
                     ? const CircularProgressIndicator()
-                    : const Text('This goal could not be found.'),
+                    : Text(context.l10n.goalNotFound),
               )
             : _details(context, ref, goal),
       ),
@@ -41,13 +42,14 @@ class GoalDetailScreen extends ConsumerWidget {
   }
 
   Widget _details(BuildContext context, WidgetRef ref, InvestmentGoal goal) {
+    final l10n = context.l10n;
     final started = goal.monthlySip > 0;
     final (status, tone) = !started
-        ? ('SIP not started', AppStatusTone.warning)
+        ? (l10n.goalSipNotStarted, AppStatusTone.warning)
         : goal.onTrack
-        ? ('On track', AppStatusTone.success)
+        ? (l10n.goalStatusOnTrack, AppStatusTone.success)
         : (
-            'Behind by ${formatInr(goal.monthlyShortfall)}/mo',
+            l10n.goalBehindBy(formatInr(goal.monthlyShortfall)),
             AppStatusTone.warning,
           );
     final yearsLeft = goal.targetYear - DateTime.now().year;
@@ -55,9 +57,9 @@ class GoalDetailScreen extends ConsumerWidget {
       padding: const EdgeInsets.all(16),
       children: [
         AppSummaryStrip([
-          ('Target', formatInrShort(goal.targetAmount)),
-          ('Saved', formatInrShort(goal.savedAmount)),
-          ('Progress', '${(goal.progress * 100).round()}%'),
+          (l10n.goalTarget, formatInrShort(goal.targetAmount)),
+          (l10n.goalSaved, formatInrShort(goal.savedAmount)),
+          (l10n.goalProgressLabel, '${(goal.progress * 100).round()}%'),
         ]),
         const SizedBox(height: 12),
         Card(
@@ -70,8 +72,9 @@ class GoalDetailScreen extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'By ${goal.targetYear} · '
-                        '${yearsLeft <= 0 ? 'due now' : '$yearsLeft years left'}',
+                        yearsLeft <= 0
+                            ? l10n.goalDueNow('${goal.targetYear}')
+                            : l10n.goalByYear('${goal.targetYear}', yearsLeft),
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
                     ),
@@ -93,25 +96,32 @@ class GoalDetailScreen extends ConsumerWidget {
         const SizedBox(height: 12),
         AppRecordCard([
           AppFactRow(
-            'Monthly SIP',
-            started ? '${formatInr(goal.monthlySip)}/mo' : 'Not started',
+            l10n.monthlySip,
+            started
+                ? l10n.perMonth(formatInr(goal.monthlySip))
+                : l10n.goalNotStarted,
           ),
-          AppFactRow('SIP needed', '${formatInr(goal.requiredMonthlySip)}/mo'),
-          AppFactRow('Target amount', formatInr(goal.targetAmount)),
-          AppFactRow('Saved so far', formatInr(goal.savedAmount)),
+          AppFactRow(
+            l10n.goalSipNeeded,
+            l10n.perMonth(formatInr(goal.requiredMonthlySip)),
+          ),
+          AppFactRow(l10n.goalTargetAmount, formatInr(goal.targetAmount)),
+          AppFactRow(l10n.goalSavedSoFar, formatInr(goal.savedAmount)),
         ]),
         const SizedBox(height: 16),
-        const AppSectionHeading(title: 'Funds for this goal'),
+        AppSectionHeading(title: l10n.goalFunds),
         FutureBuilder<List<InvestLine>>(
           future: ref.read(investRepositoryProvider).goalPlan(goal.id),
           builder: (context, snapshot) => AppRecordCard([
             for (final line in snapshot.data ?? const <InvestLine>[])
               AppRecordRow(
                 title: line.schemeName,
-                subtitle:
-                    '${line.assetClass} · ${(line.share * 100).round()}% of SIP',
+                subtitle: l10n.goalShareOfSip(
+                  line.assetClass,
+                  (line.share * 100).round(),
+                ),
                 amount: started
-                    ? '${formatInr(goal.monthlySip * line.share)}/mo'
+                    ? l10n.perMonth(formatInr(goal.monthlySip * line.share))
                     : '—',
               ),
           ]),
@@ -121,38 +131,37 @@ class GoalDetailScreen extends ConsumerWidget {
   }
 
   /// Shown only when the goal needs more money each month.
-  Widget _investBar(
-    BuildContext context,
-    WidgetRef ref,
-    InvestmentGoal goal,
-  ) => SafeArea(
-    top: false,
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      child: ElevatedButton(
-        key: const ValueKey('goal-invest'),
-        onPressed: () async {
-          final lines = await ref
-              .read(investRepositoryProvider)
-              .goalPlan(goal.id);
-          if (!context.mounted) return;
-          await startInvesting(
-            context,
-            ref,
-            InvestRequest(
-              mode: InvestMode.sip,
-              lines: lines,
-              amount: goal.monthlyShortfall,
-              goalId: goal.id,
+  Widget _investBar(BuildContext context, WidgetRef ref, InvestmentGoal goal) =>
+      SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: ElevatedButton(
+            key: const ValueKey('goal-invest'),
+            onPressed: () async {
+              final lines = await ref
+                  .read(investRepositoryProvider)
+                  .goalPlan(goal.id);
+              if (!context.mounted) return;
+              await startInvesting(
+                context,
+                ref,
+                InvestRequest(
+                  mode: InvestMode.sip,
+                  lines: lines,
+                  amount: goal.monthlyShortfall,
+                  goalId: goal.id,
+                ),
+              );
+            },
+            child: Text(
+              goal.monthlySip > 0
+                  ? context.l10n.goalAddToStayOnTrack(
+                      formatInr(goal.monthlyShortfall),
+                    )
+                  : context.l10n.goalStartSip(formatInr(goal.monthlyShortfall)),
             ),
-          );
-        },
-        child: Text(
-          goal.monthlySip > 0
-              ? 'Add ${formatInr(goal.monthlyShortfall)}/mo to stay on track'
-              : 'Start SIP · ${formatInr(goal.monthlyShortfall)}/mo',
+          ),
         ),
-      ),
-    ),
-  );
+      );
 }

@@ -23,6 +23,7 @@ class AppRoutes {
   static const compareFunds = '/investor/compare';
   static const invest = '/investor/invest';
   static const assistant = '/assistant';
+  static const language = '/language';
   static const calculators = '/calculators';
   static const calculator = '/calculators';
   static const education = '/education';

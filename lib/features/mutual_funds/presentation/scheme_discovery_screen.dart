@@ -344,13 +344,10 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
                   ),
               ],
               child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12),
-                child: Row(
-                  children: [
-                    Icon(Icons.sort_rounded),
-                    SizedBox(width: 4),
-                    Text('Sort'),
-                  ],
+                padding: EdgeInsets.symmetric(horizontal: 4),
+                child: Chip(
+                  avatar: Icon(Icons.sort_rounded, size: 16),
+                  label: Text('Sort'),
                 ),
               ),
             ),
@@ -862,6 +859,8 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
                   const SizedBox(height: 16),
                   if (!isAmfiSampleMode) ...[
                     DropdownButtonFormField<String>(
+                      style: Theme.of(context).textTheme.bodyLarge,
+                      borderRadius: BorderRadius.circular(12),
                       initialValue: risk,
                       decoration: const InputDecoration(
                         labelText: 'Risk level',
@@ -923,6 +922,8 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
                       ),
                     ),
                   DropdownButtonFormField<String>(
+                    style: Theme.of(context).textTheme.bodyLarge,
+                    borderRadius: BorderRadius.circular(12),
                     initialValue: plan,
                     decoration: const InputDecoration(labelText: 'Plan'),
                     items: const [
@@ -938,6 +939,8 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
+                    style: Theme.of(context).textTheme.bodyLarge,
+                    borderRadius: BorderRadius.circular(12),
                     initialValue: option,
                     decoration: const InputDecoration(labelText: 'Option'),
                     items: const [
@@ -951,14 +954,18 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
                   const SizedBox(height: 20),
                   Row(
                     children: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(sheetContext, 'clear'),
-                        child: const Text('Clear filters'),
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => Navigator.pop(sheetContext, 'clear'),
+                          child: const Text('Clear filters'),
+                        ),
                       ),
-                      const Spacer(),
-                      FilledButton(
-                        onPressed: () => Navigator.pop(sheetContext, 'apply'),
-                        child: const Text('Apply filters'),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: () => Navigator.pop(sheetContext, 'apply'),
+                          child: const Text('Apply filters'),
+                        ),
                       ),
                     ],
                   ),

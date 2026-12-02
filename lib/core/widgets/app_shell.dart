@@ -570,24 +570,70 @@ class AppLinkCard extends StatelessWidget {
 }
 
 /// Floating "Sakhi" button shown above the bottom bar on main pages.
+/// Saffron-to-coral gradient used for Sakhi's button and avatar.
+const sakhiGradient = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [Color(0xFFFFB020), Color(0xFFFF6A3D)],
+);
+
+/// Sakhi's floating button: a saffron-to-coral chat bubble whose tail
+/// points to the corner it sits in.
 class _SakhiButton extends StatelessWidget {
   const _SakhiButton();
 
+  static const _shape = BorderRadius.only(
+    topLeft: Radius.circular(18),
+    topRight: Radius.circular(18),
+    bottomLeft: Radius.circular(18),
+    bottomRight: Radius.circular(4),
+  );
+
   @override
-  Widget build(BuildContext context) => Transform.scale(
-    // 80% of the standard button, anchored to the corner it sits in.
-    scale: .8,
-    alignment: Alignment.bottomRight,
-    child: FloatingActionButton.extended(
-      key: const ValueKey('sakhi-button'),
-      heroTag: 'sakhi',
-      tooltip: context.l10n.sakhiTooltip,
-      backgroundColor: AppColors.blue,
-      foregroundColor: Colors.white,
-      extendedPadding: const EdgeInsets.symmetric(horizontal: 14),
-      onPressed: () => context.push(AppRoutes.assistant),
-      icon: const Icon(Icons.support_agent_rounded),
-      label: Text(context.l10n.sakhiName),
+  Widget build(BuildContext context) => Tooltip(
+    message: context.l10n.sakhiTooltip,
+    child: DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: sakhiGradient,
+        borderRadius: _shape,
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x73FF6A3D),
+            blurRadius: 18,
+            offset: Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          key: const ValueKey('sakhi-button'),
+          borderRadius: _shape,
+          onTap: () => context.push(AppRoutes.assistant),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 9, 14, 9),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.chat_bubble_outline_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  context.l10n.sakhiName,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     ),
   );
 }

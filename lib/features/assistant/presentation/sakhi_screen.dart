@@ -160,11 +160,18 @@ class _SakhiScreenState extends ConsumerState<SakhiScreen> {
     appBar: AppBar(
       title: Row(
         children: [
-          const CircleAvatar(
-            radius: 16,
-            backgroundColor: AppColors.blue,
-            foregroundColor: Colors.white,
-            child: Icon(Icons.support_agent_rounded, size: 18),
+          Container(
+            width: 32,
+            height: 32,
+            decoration: const BoxDecoration(
+              gradient: sakhiGradient,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.chat_bubble_outline_rounded,
+              color: Colors.white,
+              size: 17,
+            ),
           ),
           const SizedBox(width: 10),
           Flexible(

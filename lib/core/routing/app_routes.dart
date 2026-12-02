@@ -22,6 +22,7 @@ class AppRoutes {
   static const watchlist = '/investor/watchlist';
   static const compareFunds = '/investor/compare';
   static const invest = '/investor/invest';
+  static const assistant = '/assistant';
   static const calculators = '/calculators';
   static const calculator = '/calculators';
   static const education = '/education';

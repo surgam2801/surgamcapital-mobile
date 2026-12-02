@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/assistant/presentation/sakhi_screen.dart';
 import '../../features/authentication/presentation/forgot_password_screen.dart';
 import '../../features/authentication/presentation/login_screen.dart';
 import '../../features/authentication/presentation/otp_screen.dart';
@@ -271,6 +272,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.watchlist,
         name: 'scheme-watchlist',
         builder: (_, _) => const WatchlistScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.assistant,
+        name: 'assistant',
+        builder: (_, _) => const SakhiScreen(),
       ),
       GoRoute(
         path: AppRoutes.invest,

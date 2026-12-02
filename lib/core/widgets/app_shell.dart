@@ -134,6 +134,16 @@ class AppAdaptiveBody extends ConsumerWidget {
       if (index != railIndex) context.go(_routes[tabs[index]]!);
     }
 
+    // Sakhi floats above the bottom bar on the main (tab) pages.
+    final body = selectedTab == null
+        ? child
+        : Stack(
+            children: [
+              child,
+              const Positioned(right: 16, bottom: 16, child: _SakhiButton()),
+            ],
+          );
+
     return LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth >= 900) {
@@ -167,10 +177,10 @@ class AppAdaptiveBody extends ConsumerWidget {
               const VerticalDivider(width: 1, thickness: 1),
               Expanded(
                 child: bottomAction == null
-                    ? child
+                    ? body
                     : Column(
                         children: [
-                          Expanded(child: child),
+                          Expanded(child: body),
                           bottomAction!,
                         ],
                       ),
@@ -180,7 +190,7 @@ class AppAdaptiveBody extends ConsumerWidget {
         }
         return Column(
           children: [
-            Expanded(child: child),
+            Expanded(child: body),
             ?bottomAction,
             if (railIndex != null)
               NavigationBar(
@@ -538,5 +548,23 @@ class AppLinkCard extends StatelessWidget {
       subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
       trailing: const Icon(Icons.chevron_right_rounded),
     ),
+  );
+}
+
+/// Floating "Sakhi" button shown above the bottom bar on main pages.
+class _SakhiButton extends StatelessWidget {
+  const _SakhiButton();
+
+  @override
+  Widget build(BuildContext context) => FloatingActionButton.extended(
+    key: const ValueKey('sakhi-button'),
+    heroTag: 'sakhi',
+    tooltip: 'Ask Sakhi, your Surgam Capital assistant',
+    backgroundColor: AppColors.navy,
+    foregroundColor: Colors.white,
+    extendedPadding: const EdgeInsets.symmetric(horizontal: 14),
+    onPressed: () => context.push(AppRoutes.assistant),
+    icon: const Icon(Icons.support_agent_rounded),
+    label: const Text('Sakhi'),
   );
 }

@@ -7,6 +7,7 @@ import 'package:surgam_capital/core/widgets/app_shell.dart';
 import 'package:surgam_capital/app.dart';
 import 'package:surgam_capital/core/routing/app_router.dart';
 import 'package:surgam_capital/core/routing/app_routes.dart';
+import 'package:surgam_capital/features/assistant/data/assistant_repository.dart';
 import 'package:surgam_capital/features/authentication/data/authentication_providers.dart';
 import 'package:surgam_capital/features/authentication/data/mock_authentication_repository.dart';
 import 'package:surgam_capital/features/authentication/data/token_storage.dart';
@@ -1442,6 +1443,77 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('progress-step-2')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('kyc-otp')), findsOneWidget);
+  });
+
+  testWidgets('Sakhi answers quick questions and books a callback', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final container = ProviderContainer(
+      overrides: [
+        tokenStorageProvider.overrideWithValue(_TestTokenStorage()),
+        mutualFundRepositoryProvider.overrideWithValue(
+          AmfiSampleMutualFundRepository(),
+        ),
+        assistantRepositoryProvider.overrideWithValue(
+          MockAssistantRepository(),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    final router = container.read(appRouterProvider);
+    router.go(AppRoutes.explore);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('sakhi-button')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('I’m Sakhi'), findsOneWidget);
+
+    // A quick-question chip, and a typed question.
+    await tester.tap(find.text('KYC status'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Sign in to see your KYC status.'),
+      findsOneWidget,
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('sakhi-input')),
+      'How do I redeem?',
+    );
+    await tester.tap(find.byKey(const ValueKey('sakhi-send')));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Tap Redeem on the Portfolio page'),
+      findsOneWidget,
+    );
+
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('sakhi-callback')).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('sakhi-callback')).first);
+    await tester.pumpAndSettle();
+    // Signed out: a valid mobile number is needed.
+    await tester.tap(find.byKey(const ValueKey('callback-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a valid 10-digit mobile number'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const ValueKey('callback-mobile')),
+      '9876543210',
+    );
+    await tester.tap(find.byKey(const ValueKey('callback-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Reference: SC-CB-1001'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('goal details show status; only goals behind offer to invest', (

@@ -154,59 +154,8 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
     ),
   );
 
-  Widget _assetMix(List<DemoAllocation> allocation) {
-    final total = allocation.fold<double>(0, (sum, item) => sum + item.value);
-    Color color(DemoAllocation item) =>
-        _chartColors[item.colorIndex % _chartColors.length];
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          children: [
-            SizedBox.square(
-              dimension: 96,
-              child: CustomPaint(
-                painter: _DonutPainter(
-                  values: [for (final item in allocation) item.value],
-                  colors: [for (final item in allocation) color(item)],
-                ),
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Asset mix (sample)',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 4),
-                  for (final item in allocation)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 2),
-                      child: Row(
-                        children: [
-                          Container(width: 10, height: 10, color: color(item)),
-                          const SizedBox(width: 8),
-                          Expanded(child: Text(item.name)),
-                          Text(
-                            total == 0
-                                ? '—'
-                                : '${(item.value / total * 100).round()}%',
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget _assetMix(List<DemoAllocation> allocation) =>
+      _AllocationCard(allocation, title: 'Asset mix (sample)');
 
   /// Suggests a rebalance when equity is 5 or more points above the plan.
   List<Widget> _rebalanceBanner(List<DemoAllocation> allocation) {
@@ -261,70 +210,25 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const AppSectionHeading(title: 'Holdings'),
-          Card(
-            child: Column(
-              children: [
-                for (final order in orders.reversed)
-                  ListTile(
-                    dense: true,
-                    title: Text(order.goalName ?? order.lines.first.schemeName),
-                    subtitle: Text(
-                      order.mode == InvestMode.sip
-                          ? 'New SIP ${formatInr(order.amount)}/mo · '
-                                'first debit ${formatDayMonth(order.firstDebit)}'
-                          : 'Lump sum ${formatInr(order.amount)}',
-                    ),
-                    trailing: const AppStatusBadge(
-                      label: 'Processing',
-                      tone: AppStatusTone.info,
-                    ),
-                  ),
-                for (final holding in holdings)
-                  ListTile(
-                    dense: true,
-                    onTap: () => context.push(
-                      '${AppRoutes.portfolioHolding}/${holding.id}',
-                    ),
-                    title: Text(
-                      holding.schemeName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-                    subtitle: Text(switch (_repository.activeSipFor(
-                      holding.schemeName,
-                    )) {
-                      final sip? =>
-                        'SIP ${formatInr(sip.monthlyAmount)} · '
-                            '${sip.status.toLowerCase()}',
-                      null => 'No active SIP',
-                    }),
-                    trailing: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          formatInr(holding.currentValue),
-                          style: Theme.of(context).textTheme.titleSmall,
-                        ),
-                        Text(
-                          '${holding.gain >= 0 ? '+' : ''}'
-                          '${holding.returnPercent.toStringAsFixed(1)}%',
-                          style: TextStyle(
-                            color: holding.gain >= 0
-                                ? AppColors.success
-                                : AppColors.error,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
+          AppSectionHeading(
+            title: 'Holdings',
+            trailing: TextButton(
+              onPressed: () => context.push(AppRoutes.portfolioHoldings),
+              child: const Text('See all'),
             ),
           ),
+          _RecordCard([
+            for (final order in orders.reversed)
+              _RecordRow(
+                title: order.goalName ?? order.lines.first.schemeName,
+                subtitle: order.mode == InvestMode.sip
+                    ? 'New SIP · first debit ${formatDayMonth(order.firstDebit)}'
+                    : 'Lump sum',
+                amount: formatInr(order.amount),
+                badge: _statusBadge('Processing'),
+              ),
+            for (final holding in holdings) _holdingRow(context, holding),
+          ]),
         ],
       );
     },
@@ -334,6 +238,7 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
     spacing: 4,
     children: [
       for (final (label, route) in const [
+        ('Holdings', AppRoutes.portfolioHoldings),
         ('SIPs', AppRoutes.portfolioSips),
         ('Orders', AppRoutes.portfolioOrders),
         ('Transactions', AppRoutes.portfolioTransactions),
@@ -592,6 +497,9 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
   );
 }
 
+/// Holdings, holding details, SIPs, orders, transactions and allocation.
+/// They share the portfolio page's building blocks: a summary strip, pill
+/// filters and compact record lists.
 class DemoPortfolioFeatureScreen extends StatefulWidget {
   const DemoPortfolioFeatureScreen({
     super.key,
@@ -609,12 +517,15 @@ class DemoPortfolioFeatureScreen extends StatefulWidget {
 
 class _DemoPortfolioFeatureScreenState
     extends State<DemoPortfolioFeatureScreen> {
+  String _filter = 'All';
   String _allocationBy = 'Asset class';
-  String _statusFilter = 'All';
+  bool _sortByReturn = false;
 
   @override
   Widget build(BuildContext context) {
-    final holding = _repository.holding(widget.schemeId ?? '');
+    final holding = widget.title == 'Holding details'
+        ? _repository.holding(widget.schemeId ?? '')
+        : null;
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.title),
@@ -626,133 +537,156 @@ class _DemoPortfolioFeatureScreenState
       ),
       body: AppAdaptiveBody(
         selectedTab: AppTab.portfolio,
-        child: SingleChildScrollView(
-          padding: EdgeInsets.all(
-            AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width) ? 16 : 20,
-          ),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 900),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AppPageHeader(
-                    eyebrow: 'Sample portfolio',
-                    title: widget.title,
-                    subtitle:
-                        'Fictional records only. No real investor data or orders.',
-                  ),
-                  if (widget.title == 'Holding details')
-                    _holdingDetails(context, holding)
-                  else if (widget.title == 'My SIPs')
-                    _sipList(context)
-                  else if (widget.title == 'Transaction history')
-                    _transactionList()
-                  else if (widget.title == 'Order history')
-                    _orderList()
-                  else
-                    _allocationDetails(),
-                  const SizedBox(height: 20),
-                  const _DemoDisclaimer(),
-                ],
-              ),
-            ),
-          ),
+        bottomAction: holding == null ? null : _holdingActions(holding),
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            ...switch (widget.title) {
+              'Holding details' => _holdingDetails(holding),
+              'My holdings' => _holdings(),
+              'My SIPs' => _sips(),
+              'Order history' => _orders(),
+              'Transaction history' => _transactions(),
+              _ => _allocation(),
+            },
+            const SizedBox(height: 12),
+            const _DemoDisclaimer(),
+          ],
         ),
       ),
     );
   }
 
-  Widget _holdingDetails(BuildContext context, DemoHolding? holding) {
+  Widget _filters(List<String> values) => _PillRow(
+    values: values,
+    selected: _filter,
+    onSelected: (value) => setState(() => _filter = value),
+  );
+
+  List<Widget> _holdings() {
+    final holdings =
+        _repository.holdings
+            .where((h) => _filter == 'All' || h.assetClass == _filter)
+            .toList()
+          ..sort(
+            (a, b) => _sortByReturn
+                ? b.returnPercent.compareTo(a.returnPercent)
+                : b.currentValue.compareTo(a.currentValue),
+          );
+    final summary = _repository.summaryOf(holdings);
+    return [
+      _SummaryStrip([
+        ('Current value', formatInr(summary.currentValue)),
+        ('Invested', formatInr(summary.invested)),
+        ('Gain', formatInr(summary.gain)),
+      ]),
+      const SizedBox(height: 12),
+      Row(
+        children: [
+          Expanded(child: _filters(const ['All', 'Equity', 'Debt', 'Hybrid'])),
+          TextButton.icon(
+            onPressed: () => setState(() => _sortByReturn = !_sortByReturn),
+            icon: const Icon(Icons.sort_rounded, size: 18),
+            label: Text(_sortByReturn ? 'Return' : 'Value'),
+          ),
+        ],
+      ),
+      const SizedBox(height: 8),
+      _RecordCard([
+        for (final holding in holdings) _holdingRow(context, holding),
+      ]),
+    ];
+  }
+
+  List<Widget> _holdingDetails(DemoHolding? holding) {
     if (holding == null) {
-      return const _DemoPanel(child: Text('This demo holding is unavailable.'));
+      return const [Text('This sample holding is not available.')];
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _DemoPanel(
+    return [
+      Text(holding.schemeName, style: Theme.of(context).textTheme.titleMedium),
+      Text(
+        '${holding.amcName} · ${holding.category}',
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+      const SizedBox(height: 12),
+      _SummaryStrip([
+        ('Current value', formatInr(holding.currentValue)),
+        ('Invested', formatInr(holding.invested)),
+        ('Return', _signedPercent(holding.returnPercent)),
+      ]),
+      const SizedBox(height: 12),
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                holding.schemeName,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 6),
-              Text('${holding.amcName} · ${holding.category}'),
-              const SizedBox(height: 16),
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                children: [
-                  _smallMetric(
-                    'Current value',
-                    formatInr(holding.currentValue),
-                  ),
-                  _smallMetric('Invested', formatInr(holding.invested)),
-                  _smallMetric('Gain', formatInr(holding.gain)),
-                  _smallMetric(
-                    'Return',
-                    '${holding.returnPercent.toStringAsFixed(2)}%',
-                  ),
-                  _smallMetric('Units', holding.units.toStringAsFixed(3)),
-                  _smallMetric(
-                    'Avg NAV',
-                    formatInr(holding.averagePurchaseNav),
-                  ),
-                  _smallMetric('Latest NAV', formatInr(holding.latestNav)),
-                  _smallMetric('XIRR*', '${holding.xirr.toStringAsFixed(1)}%'),
-                  _smallMetric('Folio', holding.folio),
-                  _smallMetric(
-                    'Plan / option',
-                    '${holding.plan} · ${holding.option}',
-                  ),
-                ],
+                'Value vs invested (sample)',
+                style: Theme.of(context).textTheme.titleSmall,
               ),
               const SizedBox(height: 8),
-              Text('Sample NAV date: ${holding.navDate}'),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        _DemoPanel(
-          title: 'Investment history',
-          child: Column(
-            children: [
-              _TransactionRow(
-                title: 'Initial investment (demo)',
-                subtitle: '2022-04-15 · Confirmed sample record',
-                amount: 'Illustrative cash flow',
-              ),
               SizedBox(
-                height: 190,
-                width: double.infinity,
+                height: 120,
                 child: CustomPaint(
                   painter: _PortfolioLinePainter([
-                    for (var index = 0; index <= 12; index++)
+                    for (var month = 0; month <= 12; month++)
                       DemoPerformancePoint(
-                        date: DateTime(2025, index + 1, 1),
-                        invested: holding.invested * (.2 + .8 * index / 12),
-                        value: holding.currentValue * (.18 + .82 * index / 12),
+                        date: DateTime(2025, month + 1, 1),
+                        invested: holding.invested * (.2 + .8 * month / 12),
+                        value: holding.currentValue * (.18 + .82 * month / 12),
                       ),
                   ]),
+                  child: const SizedBox.expand(),
                 ),
-              ),
-              _TransactionRow(
-                title: 'Recurring investment (demo)',
-                subtitle: 'Monthly installments · Sample history',
-                amount: 'Illustrative cash flow',
               ),
             ],
           ),
         ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: [
-            Consumer(
-              builder: (context, ref, _) => FilledButton.icon(
+      ),
+      const SizedBox(height: 12),
+      _RecordCard([
+        for (final (label, value) in [
+          ('Gain', formatInr(holding.gain)),
+          ('Units', holding.units.toStringAsFixed(3)),
+          ('Average NAV', '₹${holding.averagePurchaseNav.toStringAsFixed(2)}'),
+          (
+            'Latest NAV',
+            '₹${holding.latestNav.toStringAsFixed(2)} · ${holding.navDate}',
+          ),
+          ('XIRR (illustrative)', '${holding.xirr.toStringAsFixed(1)}%'),
+          ('Folio', holding.folio),
+          ('Plan · option', '${holding.plan} · ${holding.option}'),
+          (
+            'SIP',
+            switch (_repository.activeSipFor(holding.schemeName)) {
+              final sip? =>
+                '${formatInr(sip.monthlyAmount)} · ${sip.status.toLowerCase()}',
+              null => 'None',
+            },
+          ),
+        ])
+          _FactRow(label, value),
+      ]),
+    ];
+  }
+
+  Widget _holdingActions(DemoHolding holding) => SafeArea(
+    top: false,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: OutlinedButton(
+              onPressed: () => _showDemoNotice(context, 'Redeem'),
+              child: const Text('Redeem'),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Consumer(
+              builder: (context, ref, _) => ElevatedButton(
                 onPressed: () => startInvesting(
                   context,
                   ref,
@@ -764,265 +698,434 @@ class _DemoPortfolioFeatureScreenState
                     amount: 25000,
                   ),
                 ),
-                icon: const Icon(Icons.add_rounded),
-                label: const Text('Invest more'),
-              ),
-            ),
-            OutlinedButton.icon(
-              onPressed: () => _showDemoNotice(context, 'Redeem'),
-              icon: const Icon(Icons.south_west_rounded),
-              label: const Text('Redeem · demo'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Text(
-          '*Holding XIRR values are illustrative placeholders, not actual cash-flow calculations.',
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-      ],
-    );
-  }
-
-  Widget _sipList(BuildContext context) {
-    final sips = _repository.sips.where(
-      (sip) => _statusFilter == 'All' || sip.status == _statusFilter,
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _DemoPanel(
-          child: Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              _smallMetric(
-                'Monthly total',
-                formatInr(_repository.monthlySipCommitment),
-              ),
-              _smallMetric(
-                'Scheduled SIPs',
-                '${_repository.scheduledSipCount}',
-              ),
-              _smallMetric('All SIP records', '${_repository.sips.length}'),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        Wrap(
-          spacing: 8,
-          children: [
-            for (final status in const [
-              'All',
-              'Active',
-              'Upcoming',
-              'Paused',
-              'Completed',
-            ])
-              ChoiceChip(
-                label: Text(status),
-                selected: _statusFilter == status,
-                onSelected: (_) => setState(() => _statusFilter = status),
-              ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        for (final sip in sips)
-          _DemoPanel(
-            child: InkWell(
-              onTap: () => _showSipDetails(context, sip),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            sip.schemeName,
-                            style: Theme.of(context).textTheme.titleSmall,
-                          ),
-                        ),
-                        _StatusChip(sip.status),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '${formatInr(sip.monthlyAmount)} monthly · ${sip.sipDay}th of month',
-                    ),
-                    Text(
-                      'Started ${sip.startDate} · Next: ${sip.nextInstallment}',
-                    ),
-                    Text(
-                      '${sip.successfulInstallments}/${sip.installments} installments · ${sip.mandateStatus}',
-                    ),
-                    TextButton(
-                      onPressed: () => _showDemoNotice(context, 'Manage SIP'),
-                      child: const Text('Manage · demo only'),
-                    ),
-                  ],
-                ),
+                child: const Text('Invest more'),
               ),
             ),
           ),
-      ],
-    );
-  }
-
-  Widget _transactionList() => _DemoPanel(
-    title: 'Confirmed transaction examples',
-    child: Column(
-      children: [
-        for (final transaction in _repository.transactions)
-          _TransactionRow(
-            title: '${transaction.type} · ${transaction.schemeName}',
-            subtitle:
-                '${transaction.date} · ${transaction.units.toStringAsFixed(2)} units · ${transaction.status}',
-            amount: formatInr(transaction.amount),
-          ),
-      ],
-    ),
-  );
-
-  Widget _orderList() => _DemoPanel(
-    title: 'Order examples · kept separate from holdings',
-    child: Column(
-      children: [
-        for (final order in _repository.orders)
-          _TransactionRow(
-            title: '${order.type} · ${order.schemeName}',
-            subtitle: '${order.date} · ${order.status}',
-            amount: formatInr(order.amount),
-          ),
-      ],
-    ),
-  );
-
-  Widget _allocationDetails() {
-    final group = switch (_allocationBy) {
-      'Category' => 'Category',
-      'AMC' => 'AMC',
-      'Scheme' => 'Scheme',
-      _ => 'Asset class',
-    };
-    final items = _repository.allocation(group);
-    return Column(
-      children: [
-        _DemoPanel(
-          child: Wrap(
-            spacing: 8,
-            children: [
-              for (final mode in const [
-                'Asset class',
-                'Category',
-                'AMC',
-                'Scheme',
-              ])
-                ChoiceChip(
-                  label: Text(mode),
-                  selected: _allocationBy == mode,
-                  onSelected: (_) => setState(() => _allocationBy = mode),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        _DemoPanel(
-          title: 'Allocation by $group',
-          child: Column(
-            children: [
-              SizedBox(
-                height: 230,
-                child: CustomPaint(
-                  painter: _DonutPainter(
-                    values: [for (final item in items) item.value],
-                    colors: [
-                      for (final item in items)
-                        _chartColors[item.colorIndex % _chartColors.length],
-                    ],
-                  ),
-                  child: const SizedBox.expand(),
-                ),
-              ),
-              for (final item in items)
-                _AllocationRow(
-                  item: item,
-                  total: _repository.summary.currentValue,
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Future<void> _showSipDetails(
-    BuildContext context,
-    DemoSip sip,
-  ) => showModalBottomSheet<void>(
-    context: context,
-    showDragHandle: true,
-    builder: (context) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(sip.schemeName, style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 12),
-            Text(
-              '${formatInr(sip.monthlyAmount)} every month on the ${sip.sipDay}th',
-            ),
-            Text('Start date: ${sip.startDate}'),
-            Text('Next installment: ${sip.nextInstallment}'),
-            Text('Status: ${sip.status}'),
-            Text('Mandate: ${sip.mandateStatus}'),
-            const SizedBox(height: 12),
-            const _DemoDisclaimer(),
-          ],
-        ),
+        ],
       ),
     ),
   );
 
-  Widget _smallMetric(String label, String value) => SizedBox(
-    width: 145,
-    child: AppMetricTile(label: label, value: value),
+  List<Widget> _sips() {
+    final sips = _repository.sips
+        .where((sip) => _filter == 'All' || sip.status == _filter)
+        .toList();
+    return [
+      _SummaryStrip([
+        ('Monthly total', formatInr(_repository.monthlySipCommitment)),
+        ('Running', '${_repository.scheduledSipCount}'),
+        ('All SIPs', '${_repository.sips.length}'),
+      ]),
+      const SizedBox(height: 12),
+      _filters(const ['All', 'Active', 'Upcoming', 'Paused', 'Completed']),
+      const SizedBox(height: 8),
+      _RecordCard([
+        for (final sip in sips)
+          _RecordRow(
+            title: sip.schemeName,
+            subtitle:
+                '${_ordinal(sip.sipDay)} of month · next ${sip.nextInstallment} · '
+                '${sip.successfulInstallments}/${sip.installments} paid',
+            amount: '${formatInr(sip.monthlyAmount)}/mo',
+            badge: _statusBadge(sip.status),
+            onTap: () => _showSipDetails(sip),
+          ),
+      ]),
+    ];
+  }
+
+  List<Widget> _orders() => [
+    _filters(const ['All', 'Pending', 'Processing', 'Successful', 'Failed']),
+    const SizedBox(height: 8),
+    Consumer(
+      builder: (context, ref, _) {
+        final placed = _filter == 'All' || _filter == 'Processing'
+            ? ref.watch(placedOrdersProvider).value ?? const <PlacedOrder>[]
+            : const <PlacedOrder>[];
+        return _RecordCard([
+          for (final order in placed.reversed)
+            _RecordRow(
+              title: order.goalName ?? order.lines.first.schemeName,
+              subtitle:
+                  '${order.mode == InvestMode.sip ? 'SIP' : 'Lump sum'} · '
+                  '${order.reference}',
+              amount: formatInr(order.amount),
+              badge: _statusBadge('Processing'),
+            ),
+          for (final order in _repository.orders)
+            if (_filter == 'All' || order.status == _filter)
+              _RecordRow(
+                title: order.schemeName,
+                subtitle: '${order.type} · ${order.date}',
+                amount: formatInr(order.amount),
+                badge: _statusBadge(order.status),
+              ),
+        ]);
+      },
+    ),
+  ];
+
+  List<Widget> _transactions() {
+    final types = {for (final t in _repository.transactions) t.type};
+    return [
+      _filters(['All', ...types]),
+      const SizedBox(height: 8),
+      _RecordCard([
+        for (final transaction in _repository.transactions)
+          if (_filter == 'All' || transaction.type == _filter)
+            _RecordRow(
+              title: transaction.schemeName,
+              subtitle:
+                  '${transaction.type} · ${transaction.date} · '
+                  '${transaction.units.toStringAsFixed(2)} units',
+              amount: formatInr(transaction.amount),
+              badge: _statusBadge('Confirmed'),
+            ),
+      ]),
+    ];
+  }
+
+  List<Widget> _allocation() => [
+    _PillRow(
+      values: const ['Asset class', 'Category', 'AMC', 'Scheme'],
+      selected: _allocationBy,
+      onSelected: (value) => setState(() => _allocationBy = value),
+    ),
+    const SizedBox(height: 8),
+    _AllocationCard(
+      _repository.allocation(_allocationBy),
+      title: 'By ${_allocationBy.toLowerCase()} (sample)',
+      showAmounts: true,
+    ),
+  ];
+
+  Future<void> _showSipDetails(DemoSip sip) => showModalBottomSheet<void>(
+    context: context,
+    builder: (sheetContext) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              sip.schemeName,
+              style: Theme.of(sheetContext).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            for (final (label, value) in [
+              ('Amount', '${formatInr(sip.monthlyAmount)} every month'),
+              ('SIP date', '${_ordinal(sip.sipDay)} of month'),
+              ('Started', sip.startDate),
+              ('Next instalment', sip.nextInstallment),
+              ('Status', sip.status),
+              ('Mandate', sip.mandateStatus),
+            ])
+              _FactRow(label, value),
+            const SizedBox(height: 12),
+            OutlinedButton(
+              onPressed: () {
+                Navigator.pop(sheetContext);
+                _showDemoNotice(context, 'Pause or stop SIP');
+              },
+              child: const Text('Pause or stop SIP'),
+            ),
+          ],
+        ),
+      ),
+    ),
   );
 }
 
-class _DemoPanel extends StatelessWidget {
-  const _DemoPanel({required this.child, this.title});
+String _ordinal(int day) => switch (day) {
+  1 || 21 => '${day}st',
+  2 || 22 => '${day}nd',
+  3 || 23 => '${day}rd',
+  _ => '${day}th',
+};
 
-  final Widget child;
-  final String? title;
+String _signedPercent(double value) =>
+    '${value >= 0 ? '+' : ''}${value.toStringAsFixed(1)}%';
+
+AppStatusBadge _statusBadge(String status) => AppStatusBadge(
+  label: status.replaceAll(' (demo)', ''),
+  tone: switch (status.toLowerCase()) {
+    'active' || 'successful' || 'confirmed' => AppStatusTone.success,
+    'upcoming' || 'processing' || 'pending' => AppStatusTone.info,
+    'paused' => AppStatusTone.warning,
+    'failed' => AppStatusTone.error,
+    _ => AppStatusTone.neutral,
+  },
+);
+
+/// A holding as one compact row; opens the holding details.
+Widget _holdingRow(BuildContext context, DemoHolding holding) => _RecordRow(
+  title: holding.schemeName,
+  subtitle: switch (_repository.activeSipFor(holding.schemeName)) {
+    final sip? =>
+      'SIP ${formatInr(sip.monthlyAmount)} · ${sip.status.toLowerCase()}',
+    null => 'No active SIP',
+  },
+  amount: formatInr(holding.currentValue),
+  below: Text(
+    _signedPercent(holding.returnPercent),
+    style: TextStyle(
+      color: holding.gain >= 0 ? AppColors.success : AppColors.error,
+      fontSize: 12,
+      fontWeight: FontWeight.w700,
+    ),
+  ),
+  onTap: () => context.push('${AppRoutes.portfolioHolding}/${holding.id}'),
+);
+
+/// Horizontal row of pill filters.
+class _PillRow extends StatelessWidget {
+  const _PillRow({
+    required this.values,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final List<String> values;
+  final String selected;
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    child: Row(
+      children: [
+        for (final value in values) ...[
+          AppPillTab(
+            label: value,
+            selected: value == selected,
+            onTap: () => onSelected(value),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ],
+    ),
+  );
+}
+
+/// Two or three headline figures in one compact card.
+class _SummaryStrip extends StatelessWidget {
+  const _SummaryStrip(this.items);
+
+  final List<(String, String)> items;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        children: [
+          for (final (label, value) in items)
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: Theme.of(context).textTheme.bodySmall),
+                  Text(
+                    value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Rows in one card, separated by dividers.
+class _RecordCard extends StatelessWidget {
+  const _RecordCard(this.rows);
+
+  final List<Widget> rows;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: rows.isEmpty
+        ? const Padding(
+            padding: EdgeInsets.all(16),
+            child: Text('Nothing to show for this filter.'),
+          )
+        : Column(
+            children: [
+              for (final (index, row) in rows.indexed) ...[
+                if (index > 0) const Divider(height: 1, indent: 16),
+                row,
+              ],
+            ],
+          ),
+  );
+}
+
+/// One record: title and details on the left, amount and status on the right.
+class _RecordRow extends StatelessWidget {
+  const _RecordRow({
+    required this.title,
+    required this.subtitle,
+    required this.amount,
+    this.badge,
+    this.below,
+    this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final String amount;
+  final Widget? badge;
+  final Widget? below;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    dense: true,
+    onTap: onTap,
+    title: Text(
+      title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: Theme.of(context).textTheme.titleSmall,
+    ),
+    subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
+    trailing: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Text(amount, style: Theme.of(context).textTheme.titleSmall),
+        ?below,
+        if (badge != null) ...[const SizedBox(height: 2), badge!],
+      ],
+    ),
+  );
+}
+
+/// Label on the left, value on the right; used for facts lists.
+class _FactRow extends StatelessWidget {
+  const _FactRow(this.label, this.value);
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: const TextStyle(color: AppColors.secondaryText)),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Donut with a legend of shares (and amounts), as on the portfolio page.
+class _AllocationCard extends StatelessWidget {
+  const _AllocationCard(
+    this.items, {
+    required this.title,
+    this.showAmounts = false,
+  });
+
+  final List<DemoAllocation> items;
+  final String title;
+  final bool showAmounts;
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width);
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: EdgeInsets.all(isMobile ? 14 : 16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border.all(color: AppColors.border),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (title != null) ...[
-            Text(title!, style: Theme.of(context).textTheme.titleMedium),
-            SizedBox(height: isMobile ? 10 : 12),
+    final total = items.fold<double>(0, (sum, item) => sum + item.value);
+    Color color(DemoAllocation item) =>
+        _chartColors[item.colorIndex % _chartColors.length];
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox.square(
+              dimension: 96,
+              child: CustomPaint(
+                painter: _DonutPainter(
+                  values: [for (final item in items) item.value],
+                  colors: [for (final item in items) color(item)],
+                ),
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: Theme.of(context).textTheme.bodySmall),
+                  const SizedBox(height: 4),
+                  for (final item in items)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      child: Row(
+                        children: [
+                          Container(width: 10, height: 10, color: color(item)),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              item.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          if (showAmounts) ...[
+                            Text(
+                              formatInrShort(item.value),
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                            const SizedBox(width: 8),
+                          ],
+                          Text(
+                            total == 0
+                                ? '—'
+                                : '${(item.value / total * 100).round()}%',
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ],
-          child,
-        ],
+        ),
       ),
     );
   }
+}
+
+/// One-line reminder that every figure here is sample data.
+class _DemoDisclaimer extends StatelessWidget {
+  const _DemoDisclaimer();
+
+  @override
+  Widget build(BuildContext context) => const AppSourceNote(
+    source: 'Sample portfolio',
+    caption: 'Fictional records and values; no real orders are placed.',
+    tone: AppStatusTone.warning,
+    compact: true,
+  );
 }
 
 class _DemoHeaderBadge extends StatelessWidget {
@@ -1040,107 +1143,6 @@ class _DemoHeaderBadge extends StatelessWidget {
       style: TextStyle(color: Color(0xFF805400), fontWeight: FontWeight.w800),
     ),
   );
-}
-
-class _DemoDisclaimer extends StatelessWidget {
-  const _DemoDisclaimer();
-
-  @override
-  Widget build(BuildContext context) {
-    final isMobile = AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width);
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(isMobile ? 12 : 14),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFF8E8),
-        border: Border.all(color: const Color(0xFFF0D89C)),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Text(
-        'Sample portfolio only. All scheme names, folios, units, transactions, NAVs and returns shown here are fictional examples. Values are not connected to investor records or live market data. Sample actions never submit real investment orders.',
-        style: Theme.of(
-          context,
-        ).textTheme.bodySmall?.copyWith(height: isMobile ? 1.35 : 1.4),
-      ),
-    );
-  }
-}
-
-class _StatusChip extends StatelessWidget {
-  const _StatusChip(this.status);
-  final String status;
-
-  @override
-  Widget build(BuildContext context) => AppStatusBadge(
-    label: status,
-    tone: status == 'Active' || status == 'Upcoming'
-        ? AppStatusTone.success
-        : AppStatusTone.neutral,
-  );
-}
-
-class _TransactionRow extends StatelessWidget {
-  const _TransactionRow({
-    required this.title,
-    required this.subtitle,
-    required this.amount,
-  });
-
-  final String title;
-  final String subtitle;
-  final String amount;
-
-  @override
-  Widget build(BuildContext context) => ListTile(
-    contentPadding: EdgeInsets.zero,
-    title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
-    subtitle: Text(subtitle),
-    trailing: Text(amount, style: const TextStyle(fontWeight: FontWeight.w700)),
-  );
-}
-
-class _AllocationRow extends StatelessWidget {
-  const _AllocationRow({required this.item, required this.total});
-
-  final DemoAllocation item;
-  final double total;
-
-  @override
-  Widget build(BuildContext context) {
-    final percent = total == 0 ? 0 : item.value / total * 100;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
-        children: [
-          Container(
-            width: 10,
-            height: 10,
-            decoration: BoxDecoration(
-              color: _chartColors[item.colorIndex % _chartColors.length],
-              shape: BoxShape.circle,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              item.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          Text(formatInr(item.value)),
-          const SizedBox(width: 10),
-          SizedBox(
-            width: 52,
-            child: Text(
-              '${percent.toStringAsFixed(1)}%',
-              textAlign: TextAlign.end,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _PortfolioLinePainter extends CustomPainter {

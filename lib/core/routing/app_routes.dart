@@ -13,6 +13,7 @@ class AppRoutes {
   static const schemeDetail = '/investor/funds';
   static const portfolio = '/investor/portfolio';
   static const portfolioHolding = '/investor/portfolio/holding';
+  static const portfolioHoldings = '/investor/portfolio/holdings';
   static const portfolioSips = '/investor/portfolio/sips';
   static const portfolioTransactions = '/investor/portfolio/transactions';
   static const portfolioOrders = '/investor/portfolio/orders';

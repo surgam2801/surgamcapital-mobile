@@ -146,6 +146,24 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
+        path: AppRoutes.portfolioHoldings,
+        name: 'portfolio-holdings',
+        builder: (_, _) => const PortfolioFeatureScreen(
+          title: 'My holdings',
+          description:
+              'Holdings appear here once confirmed allotments are synchronized.',
+          icon: Icons.inventory_2_outlined,
+          contextLabel: 'No synchronized holdings.',
+          fields: [
+            'Scheme',
+            'Current value',
+            'Invested amount',
+            'Return',
+            'SIP status',
+          ],
+        ),
+      ),
+      GoRoute(
         path: AppRoutes.portfolioSips,
         name: 'investor-sips',
         builder: (_, _) => const PortfolioFeatureScreen(

@@ -1444,6 +1444,65 @@ void main() {
     expect(find.byKey(const ValueKey('kyc-otp')), findsOneWidget);
   });
 
+  testWidgets('portfolio sub-pages share one compact layout', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    Future<void> open(String title, {String? schemeId}) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            investRepositoryProvider.overrideWithValue(MockInvestRepository()),
+          ],
+          child: MaterialApp(
+            home: DemoPortfolioFeatureScreen(
+              key: ValueKey(title),
+              title: title,
+              schemeId: schemeId,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: title);
+    }
+
+    await open('My holdings');
+    expect(find.text('Current value'), findsOneWidget);
+    await tester.tap(find.text('Debt'));
+    await tester.pumpAndSettle();
+    expect(find.text('[DEMO] Willow Short Duration Fund'), findsOneWidget);
+    expect(find.text('[DEMO] Summit Large Cap Fund'), findsNothing);
+
+    await open('My SIPs');
+    await tester.ensureVisible(find.text('Paused').first);
+    await tester.tap(find.text('Paused').first);
+    await tester.pumpAndSettle();
+    expect(find.text('[DEMO] Harbor Mid Cap Fund'), findsOneWidget);
+    expect(find.text('[DEMO] Summit Large Cap Fund'), findsNothing);
+
+    await open('Order history');
+    await tester.ensureVisible(find.text('Failed').first);
+    await tester.tap(find.text('Failed').first);
+    await tester.pumpAndSettle();
+    expect(find.text('[DEMO] Willow Short Duration Fund'), findsOneWidget);
+
+    await open('Transaction history');
+    expect(find.text('All'), findsOneWidget);
+
+    await open('Portfolio allocation');
+    await tester.ensureVisible(find.text('AMC'));
+    await tester.tap(find.text('AMC'));
+    await tester.pumpAndSettle();
+    expect(find.text('By amc (sample)'), findsOneWidget);
+
+    await open('Holding details', schemeId: 'demo-large-cap');
+    expect(find.text('Invest more'), findsOneWidget);
+    expect(find.text('Redeem'), findsOneWidget);
+    expect(find.text('Folio'), findsOneWidget);
+  });
+
   testWidgets('mock test panel sets any KYC status in one tap', (tester) async {
     await tester.pumpWidget(
       ProviderScope(

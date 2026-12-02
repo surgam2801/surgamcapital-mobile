@@ -259,7 +259,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ),
         if (_error != null) ...[
           const SizedBox(height: 12),
-          Text(_error!, style: const TextStyle(color: AppColors.error)),
+          Text(_error!, style: TextStyle(color: AppColors.error)),
         ],
         if (inProgress)
           TextButton(
@@ -431,11 +431,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Widget _selfieStep() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const Icon(
-        Icons.face_retouching_natural,
-        size: 48,
-        color: AppColors.blue,
-      ),
+      Icon(Icons.face_retouching_natural, size: 48, color: AppColors.blue),
       const SizedBox(height: 12),
       const Text(
         'Take a live selfie. It is matched with your Aadhaar photo. Face the '
@@ -539,10 +535,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       children: [
         SizedBox(
           width: 110,
-          child: Text(
-            label,
-            style: const TextStyle(color: AppColors.secondaryText),
-          ),
+          child: Text(label, style: TextStyle(color: AppColors.secondaryText)),
         ),
         Expanded(
           child: Text(

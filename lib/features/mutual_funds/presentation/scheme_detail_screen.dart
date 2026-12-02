@@ -123,7 +123,7 @@ class _SchemeDetailScreenState extends ConsumerState<SchemeDetailScreen> {
                   ? 'Remove from watchlist'
                   : 'Add to watchlist',
               style: IconButton.styleFrom(
-                side: const BorderSide(color: AppColors.border),
+                side: BorderSide(color: AppColors.border),
                 shape: const CircleBorder(),
               ),
               onPressed: scheme == null ? null : _toggleWatchlist,
@@ -331,9 +331,9 @@ class _SchemeDetailScreenState extends ConsumerState<SchemeDetailScreen> {
                   Wrap(
                     spacing: 10,
                     children: [
-                      const _Legend(color: AppColors.blue, label: 'Fund'),
+                      _Legend(color: AppColors.blue, label: 'Fund'),
                       if (history?.benchmark.isNotEmpty ?? false)
-                        const _Legend(
+                        _Legend(
                           color: AppColors.secondaryText,
                           label: 'Benchmark',
                         ),
@@ -353,7 +353,7 @@ class _SchemeDetailScreenState extends ConsumerState<SchemeDetailScreen> {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: AppColors.secondaryText)),
+        Text(label, style: TextStyle(color: AppColors.secondaryText)),
         const SizedBox(width: 16),
         Expanded(
           child: Text(

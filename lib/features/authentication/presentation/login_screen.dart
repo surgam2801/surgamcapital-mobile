@@ -65,7 +65,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       children: [
         Text('Welcome back', style: Theme.of(context).textTheme.headlineMedium),
         const SizedBox(height: 6),
-        const Text(
+        Text(
           'Sign in securely with your investor account.',
           style: TextStyle(color: AppColors.secondaryText),
         ),
@@ -110,7 +110,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
         ),
         if (_error != null) ...[
-          Text(_error!, style: const TextStyle(color: AppColors.error)),
+          Text(_error!, style: TextStyle(color: AppColors.error)),
           const SizedBox(height: 8),
         ],
         PrimaryButton(label: 'Sign in', loading: _loading, onPressed: _submit),

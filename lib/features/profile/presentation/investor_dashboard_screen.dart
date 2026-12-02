@@ -95,6 +95,14 @@ class _InvestorDashboardScreenState
                     onTap: () => context.push(AppRoutes.language),
                   ),
                   const SizedBox(height: 8),
+                  AppLinkCard(
+                    key: const ValueKey('profile-appearance'),
+                    icon: Icons.palette_outlined,
+                    title: context.l10n.appearanceLink,
+                    subtitle: context.l10n.appearanceLinkSubtitle,
+                    onTap: () => context.push(AppRoutes.appearance),
+                  ),
+                  const SizedBox(height: 8),
                   for (final (icon, title, subtitle, route) in const [
                     (
                       Icons.bookmark_border_rounded,
@@ -124,7 +132,7 @@ class _InvestorDashboardScreenState
                     const SizedBox(height: 8),
                   ],
                   SizedBox(height: isMobile ? 16 : 20),
-                  const Text(
+                  Text(
                     'Research information is not personalised investment advice. KYC and account activation require authorised verification.',
                     style: TextStyle(color: AppColors.secondaryText),
                   ),
@@ -167,7 +175,7 @@ class _InvestorDashboardScreenState
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
               foregroundColor: Colors.white,
-              side: const BorderSide(color: Color(0xFFB5D9CE)),
+              side: BorderSide(color: AppColors.heroAccent),
             ),
             onPressed: () => context.go(AppRoutes.explore),
             icon: const Icon(Icons.search_rounded),

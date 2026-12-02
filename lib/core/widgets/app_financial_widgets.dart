@@ -36,9 +36,9 @@ class AppSpotlightPanel extends StatelessWidget {
             : 24,
       ),
       decoration: BoxDecoration(
-        color: AppColors.navy,
+        color: AppColors.hero,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFF29435B)),
+        border: Border.all(color: Colors.white.withValues(alpha: .1)),
         boxShadow: const [
           BoxShadow(
             color: Color(0x14142B45),
@@ -69,7 +69,7 @@ class AppSpotlightPanel extends StatelessWidget {
                     Text(
                       eyebrow.toUpperCase(),
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: const Color(0xFFB5D9CE),
+                        color: AppColors.heroAccent,
                         letterSpacing: 1.1,
                         fontWeight: FontWeight.w700,
                       ),
@@ -96,9 +96,9 @@ class AppSpotlightPanel extends StatelessWidget {
                 SizedBox(height: isMobile ? 6 : 8),
                 Text(
                   description,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: const Color(0xFFD1DDE6),
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(color: AppColors.heroMuted),
                 ),
                 if (trailing != null) ...[
                   SizedBox(height: isMobile ? 12 : 16),
@@ -144,17 +144,15 @@ class AppMetricTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isMobile = AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width);
-    final background = accent ? AppColors.navy : AppColors.surface;
+    final background = accent ? AppColors.hero : AppColors.surface;
     final foreground = accent ? Colors.white : AppColors.navy;
-    final secondary = accent
-        ? const Color(0xFFCAD7E1)
-        : AppColors.secondaryText;
+    final secondary = accent ? AppColors.heroMuted : AppColors.secondaryText;
     return Container(
       padding: EdgeInsets.all(isMobile ? 14 : 16),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: accent ? AppColors.navy : AppColors.border),
+        border: Border.all(color: accent ? AppColors.hero : AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -437,7 +435,7 @@ class AppFactRow extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: AppColors.secondaryText)),
+        Text(label, style: TextStyle(color: AppColors.secondaryText)),
         const SizedBox(width: 16),
         Expanded(
           child: Text(

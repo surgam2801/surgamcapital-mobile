@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../data/mutual_fund_providers.dart';
 import '../domain/mutual_fund_scheme.dart';
@@ -85,8 +86,8 @@ class SchemeComparisonScreen extends ConsumerWidget {
       ),
       children: [
         if (schemes.any((scheme) => scheme.mockData))
-          const Card(
-            color: Color(0xFFFFF4DF),
+          Card(
+            color: AppColors.warningSurface,
             child: Padding(
               padding: EdgeInsets.all(12),
               child: Text(

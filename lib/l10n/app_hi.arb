@@ -84,5 +84,15 @@
   "languageNote": "मेनू, लक्ष्य और सहायक की भाषा बदलती है। स्कीम के नाम, NAV और कानूनी जोखिम चेतावनियाँ SEBI और AMC में दर्ज भाषा में ही रहती हैं।",
   "languageApply": "भाषा लागू करें",
   "languageLink": "भाषा",
-  "languageLinkSubtitle": "English, हिन्दी, मराठी"
+  "languageLinkSubtitle": "English, हिन्दी, मराठी",
+  "appearanceTitle": "रूप-रंग · Appearance",
+  "appearanceLink": "रूप-रंग",
+  "appearanceLinkSubtitle": "लाइट, डार्क, रोज़",
+  "appearanceIntro": "ऐप का रंग चुनें। यह तुरंत लागू होता है और इस फ़ोन पर याद रहता है।",
+  "themeLight": "लाइट",
+  "themeLightNote": "टील और नेवी, साफ़ हल्की पृष्ठभूमि।",
+  "themeDark": "डार्क",
+  "themeDarkNote": "रात में आँखों के लिए आरामदायक।",
+  "themeRose": "रोज़",
+  "themeRoseNote": "गुलाबी और बैंगनी रंग, हल्की ब्लश पृष्ठभूमि।"
 }

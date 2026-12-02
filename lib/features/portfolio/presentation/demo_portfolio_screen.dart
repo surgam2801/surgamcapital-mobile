@@ -19,7 +19,7 @@ import '../domain/demo_portfolio.dart';
 import '../../../core/utils/formatters.dart';
 
 const _repository = DemoPortfolioRepository();
-const _chartColors = [
+List<Color> get _chartColors => [
   AppColors.blue,
   AppColors.navy,
   Color(0xFF5EB49B),
@@ -290,8 +290,8 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
     key: const ValueKey('portfolio-summary-panel'),
     padding: EdgeInsets.all(_isMobile ? 16 : 20),
     decoration: BoxDecoration(
-      gradient: const LinearGradient(
-        colors: [Color(0xFF08796F), Color(0xFF066B63)],
+      gradient: LinearGradient(
+        colors: AppColors.heroGradient,
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ),
@@ -309,7 +309,7 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
                   Text(
                     context.l10n.currentValueSample,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: const Color(0xFFDCEDEA),
+                      color: AppColors.heroMuted,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -362,7 +362,7 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
           '${context.l10n.xirrNote}',
           style: Theme.of(
             context,
-          ).textTheme.bodySmall?.copyWith(color: const Color(0xFFDCE5EF)),
+          ).textTheme.bodySmall?.copyWith(color: AppColors.heroMuted),
         ),
       ],
     ),
@@ -383,7 +383,7 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
           overflow: TextOverflow.ellipsis,
           style: Theme.of(
             context,
-          ).textTheme.labelSmall?.copyWith(color: const Color(0xFFDCEDEA)),
+          ).textTheme.labelSmall?.copyWith(color: AppColors.heroMuted),
         ),
         SizedBox(height: _isMobile ? 3 : 4),
         FittedBox(
@@ -457,7 +457,7 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
     ),
     child: Row(
       children: [
-        const CircleAvatar(
+        CircleAvatar(
           radius: 24,
           backgroundColor: AppColors.surfaceRaised,
           foregroundColor: AppColors.blue,
@@ -486,7 +486,7 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
           tooltip: context.l10n.callAdvisor,
           style: IconButton.styleFrom(
             backgroundColor: AppColors.blue,
-            foregroundColor: Colors.white,
+            foregroundColor: AppColors.onBlue,
             shape: const CircleBorder(),
           ),
           onPressed: () => _showSampleOnly(context, 'Calling your advisor'),
@@ -498,7 +498,7 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
           tooltip: context.l10n.messageAdvisor,
           style: IconButton.styleFrom(
             foregroundColor: AppColors.blue,
-            side: const BorderSide(color: AppColors.blue),
+            side: BorderSide(color: AppColors.blue),
             shape: const CircleBorder(),
           ),
           onPressed: () => _showSampleOnly(context, 'Messaging your advisor'),
@@ -1026,12 +1026,12 @@ class _DemoHeaderBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
     decoration: BoxDecoration(
-      color: const Color(0xFFFFF1D6),
+      color: AppColors.warningSurface,
       borderRadius: BorderRadius.circular(99),
     ),
-    child: const Text(
+    child: Text(
       'SAMPLE',
-      style: TextStyle(color: Color(0xFF805400), fontWeight: FontWeight.w800),
+      style: TextStyle(color: AppColors.warning, fontWeight: FontWeight.w800),
     ),
   );
 }
@@ -1124,7 +1124,7 @@ class _DonutPainter extends CustomPainter {
       start += sweep;
     }
     final text = TextPainter(
-      text: const TextSpan(
+      text: TextSpan(
         text: 'DEMO',
         style: TextStyle(
           color: AppColors.navy,

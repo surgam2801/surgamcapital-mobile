@@ -177,7 +177,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
         ),
         if (_error != null) ...[
           SizedBox(height: isMobile ? 6 : 8),
-          Text(_error!, style: const TextStyle(color: AppColors.error)),
+          Text(_error!, style: TextStyle(color: AppColors.error)),
         ],
         SizedBox(height: isMobile ? 12 : 16),
         PrimaryButton(label: 'Verify', loading: _loading, onPressed: _verify),

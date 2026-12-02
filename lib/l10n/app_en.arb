@@ -42,12 +42,30 @@
   "assetMixSample": "Asset mix (sample)",
   "rebalanceSuggested": "Rebalance suggested.",
   "equityAboveTarget": "Equity is {gap}% above your {target}% target.",
-  "@equityAboveTarget": {"placeholders": {"gap": {"type": "int"}, "target": {"type": "int"}}},
+  "@equityAboveTarget": {
+    "placeholders": {
+      "gap": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
   "review": "Review",
   "holdings": "Holdings",
   "noActiveSip": "No active SIP",
   "sipWithStatus": "SIP {amount} · {status}",
-  "@sipWithStatus": {"placeholders": {"amount": {"type": "String"}, "status": {"type": "String"}}},
+  "@sipWithStatus": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "statusActive": "active",
   "statusUpcoming": "upcoming",
   "sips": "SIPs",
@@ -55,29 +73,86 @@
   "transactions": "Transactions",
   "allocation": "Allocation",
   "yourAdvisor": "Your advisor: {name}",
-  "@yourAdvisor": {"placeholders": {"name": {"type": "String"}}},
+  "@yourAdvisor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "nextReview": "Next review: {date}",
-  "@nextReview": {"placeholders": {"date": {"type": "String"}}},
+  "@nextReview": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "callAdvisor": "Call your advisor",
   "messageAdvisor": "Message your advisor",
   "samplePortfolio": "Sample portfolio",
   "samplePortfolioNote": "Fictional records and values; no real orders are placed.",
   "goalOnTrack": "{year} · on track",
-  "@goalOnTrack": {"placeholders": {"year": {"type": "String"}}},
+  "@goalOnTrack": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
   "goalAddPerMonth": "{year} · add {amount}/mo",
-  "@goalAddPerMonth": {"placeholders": {"year": {"type": "String"}, "amount": {"type": "String"}}},
+  "@goalAddPerMonth": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "goalProgress": "{percent}% of {target}",
-  "@goalProgress": {"placeholders": {"percent": {"type": "int"}, "target": {"type": "String"}}},
+  "@goalProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
   "goalTarget": "Target",
   "goalSaved": "Saved",
   "goalProgressLabel": "Progress",
   "goalByYear": "By {year} · {years} years left",
-  "@goalByYear": {"placeholders": {"year": {"type": "String"}, "years": {"type": "int"}}},
+  "@goalByYear": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      },
+      "years": {
+        "type": "int"
+      }
+    }
+  },
   "goalDueNow": "By {year} · due now",
-  "@goalDueNow": {"placeholders": {"year": {"type": "String"}}},
+  "@goalDueNow": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
   "goalStatusOnTrack": "On track",
   "goalBehindBy": "Behind by {amount}/mo",
-  "@goalBehindBy": {"placeholders": {"amount": {"type": "String"}}},
+  "@goalBehindBy": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "goalSipNotStarted": "SIP not started",
   "goalSipNeeded": "SIP needed",
   "goalTargetAmount": "Target amount",
@@ -85,18 +160,55 @@
   "goalNotStarted": "Not started",
   "goalFunds": "Funds for this goal",
   "goalShareOfSip": "{assetClass} · {percent}% of SIP",
-  "@goalShareOfSip": {"placeholders": {"assetClass": {"type": "String"}, "percent": {"type": "int"}}},
+  "@goalShareOfSip": {
+    "placeholders": {
+      "assetClass": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "goalAddToStayOnTrack": "Add {amount}/mo to stay on track",
-  "@goalAddToStayOnTrack": {"placeholders": {"amount": {"type": "String"}}},
+  "@goalAddToStayOnTrack": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "goalStartSip": "Start SIP · {amount}/mo",
-  "@goalStartSip": {"placeholders": {"amount": {"type": "String"}}},
+  "@goalStartSip": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "goalNotFound": "This goal could not be found.",
   "perMonth": "{amount}/mo",
-  "@perMonth": {"placeholders": {"amount": {"type": "String"}}},
+  "@perMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "languageTitle": "Language · भाषा",
   "languageIntro": "Choose how the app speaks to you. You can change this any time, and your advisor can see which language you prefer.",
   "languageNote": "Menus, goals and the assistant change language. Scheme names, NAV figures and legal risk warnings stay as filed with SEBI and AMCs.",
   "languageApply": "Apply language",
   "languageLink": "Language",
-  "languageLinkSubtitle": "English, हिन्दी, मराठी"
+  "languageLinkSubtitle": "English, हिन्दी, मराठी",
+  "appearanceTitle": "Appearance",
+  "appearanceLink": "Appearance",
+  "appearanceLinkSubtitle": "Light, Dark, Rose",
+  "appearanceIntro": "Choose how the app looks. It applies at once and is remembered on this phone.",
+  "themeLight": "Light",
+  "themeLightNote": "Teal and navy on a clean light background.",
+  "themeDark": "Dark",
+  "themeDarkNote": "Easier on the eyes at night.",
+  "themeRose": "Rose",
+  "themeRoseNote": "Rose and violet on a soft blush background."
 }

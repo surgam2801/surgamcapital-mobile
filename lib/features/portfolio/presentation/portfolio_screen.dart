@@ -386,9 +386,9 @@ class _PortfolioSummary extends StatelessWidget {
       AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width) ? 16 : 20,
     ),
     decoration: BoxDecoration(
-      color: AppColors.navy,
+      color: AppColors.hero,
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: const Color(0xFF29435B)),
+      border: Border.all(color: Colors.white.withValues(alpha: .1)),
       boxShadow: const [
         BoxShadow(
           color: Color(0x14142B45),
@@ -402,11 +402,11 @@ class _PortfolioSummary extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
                 'PORTFOLIO SUMMARY',
                 style: TextStyle(
-                  color: Color(0xFFB5D9CE),
+                  color: AppColors.heroAccent,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.1,
                 ),
@@ -583,7 +583,7 @@ class _PortfolioShortcut extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               Icons.arrow_forward_ios_rounded,
               size: 14,
               color: AppColors.secondaryText,

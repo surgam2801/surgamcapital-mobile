@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/widgets/app_action_tile.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../../mutual_funds/presentation/featured_mutual_funds_section.dart';
 
@@ -57,7 +58,7 @@ class ExploreHubScreen extends StatelessWidget {
                   ),
                   hintStyle: Theme.of(context).textTheme.bodyMedium,
                   filled: true,
-                  fillColor: Colors.white,
+                  fillColor: AppColors.surface,
                 ),
               ),
               const SizedBox(height: 20),

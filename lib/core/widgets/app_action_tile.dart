@@ -33,7 +33,7 @@ class AppActionTile extends StatelessWidget {
       shape: compact
           ? RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
-              side: const BorderSide(color: AppColors.border),
+              side: BorderSide(color: AppColors.border),
             )
           : null,
       child: InkWell(

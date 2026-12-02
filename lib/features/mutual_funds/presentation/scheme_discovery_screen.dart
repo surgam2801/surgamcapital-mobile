@@ -525,7 +525,7 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
               minHeight: 32 * _exploreScale,
             ),
             filled: true,
-            fillColor: Colors.white,
+            fillColor: AppColors.surface,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 10 * _exploreScale,
               vertical: 7 * _exploreScale,
@@ -1041,7 +1041,7 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
     VoidCallback? onPressed,
   }) {
     final children = <Widget>[
-      const Icon(Icons.search_off, size: 40, color: AppColors.secondaryText),
+      Icon(Icons.search_off, size: 40, color: AppColors.secondaryText),
       const SizedBox(height: 8),
       Text(message, textAlign: TextAlign.center),
     ];

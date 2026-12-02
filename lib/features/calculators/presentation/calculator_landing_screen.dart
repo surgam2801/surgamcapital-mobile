@@ -173,7 +173,7 @@ class _CalculatorTile extends StatelessWidget {
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 10),
-                    const Row(
+                    Row(
                       children: [
                         Text(
                           'Calculate',

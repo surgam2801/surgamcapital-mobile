@@ -5,7 +5,7 @@ import 'package:surgam_capital/core/theme/app_theme.dart';
 
 void main() {
   test('shared text roles follow the Goals-page typography palette', () {
-    final theme = AppTheme.light;
+    final theme = AppTheme.current;
     final textTheme = theme.textTheme;
 
     expect(textTheme.titleSmall?.fontSize, 14);

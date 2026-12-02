@@ -296,4 +296,35 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get languageLinkSubtitle => 'English, हिन्दी, मराठी';
+
+  @override
+  String get appearanceTitle => 'रंगरूप · Appearance';
+
+  @override
+  String get appearanceLink => 'रंगरूप';
+
+  @override
+  String get appearanceLinkSubtitle => 'लाइट, डार्क, रोझ';
+
+  @override
+  String get appearanceIntro =>
+      'ॲपचा रंग निवडा. तो लगेच लागू होतो आणि या फोनवर लक्षात राहतो.';
+
+  @override
+  String get themeLight => 'लाइट';
+
+  @override
+  String get themeLightNote => 'टील आणि नेव्ही, स्वच्छ हलकी पार्श्वभूमी.';
+
+  @override
+  String get themeDark => 'डार्क';
+
+  @override
+  String get themeDarkNote => 'रात्री डोळ्यांना आरामदायक.';
+
+  @override
+  String get themeRose => 'रोझ';
+
+  @override
+  String get themeRoseNote => 'गुलाबी आणि जांभळे रंग, हलकी ब्लश पार्श्वभूमी.';
 }

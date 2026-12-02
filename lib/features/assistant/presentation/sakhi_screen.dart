@@ -257,7 +257,7 @@ class _SakhiScreenState extends ConsumerState<SakhiScreen> {
                     key: const ValueKey('sakhi-send'),
                     tooltip: 'Send',
                     onPressed: () => _ask(_input.text),
-                    icon: const Icon(Icons.send_rounded, color: AppColors.blue),
+                    icon: Icon(Icons.send_rounded, color: AppColors.blue),
                   ),
                 ],
               ),
@@ -296,7 +296,7 @@ class _SakhiScreenState extends ConsumerState<SakhiScreen> {
               ),
               child: Text(
                 message.text,
-                style: TextStyle(color: user ? Colors.white : null),
+                style: TextStyle(color: user ? AppColors.onBlue : null),
               ),
             ),
             if (message.actions.isNotEmpty || message.offerTeam)

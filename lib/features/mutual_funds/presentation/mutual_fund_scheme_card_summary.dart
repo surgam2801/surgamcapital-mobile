@@ -100,7 +100,7 @@ class MutualFundSchemeCardSummary extends StatelessWidget {
       children: [
         TextSpan(
           text: '$label ',
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.secondaryText,
             fontSize: 11,
             height: 1,
@@ -108,7 +108,7 @@ class MutualFundSchemeCardSummary extends StatelessWidget {
         ),
         TextSpan(
           text: value,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.primaryText,
             fontSize: 11,
             height: 1,

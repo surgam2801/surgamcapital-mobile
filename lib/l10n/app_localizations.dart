@@ -609,6 +609,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'English, हिन्दी, मराठी'**
   String get languageLinkSubtitle;
+
+  /// No description provided for @appearanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearanceTitle;
+
+  /// No description provided for @appearanceLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearanceLink;
+
+  /// No description provided for @appearanceLinkSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Light, Dark, Rose'**
+  String get appearanceLinkSubtitle;
+
+  /// No description provided for @appearanceIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how the app looks. It applies at once and is remembered on this phone.'**
+  String get appearanceIntro;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeLightNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal and navy on a clean light background.'**
+  String get themeLightNote;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @themeDarkNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Easier on the eyes at night.'**
+  String get themeDarkNote;
+
+  /// No description provided for @themeRose.
+  ///
+  /// In en, this message translates to:
+  /// **'Rose'**
+  String get themeRose;
+
+  /// No description provided for @themeRoseNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Rose and violet on a soft blush background.'**
+  String get themeRoseNote;
 }
 
 class _AppLocalizationsDelegate

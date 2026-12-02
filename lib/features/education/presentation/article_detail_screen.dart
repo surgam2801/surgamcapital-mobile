@@ -74,11 +74,11 @@ class ArticleDetailScreen extends ConsumerWidget {
                 width: double.infinity,
                 padding: EdgeInsets.all(isMobile ? 12 : 16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFF7E7),
+                  color: AppColors.warningSurface,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFFE7C98C)),
+                  border: Border.all(color: AppColors.warningBorder),
                 ),
-                child: const Text(
+                child: Text(
                   'This article is educational only and does not provide personalized investment advice.',
                   style: TextStyle(color: AppColors.warning),
                 ),

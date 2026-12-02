@@ -176,7 +176,7 @@ class AppAdaptiveBody extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
                   child: constraints.maxWidth >= 1200
                       ? const AppBrand(compact: true)
-                      : const Icon(
+                      : Icon(
                           Icons.account_balance_rounded,
                           color: AppColors.navy,
                           size: 28,
@@ -444,9 +444,9 @@ class AppProgressSteps extends StatelessWidget {
                       radius: 13,
                       backgroundColor: step <= reached || completed
                           ? AppColors.blue
-                          : const Color(0xFFE7ECEC),
+                          : AppColors.track,
                       foregroundColor: step <= reached || completed
-                          ? Colors.white
+                          ? AppColors.onBlue
                           : AppColors.secondaryText,
                       child:
                           (step < reached || completed) && step != currentStep
@@ -529,7 +529,7 @@ class AppPillTab extends StatelessWidget {
               label,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
                 color: selected
-                    ? Colors.white
+                    ? AppColors.onBlue
                     : onTap == null
                     ? AppColors.secondaryText
                     : AppColors.primaryText,
@@ -675,7 +675,7 @@ class AppLanguageToggle extends ConsumerWidget {
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
                     color: code == language.current
-                        ? Colors.white
+                        ? AppColors.onBlue
                         : AppColors.primaryText,
                   ),
                 ),

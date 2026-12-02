@@ -66,7 +66,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           style: Theme.of(context).textTheme.headlineMedium,
         ),
         SizedBox(height: isMobile ? 6 : 8),
-        const Text(
+        Text(
           'Enter your username, registered mobile number or email.',
           style: TextStyle(color: AppColors.secondaryText),
         ),
@@ -80,7 +80,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         ),
         if (_submitted) ...[
           SizedBox(height: isMobile ? 10 : 12),
-          const Text(
+          Text(
             'If the account exists, password reset instructions have been sent.',
             style: TextStyle(color: AppColors.success),
           ),

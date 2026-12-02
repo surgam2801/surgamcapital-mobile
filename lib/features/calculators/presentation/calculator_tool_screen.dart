@@ -358,7 +358,7 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
         child: SliderTheme(
           data: SliderTheme.of(context).copyWith(
             activeTrackColor: AppColors.blue,
-            inactiveTrackColor: const Color(0xFFDCE9E7),
+            inactiveTrackColor: AppColors.track,
             thumbColor: AppColors.blue,
             overlayColor: AppColors.blue.withValues(alpha: .12),
             trackHeight: 4,
@@ -564,7 +564,7 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
               child: Text(
                 label,
                 style: compact
-                    ? const TextStyle(
+                    ? TextStyle(
                         color: AppColors.navy,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -590,7 +590,7 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
                   contentPadding: compact ? EdgeInsets.zero : null,
                 ),
                 style: compact
-                    ? const TextStyle(
+                    ? TextStyle(
                         color: AppColors.navy,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -709,8 +709,8 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
         Container(
           padding: EdgeInsets.all(isMobile ? 18 : 22),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [AppColors.navy, Color(0xFF1E5961)],
+            gradient: LinearGradient(
+              colors: [AppColors.hero, AppColors.heroGradient.last],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -722,7 +722,7 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
               Text(
                 primaryLabel.toUpperCase(),
                 style: TextStyle(
-                  color: const Color(0xFFB5D9CE),
+                  color: AppColors.heroAccent,
                   letterSpacing: 1,
                   fontWeight: FontWeight.w700,
                 ),
@@ -759,7 +759,7 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
               SizedBox(height: _verticalSpace(context, 8)),
               Text(
                 'Illustration for $years years at ${annualReturn.toStringAsFixed(1)}% assumed annual return',
-                style: TextStyle(color: const Color(0xFFE0EAF0)),
+                style: TextStyle(color: AppColors.heroMuted),
               ),
             ],
           ),
@@ -771,11 +771,7 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
           children: [
             _metric('Invested', formatInr(invested), AppColors.navy),
             _metric('Estimated gains', formatInr(gains), AppColors.blue),
-            _metric(
-              'Projected corpus',
-              formatInr(corpus),
-              const Color(0xFF526D82),
-            ),
+            _metric('Projected corpus', formatInr(corpus), AppColors.info),
           ],
         ),
         SizedBox(height: _verticalSpace(context, 14)),
@@ -791,7 +787,7 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
                     invested: invested,
                     returns: gains,
                   ),
-                  child: const Center(
+                  child: Center(
                     child: Text(
                       'ESTIMATE',
                       style: TextStyle(
@@ -1049,7 +1045,7 @@ class _ChartLegend extends StatelessWidget {
   const _ChartLegend();
 
   @override
-  Widget build(BuildContext context) => const Wrap(
+  Widget build(BuildContext context) => Wrap(
     spacing: 16,
     runSpacing: 8,
     children: [
@@ -1221,9 +1217,9 @@ class _ExactDisclaimer extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(isMobile ? 12 : 14),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF8E8),
+        color: AppColors.warningSurface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFF0D89C)),
+        border: Border.all(color: AppColors.warningBorder),
       ),
       child: Text(
         'These calculations are illustrative estimates based on the assumptions entered. Actual mutual fund returns are market-linked and may be higher or lower. Past performance does not guarantee future returns. Mutual fund investments are subject to market risks. Please read all scheme-related documents carefully.',

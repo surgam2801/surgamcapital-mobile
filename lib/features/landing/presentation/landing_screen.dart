@@ -207,7 +207,7 @@ class _HeroSection extends StatelessWidget {
       ),
       padding: EdgeInsets.all(isMobile ? 20 : 36),
       decoration: BoxDecoration(
-        color: AppColors.navy,
+        color: AppColors.hero,
         borderRadius: BorderRadius.circular(20),
       ),
       child: LayoutBuilder(
@@ -236,7 +236,7 @@ class _HeroSection extends StatelessWidget {
                 child: Text(
                   'Explore mutual funds, understand your options and take informed steps towards your financial goals with Surgam Capital.',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: const Color(0xFFDCE5EF),
+                    color: AppColors.heroMuted,
                     height: isMobile ? 1.4 : 1.6,
                   ),
                 ),
@@ -285,9 +285,7 @@ class _HeroSection extends StatelessWidget {
                                   context.push(AppRoutes.calculators),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: Colors.white,
-                                side: const BorderSide(
-                                  color: Color(0xFFB5D9CE),
-                                ),
+                                side: BorderSide(color: AppColors.heroAccent),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 8,
                                 ),
@@ -313,7 +311,7 @@ class _HeroSection extends StatelessWidget {
                   child: Container(
                     height: 250,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1D3A54),
+                      color: Colors.white.withValues(alpha: .06),
                       borderRadius: BorderRadius.circular(18),
                     ),
                     child: Stack(
@@ -347,7 +345,7 @@ class _HeroSection extends StatelessWidget {
                             Text(
                               'Clear information for every step.',
                               style: Theme.of(context).textTheme.bodyMedium
-                                  ?.copyWith(color: const Color(0xFFDCE5EF)),
+                                  ?.copyWith(color: AppColors.heroMuted),
                             ),
                           ],
                         ),
@@ -411,7 +409,7 @@ class _InfoCard extends StatelessWidget {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: AppColors.border),
       ),
       child: Padding(
         padding: EdgeInsets.all(isMobile ? 10 : 12),
@@ -464,7 +462,7 @@ class _RiskFooter extends StatelessWidget {
         isMobile ? 16 : 20,
         isMobile ? 16 : 20,
       ),
-      color: AppColors.navy,
+      color: AppColors.hero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -492,7 +490,7 @@ class _RiskFooter extends StatelessWidget {
             '© 2026 Surgam Capital',
             style: Theme.of(
               context,
-            ).textTheme.bodySmall?.copyWith(color: const Color(0xFFCBD5E1)),
+            ).textTheme.bodySmall?.copyWith(color: AppColors.heroMuted),
           ),
         ],
       ),

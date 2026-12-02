@@ -8,6 +8,8 @@ import 'package:surgam_capital/core/widgets/app_shell.dart';
 import 'package:surgam_capital/app.dart';
 import 'package:surgam_capital/core/routing/app_router.dart';
 import 'package:surgam_capital/core/routing/app_routes.dart';
+import 'package:surgam_capital/core/theme/app_colors.dart';
+import 'package:surgam_capital/core/theme/theme_choice.dart';
 import 'package:surgam_capital/features/assistant/data/assistant_repository.dart';
 import 'package:surgam_capital/l10n/l10n.dart';
 import 'package:surgam_capital/features/authentication/data/authentication_providers.dart';
@@ -1501,6 +1503,60 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('म'), findsOneWidget);
     expect(find.text('हि'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Appearance switches between Light, Dark and Rose', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(() => AppColors.palette = AppPalette.light);
+    final container = ProviderContainer(
+      overrides: [
+        tokenStorageProvider.overrideWithValue(_TestTokenStorage()),
+        mutualFundRepositoryProvider.overrideWithValue(
+          AmfiSampleMutualFundRepository(),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    final router = container.read(appRouterProvider);
+    router.go(AppRoutes.appearance);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const SurgamCapitalApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Color background() => tester
+        .widget<Material>(
+          find
+              .descendant(
+                of: find.byType(Scaffold).last,
+                matching: find.byType(Material),
+              )
+              .first,
+        )
+        .color!;
+    expect(background(), AppPalette.light.background);
+
+    await tester.tap(find.byKey(const ValueKey('theme-dark')));
+    await tester.pumpAndSettle();
+    expect(container.read(themeProvider), AppThemeChoice.dark);
+    expect(background(), AppPalette.dark.background);
+
+    await tester.tap(find.byKey(const ValueKey('theme-rose')));
+    await tester.pumpAndSettle();
+    expect(background(), AppPalette.rose.background);
+
+    // Other screens pick up the theme too.
+    router.go(AppRoutes.explore);
+    await tester.pumpAndSettle();
+    expect(background(), AppPalette.rose.background);
     expect(tester.takeException(), isNull);
   });
 

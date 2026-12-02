@@ -160,7 +160,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
               SizedBox(height: isMobile ? 18 : 24),
               if (_error != null) ...[
                 SizedBox(height: isMobile ? 10 : 12),
-                Text(_error!, style: const TextStyle(color: AppColors.error)),
+                Text(_error!, style: TextStyle(color: AppColors.error)),
               ],
               SizedBox(height: isMobile ? 12 : 16),
               PrimaryButton(

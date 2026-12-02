@@ -24,6 +24,7 @@ class AppRoutes {
   static const invest = '/investor/invest';
   static const assistant = '/assistant';
   static const language = '/language';
+  static const appearance = '/appearance';
   static const calculators = '/calculators';
   static const calculator = '/calculators';
   static const education = '/education';

@@ -98,7 +98,7 @@ class _FeaturedSchemeCard extends StatelessWidget {
     clipBehavior: Clip.antiAlias,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(12),
-      side: const BorderSide(color: AppColors.border),
+      side: BorderSide(color: AppColors.border),
     ),
     child: InkWell(
       onTap: () => context.push('${AppRoutes.schemeDetail}/${scheme.id}'),

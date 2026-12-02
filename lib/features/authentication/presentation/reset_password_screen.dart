@@ -83,7 +83,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
           ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
         ),
         SizedBox(height: isMobile ? 6 : 8),
-        const Text(
+        Text(
           'Enter the six-digit reset code sent to your registered mobile and set a new password.',
           style: TextStyle(color: AppColors.secondaryText),
         ),
@@ -112,7 +112,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
         ),
         if (_error != null) ...[
           SizedBox(height: isMobile ? 10 : 12),
-          Text(_error!, style: const TextStyle(color: AppColors.error)),
+          Text(_error!, style: TextStyle(color: AppColors.error)),
         ],
         SizedBox(height: isMobile ? 12 : 16),
         PrimaryButton(

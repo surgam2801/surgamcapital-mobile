@@ -296,4 +296,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageLinkSubtitle => 'English, हिन्दी, मराठी';
+
+  @override
+  String get appearanceTitle => 'Appearance';
+
+  @override
+  String get appearanceLink => 'Appearance';
+
+  @override
+  String get appearanceLinkSubtitle => 'Light, Dark, Rose';
+
+  @override
+  String get appearanceIntro =>
+      'Choose how the app looks. It applies at once and is remembered on this phone.';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeLightNote => 'Teal and navy on a clean light background.';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeDarkNote => 'Easier on the eyes at night.';
+
+  @override
+  String get themeRose => 'Rose';
+
+  @override
+  String get themeRoseNote => 'Rose and violet on a soft blush background.';
 }

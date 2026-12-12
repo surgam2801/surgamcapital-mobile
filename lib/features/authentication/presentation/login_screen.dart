@@ -59,74 +59,87 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final isMobile = AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width);
-    return AuthFormLayout(
-      formKey: _formKey,
-      onBack: () => context.pop(),
-      children: [
-        Text('Welcome back', style: Theme.of(context).textTheme.headlineMedium),
-        const SizedBox(height: 6),
-        Text(
-          'Sign in securely with your investor account.',
-          style: TextStyle(color: AppColors.secondaryText),
-        ),
-        SizedBox(height: isMobile ? 18 : 24),
-        TextFormField(
-          key: const Key('username-field'),
-          controller: _username,
-          decoration: const InputDecoration(
-            labelText: 'Username',
-            hintText: 'Enter your username',
+    return AutofillGroup(
+      child: AuthFormLayout(
+        formKey: _formKey,
+        onBack: () =>
+            context.canPop() ? context.pop() : context.go(AppRoutes.landing),
+        children: [
+          Text(
+            'Welcome back',
+            style: Theme.of(context).textTheme.headlineMedium,
           ),
-          validator: Validators.requiredUsername,
-          textInputAction: TextInputAction.next,
-        ),
-        SizedBox(height: isMobile ? 12 : 16),
-        TextFormField(
-          key: const Key('password-field'),
-          controller: _password,
-          obscureText: _obscure,
-          decoration: InputDecoration(
-            labelText: 'Password',
-            hintText: 'Enter your password',
-            suffixIcon: IconButton(
-              key: const Key('password-toggle'),
-              onPressed: () => setState(() => _obscure = !_obscure),
-              icon: Icon(
-                _obscure
-                    ? Icons.visibility_outlined
-                    : Icons.visibility_off_outlined,
+          const SizedBox(height: 6),
+          Text(
+            'Sign in with your username and password.',
+            style: TextStyle(color: AppColors.secondaryText),
+          ),
+          SizedBox(height: isMobile ? 18 : 24),
+          TextFormField(
+            key: const Key('username-field'),
+            controller: _username,
+            autofillHints: const [AutofillHints.username],
+            decoration: const InputDecoration(
+              labelText: 'Username',
+              hintText: 'Enter your username',
+            ),
+            validator: Validators.requiredUsername,
+            textInputAction: TextInputAction.next,
+          ),
+          SizedBox(height: isMobile ? 12 : 16),
+          TextFormField(
+            key: const Key('password-field'),
+            controller: _password,
+            obscureText: _obscure,
+            autofillHints: const [AutofillHints.password],
+            decoration: InputDecoration(
+              labelText: 'Password',
+              hintText: 'Enter your password',
+              suffixIcon: IconButton(
+                key: const Key('password-toggle'),
+                tooltip: _obscure ? 'Show password' : 'Hide password',
+                onPressed: () => setState(() => _obscure = !_obscure),
+                icon: Icon(
+                  _obscure
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                ),
               ),
             ),
+            validator: Validators.requiredPassword,
+            onFieldSubmitted: (_) => _submit(),
           ),
-          validator: Validators.requiredPassword,
-          onFieldSubmitted: (_) => _submit(),
-        ),
-        const SizedBox(height: 8),
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton(
-            onPressed: () => context.push(AppRoutes.forgotPassword),
-            child: const Text('Forgot password?'),
-          ),
-        ),
-        if (_error != null) ...[
-          Text(_error!, style: TextStyle(color: AppColors.error)),
           const SizedBox(height: 8),
-        ],
-        PrimaryButton(label: 'Sign in', loading: _loading, onPressed: _submit),
-        const SizedBox(height: 16),
-        Wrap(
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            const Text('New investor?'),
-            TextButton(
-              onPressed: () => context.push(AppRoutes.registration),
-              child: const Text('Create account'),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () => context.push(AppRoutes.forgotPassword),
+              child: const Text('Forgot password?'),
             ),
+          ),
+          if (_error != null) ...[
+            Text(_error!, style: TextStyle(color: AppColors.error)),
+            const SizedBox(height: 8),
           ],
-        ),
-      ],
+          PrimaryButton(
+            label: 'Sign in',
+            loading: _loading,
+            onPressed: _submit,
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              const Text('New investor?'),
+              TextButton(
+                onPressed: () => context.push(AppRoutes.registration),
+                child: const Text('Create account'),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

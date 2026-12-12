@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/pressable.dart';
 import '../data/mutual_fund_providers.dart';
 import '../domain/mutual_fund_scheme.dart';
 import 'mutual_fund_scheme_card_summary.dart';
@@ -48,12 +50,12 @@ class FeaturedMutualFundsSection extends ConsumerWidget {
               (scheme) => scheme.dataSource?.contains('AMFI') ?? false,
             );
             final note = hasDemoData
-                ? 'Illustrative sample values; these are not actual schemes.'
+                ? 'Illustrative sample values. These are not actual schemes.'
                 : capturedAmfi && hasMockStats
-                ? 'AMFI examples; card stats are mock preview values, not popularity-ranked or sponsored.'
+                ? 'Sample data from AMFI. Returns and fees are sample values. Not ranked or sponsored.'
                 : capturedAmfi
-                ? 'Captured AMFI examples; not popularity-ranked or sponsored.'
-                : 'Examples only; not popularity-ranked or sponsored.';
+                ? 'Sample data from AMFI. Not ranked or sponsored.'
+                : 'Examples only. Not ranked or sponsored.';
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -92,21 +94,23 @@ class _FeaturedSchemeCard extends StatelessWidget {
   final MutualFundScheme scheme;
 
   @override
-  Widget build(BuildContext context) => Card(
-    margin: EdgeInsets.zero,
-    elevation: 0,
-    clipBehavior: Clip.antiAlias,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
-      side: BorderSide(color: AppColors.border),
-    ),
-    child: InkWell(
-      onTap: () => context.push('${AppRoutes.schemeDetail}/${scheme.id}'),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: MutualFundSchemeCardSummary(scheme: scheme),
+  Widget build(BuildContext context) => Pressable(
+    child: Card(
+      margin: EdgeInsets.zero,
+      elevation: 0,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        side: BorderSide(color: AppColors.border),
+      ),
+      child: InkWell(
+        onTap: () => context.push('${AppRoutes.schemeDetail}/${scheme.id}'),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: MutualFundSchemeCardSummary(scheme: scheme),
+          ),
         ),
       ),
     ),

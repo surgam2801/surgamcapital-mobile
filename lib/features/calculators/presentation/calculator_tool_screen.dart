@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/app_haptics.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../domain/calculator_engine.dart';
 import '../../../core/errors/app_exception.dart';
@@ -86,12 +88,21 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
       ? value * .8
       : value;
 
+  String? _yearsError(double typed) =>
+      typed < 1 || typed > 50 ? 'Enter 1–50 years. Using $_yearValue.' : null;
+
+  String? _rateError(double typed) => typed < 0 || typed > 100
+      ? 'Enter 0–100%. Using ${_returnRate.round()}%.'
+      : null;
+
   int get _yearValue => _number(_years, 10).round().clamp(1, 50);
   double get _returnRate => _number(_rate, 12).clamp(0, 100);
   double get _investmentAmount => _number(_amount, 0).clamp(0, 1000000000);
 
   void _updateNumber(TextEditingController controller, double value) {
     final text = value.round().toString();
+    if (text == controller.text) return;
+    AppHaptics.select();
     controller.value = TextEditingValue(
       text: text,
       selection: TextSelection.collapsed(offset: text.length),
@@ -203,8 +214,8 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
           Expanded(
             child: OutlinedButton(
               key: const ValueKey('goal-ask-advisor'),
-              onPressed: () => context.go(AppRoutes.contact),
-              child: const Text('Ask my advisor'),
+              onPressed: () => context.push(AppRoutes.assistant),
+              child: const Text('Talk to our team'),
             ),
           ),
           const SizedBox(width: 12),
@@ -259,6 +270,7 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
             ),
           );
       ref.invalidate(goalsProvider);
+      AppHaptics.commit();
       messenger.showSnackBar(
         SnackBar(content: Text('${tool.title} added to your goals.')),
       );
@@ -267,8 +279,17 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
       messenger.showSnackBar(
         const SnackBar(content: Text('Check the values above and try again.')),
       );
-    } on AppException catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(error.message)));
+    } catch (error) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            friendlyError(
+              error,
+              "We couldn't save your goal. Please try again.",
+            ),
+          ),
+        ),
+      );
     }
   }
 
@@ -386,12 +407,14 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
                 suffix: ' years',
                 divisions: 49,
                 integer: true,
+                rangeError: _yearsError,
                 compact: true,
               ),
               _sliderInput(
                 context,
                 label: 'Expected annual return',
                 controller: _rate,
+                rangeError: _rateError,
                 min: 0,
                 max: 30,
                 suffix: '%',
@@ -469,11 +492,13 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
               suffix: ' years',
               divisions: 49,
               integer: true,
+              rangeError: _yearsError,
             ),
             _sliderInput(
               context,
               label: 'Expected annual return',
               controller: _rate,
+              rangeError: _rateError,
               min: 0,
               max: 30,
               suffix: '%',
@@ -550,8 +575,10 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
     bool integer = false,
     bool decimals = false,
     bool compact = false,
+    String? Function(double typed)? rangeError,
   }) {
     final value = (_number(controller, min).clamp(min, max)).toDouble();
+    final error = rangeError?.call(_number(controller, min));
     final shown = decimals
         ? value.toStringAsFixed(1)
         : value.round().toString();
@@ -601,6 +628,19 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
             ),
           ],
         ),
+        if (error != null)
+          Semantics(
+            liveRegion: true,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                error,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: AppColors.error),
+              ),
+            ),
+          ),
         if (compact)
           SizedBox(
             height: 30,
@@ -710,11 +750,11 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
           padding: EdgeInsets.all(isMobile ? 18 : 22),
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [AppColors.hero, AppColors.heroGradient.last],
+              colors: AppColors.heroGradient,
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -739,7 +779,7 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                   color: Colors.white,
                   height: isMobile ? 1.1 : null,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               if (goalProjection != null) ...[
@@ -770,7 +810,7 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
           runSpacing: 10,
           children: [
             _metric('Invested', formatInr(invested), AppColors.navy),
-            _metric('Estimated gains', formatInr(gains), AppColors.blue),
+            _metric('Estimated gains', formatInr(gains), AppColors.gain),
             _metric('Projected corpus', formatInr(corpus), AppColors.info),
           ],
         ),
@@ -792,8 +832,8 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
                       'ESTIMATE',
                       style: TextStyle(
                         color: AppColors.navy,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -908,7 +948,7 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
       ),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: accent.withValues(alpha: .18)),
       ),
       child: Column(
@@ -920,7 +960,7 @@ class _CalculatorToolScreenState extends State<CalculatorToolScreen> {
             value,
             style: TextStyle(
               color: accent,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               fontSize: 15,
             ),
           ),
@@ -963,7 +1003,7 @@ class _CalculatorPanel extends StatelessWidget {
         ),
     decoration: BoxDecoration(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
       border: Border.all(color: AppColors.border),
     ),
     child: Column(
@@ -1035,7 +1075,7 @@ class _ProjectionRow extends StatelessWidget {
 
   TextStyle? _style(BuildContext context) => header
       ? Theme.of(context).textTheme.labelSmall?.copyWith(
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w700,
           color: AppColors.secondaryText,
         )
       : Theme.of(context).textTheme.bodySmall;
@@ -1218,7 +1258,7 @@ class _ExactDisclaimer extends StatelessWidget {
       padding: EdgeInsets.all(isMobile ? 12 : 14),
       decoration: BoxDecoration(
         color: AppColors.warningSurface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.warningBorder),
       ),
       child: Text(

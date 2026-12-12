@@ -34,7 +34,24 @@ import '../../features/profile/presentation/language_screen.dart';
 import '../../features/registration/presentation/registration_screen.dart';
 import '../../features/profile/presentation/investor_dashboard_screen.dart';
 import 'app_routes.dart';
+import '../theme/app_motion.dart';
 import '../widgets/app_shell.dart';
+
+/// Tab destinations swap with a short cross-fade instead of a push, so the
+/// bottom bar feels like switching, not navigating. Pushed routes keep the
+/// platform transition (and the iOS back swipe).
+Page<void> _tabPage(GoRouterState state, Widget child) =>
+    CustomTransitionPage<void>(
+      key: state.pageKey,
+      name: state.name,
+      child: child,
+      transitionDuration: AppMotion.fast,
+      reverseTransitionDuration: AppMotion.fast,
+      transitionsBuilder: (context, animation, _, child) => FadeTransition(
+        opacity: CurvedAnimation(parent: animation, curve: AppMotion.easeOut),
+        child: child,
+      ),
+    );
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
@@ -46,6 +63,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           path == AppRoutes.dashboard ||
           path == AppRoutes.onboarding ||
           path == AppRoutes.watchlist ||
+          path == AppRoutes.invest ||
           path.startsWith(AppRoutes.portfolio);
       if (!isLanding && !isProtected) return null;
 
@@ -60,7 +78,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.landing,
         name: 'landing',
-        builder: (_, _) => const LandingScreen(),
+        pageBuilder: (_, state) => _tabPage(state, const LandingScreen()),
       ),
       GoRoute(
         path: AppRoutes.login,
@@ -108,12 +126,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.dashboard,
         name: 'investor-dashboard',
-        builder: (_, _) => const InvestorDashboardScreen(),
+        pageBuilder: (_, state) =>
+            _tabPage(state, const InvestorDashboardScreen()),
       ),
       GoRoute(
         path: AppRoutes.explore,
         name: 'explore',
-        builder: (_, _) => const ExploreHubScreen(),
+        pageBuilder: (_, state) => _tabPage(state, const ExploreHubScreen()),
       ),
       GoRoute(
         path: AppRoutes.onboarding,
@@ -123,7 +142,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.portfolio,
         name: 'investor-portfolio',
-        builder: (_, _) => const PortfolioScreen(),
+        pageBuilder: (_, state) => _tabPage(state, const PortfolioScreen()),
       ),
       GoRoute(
         path: '${AppRoutes.portfolioHolding}/:schemeId',
@@ -255,7 +274,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.calculators,
         name: 'calculators',
-        builder: (_, _) => const CalculatorLandingScreen(),
+        pageBuilder: (_, state) =>
+            _tabPage(state, const CalculatorLandingScreen()),
       ),
       GoRoute(
         path: '${AppRoutes.calculator}/:calculatorId',
@@ -305,7 +325,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.education,
         name: 'education',
-        builder: (_, _) => const EducationListingScreen(),
+        pageBuilder: (_, state) =>
+            _tabPage(state, const EducationListingScreen()),
       ),
       GoRoute(
         path: AppRoutes.article,
@@ -318,8 +339,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: 'about',
         builder: (_, _) => const InfoScreen(
           title: 'About Us',
+          // TODO(owner): replace with the approved company description.
           content:
-              'Surgam Capital is designed to help investors learn about mutual funds and navigate digital investment services with clarity.',
+              'Surgam Capital helps investors learn about mutual funds and invest in them online.',
         ),
       ),
       GoRoute(
@@ -327,7 +349,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: 'contact',
         builder: (_, _) => const InfoScreen(
           title: 'Contact Us',
-          content: 'Contact information will be added before public launch.',
+          // TODO(owner): add the support email, phone and office address.
+          content: 'Contact details will appear here.',
         ),
       ),
       GoRoute(
@@ -335,8 +358,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: 'privacy',
         builder: (_, _) => const InfoScreen(
           title: 'Privacy Policy',
-          content:
-              'This placeholder describes where the privacy policy will appear. Production release requires a reviewed policy covering data collection, retention and user rights.',
+          // TODO(owner): replace with the reviewed privacy policy.
+          content: 'The privacy policy will appear here.',
         ),
       ),
       GoRoute(
@@ -344,8 +367,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: 'terms',
         builder: (_, _) => const InfoScreen(
           title: 'Terms and Conditions',
-          content:
-              'This placeholder describes the terms of use for Surgam Capital. Final terms should be reviewed before public release.',
+          // TODO(owner): replace with the reviewed terms of use.
+          content: 'The terms of use will appear here.',
         ),
       ),
       GoRoute(
@@ -370,11 +393,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('The requested page could not be found.'),
+                const Text("We couldn't find that page."),
                 const SizedBox(height: 12),
                 ElevatedButton(
                   onPressed: () => context.go(AppRoutes.landing),
-                  child: const Text('Back to home'),
+                  child: const Text('Go to home'),
                 ),
               ],
             ),

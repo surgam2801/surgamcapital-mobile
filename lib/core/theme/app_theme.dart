@@ -1,7 +1,42 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
+import 'app_tokens.dart';
+
+/// Inter has no Devanagari glyphs, and Hindi and Marathi ship, so every
+/// style falls back to Noto Sans Devanagari.
+List<String> get _devanagariFallback => [
+  GoogleFonts.notoSansDevanagari().fontFamily!,
+];
+
+const _tabular = [FontFeature.tabularFigures()];
+
+/// Inter with the Devanagari fallback. Weights are capped at w700.
+TextStyle _inter({
+  double? fontSize,
+  double? height,
+  FontWeight? fontWeight,
+  Color? color,
+  double? letterSpacing,
+  bool tabular = false,
+}) =>
+    GoogleFonts.inter(
+      fontSize: fontSize,
+      height: height,
+      fontWeight: fontWeight,
+      color: color,
+      letterSpacing: letterSpacing,
+    ).copyWith(
+      fontFamilyFallback: _devanagariFallback,
+      fontFeatures: tabular ? _tabular : null,
+    );
+
+TextStyle? _withFallback(TextStyle? style) =>
+    style?.copyWith(fontFamilyFallback: _devanagariFallback);
 
 class AppTheme {
   static const mobileBreakpoint = 600.0;
@@ -46,6 +81,28 @@ class AppTheme {
   static ThemeData get current =>
       _themes.putIfAbsent(AppColors.palette, _create);
 
+  static bool get _isApple =>
+      defaultTargetPlatform == TargetPlatform.iOS ||
+      defaultTargetPlatform == TargetPlatform.macOS;
+
+  static TextTheme _fallbackTextTheme(TextTheme t) => t.copyWith(
+    displayLarge: _withFallback(t.displayLarge),
+    displayMedium: _withFallback(t.displayMedium),
+    displaySmall: _withFallback(t.displaySmall),
+    headlineLarge: _withFallback(t.headlineLarge),
+    headlineMedium: _withFallback(t.headlineMedium),
+    headlineSmall: _withFallback(t.headlineSmall),
+    titleLarge: _withFallback(t.titleLarge),
+    titleMedium: _withFallback(t.titleMedium),
+    titleSmall: _withFallback(t.titleSmall),
+    bodyLarge: _withFallback(t.bodyLarge),
+    bodyMedium: _withFallback(t.bodyMedium),
+    bodySmall: _withFallback(t.bodySmall),
+    labelLarge: _withFallback(t.labelLarge),
+    labelMedium: _withFallback(t.labelMedium),
+    labelSmall: _withFallback(t.labelSmall),
+  );
+
   static ThemeData _create() {
     final base = ThemeData(
       useMaterial3: true,
@@ -60,80 +117,105 @@ class AppTheme {
         error: AppColors.error,
       ),
       scaffoldBackgroundColor: AppColors.background,
-      textTheme: GoogleFonts.interTextTheme()
-          .apply(
-            bodyColor: AppColors.primaryText,
-            displayColor: AppColors.primaryText,
-          )
-          .copyWith(
-            headlineLarge: GoogleFonts.inter(
-              fontSize: 36,
-              height: 1.15,
-              fontWeight: FontWeight.w700,
-              color: AppColors.navy,
+      textTheme: _fallbackTextTheme(
+        GoogleFonts.interTextTheme()
+            .apply(
+              bodyColor: AppColors.primaryText,
+              displayColor: AppColors.primaryText,
+            )
+            .copyWith(
+              headlineLarge: _inter(
+                fontSize: 36,
+                height: 1.15,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.8,
+                color: AppColors.navy,
+              ),
+              headlineMedium: _inter(
+                fontSize: 30,
+                height: 1.2,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.6,
+                color: AppColors.navy,
+                tabular: true,
+              ),
+              headlineSmall: _inter(
+                fontSize: 24,
+                height: 1.25,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.4,
+                color: AppColors.navy,
+                tabular: true,
+              ),
+              titleLarge: _inter(
+                fontSize: 20,
+                height: 1.3,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.2,
+                color: AppColors.navy,
+                tabular: true,
+              ),
+              titleMedium: _inter(
+                fontSize: 16,
+                height: 1.4,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.1,
+                color: AppColors.navy,
+                tabular: true,
+              ),
+              titleSmall: _inter(
+                fontSize: 14,
+                height: 1.35,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.1,
+                color: AppColors.navy,
+              ),
+              bodyLarge: _inter(
+                fontSize: 16,
+                height: 1.55,
+                color: AppColors.primaryText,
+              ),
+              bodyMedium: _inter(
+                fontSize: 14,
+                height: 1.5,
+                color: AppColors.primaryText,
+                tabular: true,
+              ),
+              bodySmall: _inter(
+                fontSize: 12,
+                height: 1.45,
+                color: AppColors.secondaryText,
+              ),
+              labelLarge: _inter(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.primaryText,
+                tabular: true,
+              ),
+              labelMedium: _inter(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.primaryText,
+              ),
+              labelSmall: _inter(
+                fontSize: 12,
+                height: 1.35,
+                fontWeight: FontWeight.w500,
+                letterSpacing: 0.1,
+                color: AppColors.secondaryText,
+              ),
             ),
-            headlineMedium: GoogleFonts.inter(
-              fontSize: 30,
-              height: 1.2,
-              fontWeight: FontWeight.w700,
-              color: AppColors.navy,
-            ),
-            headlineSmall: GoogleFonts.inter(
-              fontSize: 24,
-              height: 1.25,
-              fontWeight: FontWeight.w700,
-              color: AppColors.navy,
-            ),
-            titleLarge: GoogleFonts.inter(
-              fontSize: 20,
-              height: 1.3,
-              fontWeight: FontWeight.w600,
-              color: AppColors.navy,
-            ),
-            titleMedium: GoogleFonts.inter(
-              fontSize: 16,
-              height: 1.4,
-              fontWeight: FontWeight.w600,
-              color: AppColors.navy,
-            ),
-            titleSmall: GoogleFonts.inter(
-              fontSize: 14,
-              height: 1.35,
-              fontWeight: FontWeight.w600,
-              color: AppColors.navy,
-            ),
-            bodyLarge: GoogleFonts.inter(
-              fontSize: 16,
-              height: 1.55,
-              color: AppColors.primaryText,
-            ),
-            bodyMedium: GoogleFonts.inter(
-              fontSize: 14,
-              height: 1.5,
-              color: AppColors.primaryText,
-            ),
-            bodySmall: GoogleFonts.inter(
-              fontSize: 12,
-              height: 1.45,
-              color: AppColors.secondaryText,
-            ),
-            labelLarge: GoogleFonts.inter(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: AppColors.primaryText,
-            ),
-            labelMedium: GoogleFonts.inter(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: AppColors.primaryText,
-            ),
-            labelSmall: GoogleFonts.inter(
-              fontSize: 12,
-              height: 1.35,
-              fontWeight: FontWeight.w500,
-              color: AppColors.secondaryText,
-            ),
-          ),
+      ),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
+        },
+      ),
+      splashFactory: _isApple
+          ? NoSplash.splashFactory
+          : InkSparkle.splashFactory,
     );
 
     return base.copyWith(
@@ -142,9 +224,13 @@ class AppTheme {
         foregroundColor: AppColors.primaryText,
         elevation: 0,
         centerTitle: false,
-        scrolledUnderElevation: 0,
+        scrolledUnderElevation: 0.5,
+        shadowColor: AppPalette.light.navy.withValues(alpha: .12),
         surfaceTintColor: Colors.transparent,
-        titleTextStyle: GoogleFonts.inter(
+        systemOverlayStyle: AppColors.palette.brightness == Brightness.dark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
+        titleTextStyle: _inter(
           color: AppColors.navy,
           fontSize: 18,
           fontWeight: FontWeight.w600,
@@ -158,23 +244,23 @@ class AppTheme {
           vertical: 16,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: BorderSide(color: AppColors.blue, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: BorderSide(color: AppColors.error),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: BorderSide(color: AppColors.error, width: 1.5),
         ),
       ),
@@ -184,12 +270,9 @@ class AppTheme {
           foregroundColor: AppColors.onBlue,
           minimumSize: const Size.fromHeight(48),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
           ),
-          textStyle: GoogleFonts.inter(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
+          textStyle: _inter(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -199,12 +282,9 @@ class AppTheme {
           minimumSize: const Size.fromHeight(48),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppRadius.md),
           ),
-          textStyle: GoogleFonts.inter(
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-          ),
+          textStyle: _inter(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
       listTileTheme: ListTileThemeData(
@@ -221,9 +301,9 @@ class AppTheme {
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
           foregroundColor: AppColors.navy,
-          minimumSize: const Size(44, 44),
+          minimumSize: const Size(48, 48),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
           ),
         ),
       ),
@@ -233,21 +313,15 @@ class AppTheme {
           minimumSize: const Size.fromHeight(48),
           side: BorderSide(color: AppColors.border),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
           ),
-          textStyle: GoogleFonts.inter(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
+          textStyle: _inter(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.blue,
-          textStyle: GoogleFonts.inter(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
+          textStyle: _inter(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
       popupMenuTheme: PopupMenuThemeData(
@@ -255,24 +329,26 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 4,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           side: BorderSide(color: AppColors.border),
         ),
         labelTextStyle: WidgetStatePropertyAll(
-          GoogleFonts.inter(fontSize: 14, color: AppColors.primaryText),
+          _inter(fontSize: 14, color: AppColors.primaryText),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.hero,
-        contentTextStyle: GoogleFonts.inter(fontSize: 14, color: Colors.white),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        contentTextStyle: _inter(fontSize: 14, color: Colors.white),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
       ),
       cardTheme: CardThemeData(
         color: AppColors.surface,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           side: BorderSide(color: AppColors.border),
         ),
         margin: EdgeInsets.zero,
@@ -284,9 +360,11 @@ class AppTheme {
         space: 1,
       ),
       chipTheme: base.chipTheme.copyWith(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+        ),
         side: BorderSide(color: AppColors.border),
-        labelStyle: GoogleFonts.inter(
+        labelStyle: _inter(
           fontSize: 12,
           fontWeight: FontWeight.w600,
           color: AppColors.navy,
@@ -299,7 +377,7 @@ class AppTheme {
         indicatorColor: AppColors.blue.withValues(alpha: .12),
         elevation: 0,
         labelTextStyle: WidgetStateProperty.resolveWith(
-          (states) => GoogleFonts.inter(
+          (states) => _inter(
             fontSize: 12,
             fontWeight: states.contains(WidgetState.selected)
                 ? FontWeight.w600
@@ -312,25 +390,27 @@ class AppTheme {
         indicatorColor: AppColors.blue.withValues(alpha: .12),
         selectedIconTheme: IconThemeData(color: AppColors.blue),
         unselectedIconTheme: IconThemeData(color: AppColors.secondaryText),
-        selectedLabelTextStyle: GoogleFonts.inter(
+        selectedLabelTextStyle: _inter(
           color: AppColors.navy,
           fontWeight: FontWeight.w600,
         ),
-        unselectedLabelTextStyle: GoogleFonts.inter(
-          color: AppColors.secondaryText,
-        ),
+        unselectedLabelTextStyle: _inter(color: AppColors.secondaryText),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: AppColors.surface,
         titleTextStyle: base.textTheme.titleLarge,
         contentTextStyle: base.textTheme.bodyMedium,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+        ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: AppColors.surface,
         showDragHandle: true,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadius.lg),
+          ),
         ),
       ),
     );

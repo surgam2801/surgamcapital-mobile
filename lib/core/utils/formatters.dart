@@ -46,7 +46,7 @@ String formatSignedInr(double value) {
 String formatSignedPct(double value, {int decimals = 1}) {
   if (!value.isFinite) return '—';
   final fixed = value.abs().toStringAsFixed(decimals);
-  if (double.parse(fixed) == 0) return '${fixed}%';
+  if (double.parse(fixed) == 0) return '$fixed%';
   return '${value > 0 ? '+' : '\u2212'}$fixed%';
 }
 

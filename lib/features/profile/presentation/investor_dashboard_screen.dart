@@ -1,8 +1,8 @@
+import 'package:flutter/cupertino.dart' show CupertinoDialogAction;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/errors/app_exception.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -27,15 +27,41 @@ class _InvestorDashboardScreenState
     extends ConsumerState<InvestorDashboardScreen> {
   bool _loggingOut = false;
 
+  Future<void> _confirmLogout() async {
+    final confirmed = await showAdaptiveDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog.adaptive(
+        title: const Text('Sign out?'),
+        content: const Text(
+          "You'll need your password or OTP to sign back in.",
+        ),
+        actions: [
+          _adaptiveAction(
+            dialogContext,
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          _adaptiveAction(
+            dialogContext,
+            key: const ValueKey('sign-out-confirm'),
+            destructive: true,
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Sign out'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) await _logout();
+  }
+
   Future<void> _logout() async {
     setState(() => _loggingOut = true);
     String? message;
     try {
       await ref.read(authenticationRepositoryProvider).logout();
-    } on AppException catch (error) {
-      message = error.message;
     } catch (_) {
-      message = 'You have been signed out on this device.';
+      // The server call failed, but the local session is cleared anyway.
+      message = 'Signed out on this device.';
     } finally {
       await ref.read(authenticatedProvider.notifier).clear();
       if (mounted) {
@@ -55,10 +81,11 @@ class _InvestorDashboardScreenState
     final isMobile = AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Investor home'),
+        title: const Text('Home', key: ValueKey('investor-home-title')),
         actions: [
           TextButton(
-            onPressed: _loggingOut ? null : _logout,
+            key: const ValueKey('sign-out'),
+            onPressed: _loggingOut ? null : _confirmLogout,
             child: Text(_loggingOut ? 'Signing out…' : 'Sign out'),
           ),
           const AppAuthActions(),
@@ -74,19 +101,9 @@ class _InvestorDashboardScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const AppPageHeader(
-                    eyebrow: 'Investor workspace',
-                    title: 'Welcome to your investor home',
-                    subtitle:
-                        'A clear place to continue onboarding, explore schemes and revisit your research.',
-                  ),
                   _kycCard(),
-                  SizedBox(height: isMobile ? 12 : 16),
-                  const AppSectionHeading(
-                    title: 'Explore your platform',
-                    subtitle:
-                        'Research and learning are available before investing services are enabled.',
-                  ),
+                  SizedBox(height: isMobile ? 20 : 24),
+                  const AppSectionHeading(title: 'Research and tools'),
                   AppLinkCard(
                     key: const ValueKey('profile-language'),
                     icon: Icons.translate_rounded,
@@ -107,19 +124,19 @@ class _InvestorDashboardScreenState
                     (
                       Icons.bookmark_border_rounded,
                       'Your watchlist',
-                      'Return to the schemes you have saved for research.',
+                      'Schemes you saved',
                       AppRoutes.watchlist,
                     ),
                     (
                       Icons.calculate_outlined,
                       'Plan an investment',
-                      'Use free calculators to explore goal and SIP projections.',
+                      'SIP, lump sum and goal calculators',
                       AppRoutes.calculators,
                     ),
                     (
                       Icons.menu_book_outlined,
                       'Learn the basics',
-                      'Build your understanding with plain-language education.',
+                      'Short guides to mutual funds',
                       AppRoutes.education,
                     ),
                   ]) ...[
@@ -134,7 +151,7 @@ class _InvestorDashboardScreenState
                   SizedBox(height: isMobile ? 16 : 20),
                   Text(
                     'Research information is not personalised investment advice. KYC and account activation require authorised verification.',
-                    style: TextStyle(color: AppColors.secondaryText),
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
               ),
@@ -147,8 +164,40 @@ class _InvestorDashboardScreenState
 
   /// Next step for the investor, driven by their KYC status.
   Widget _kycCard() {
-    final status =
-        ref.watch(kycApplicationProvider).value?.status ?? KycStatus.notStarted;
+    final application = ref.watch(kycApplicationProvider);
+    if (application.isLoading && !application.hasValue) {
+      return const _KycPlaceholder(
+        key: ValueKey('kyc-card-loading'),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            SizedBox(width: 12),
+            Expanded(child: Text('Checking your KYC status')),
+          ],
+        ),
+      );
+    }
+    if (application.hasError && !application.hasValue) {
+      return _KycPlaceholder(
+        key: const ValueKey('kyc-card-error'),
+        child: Row(
+          children: [
+            Icon(Icons.cloud_off_rounded, color: AppColors.secondaryText),
+            const SizedBox(width: 12),
+            const Expanded(child: Text("Couldn't check KYC status")),
+            TextButton(
+              onPressed: () => ref.invalidate(kycApplicationProvider),
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      );
+    }
+    final status = application.value?.status ?? KycStatus.notStarted;
     final (title, description) = kycStatusText(status);
     return AppSpotlightPanel(
       compact: true,
@@ -185,4 +234,50 @@ class _InvestorDashboardScreenState
       ),
     );
   }
+}
+
+/// Quiet stand-in for the KYC card while its status loads or fails, so the
+/// screen never claims a status it hasn't checked.
+class _KycPlaceholder extends StatelessWidget {
+  const _KycPlaceholder({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 72),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Align(alignment: Alignment.centerLeft, child: child),
+      ),
+    ),
+  );
+}
+
+/// A dialog action that looks native on each platform.
+Widget _adaptiveAction(
+  BuildContext context, {
+  Key? key,
+  required VoidCallback onPressed,
+  required Widget child,
+  bool destructive = false,
+}) {
+  final platform = Theme.of(context).platform;
+  if (platform == TargetPlatform.iOS || platform == TargetPlatform.macOS) {
+    return CupertinoDialogAction(
+      key: key,
+      onPressed: onPressed,
+      isDestructiveAction: destructive,
+      child: child,
+    );
+  }
+  return TextButton(
+    key: key,
+    onPressed: onPressed,
+    style: destructive
+        ? TextButton.styleFrom(foregroundColor: AppColors.error)
+        : null,
+    child: child,
+  );
 }

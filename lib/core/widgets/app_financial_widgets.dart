@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_tokens.dart';
+
+const _tabular = [FontFeature.tabularFigures()];
 
 class AppSpotlightPanel extends StatelessWidget {
   const AppSpotlightPanel({
@@ -27,25 +30,20 @@ class AppSpotlightPanel extends StatelessWidget {
     final showIllustration = !compact && !isMobile;
     return Container(
       padding: EdgeInsets.all(
-        isMobile
-            ? compact
-                  ? 14
-                  : 18
-            : compact
-            ? 18
-            : 24,
+        compact
+            ? AppSpace.lg
+            : isMobile
+            ? AppSpace.xl
+            : AppSpace.xxl,
       ),
       decoration: BoxDecoration(
-        color: AppColors.hero,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: .1)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x14142B45),
-            blurRadius: 22,
-            offset: Offset(0, 10),
-          ),
-        ],
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: AppColors.heroGradient,
+        ),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: Colors.white.withValues(alpha: .08)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -60,12 +58,12 @@ class AppSpotlightPanel extends StatelessWidget {
                       width: 28,
                       height: 28,
                       decoration: BoxDecoration(
-                        color: AppColors.teal.withValues(alpha: .18),
-                        borderRadius: BorderRadius.circular(9),
+                        color: AppColors.heroAccent.withValues(alpha: .18),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
                       ),
-                      child: Icon(icon, size: 16, color: AppColors.teal),
+                      child: Icon(icon, size: 16, color: AppColors.heroAccent),
                     ),
-                    const SizedBox(width: 9),
+                    const SizedBox(width: AppSpace.sm),
                     Text(
                       eyebrow.toUpperCase(),
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -76,24 +74,16 @@ class AppSpotlightPanel extends StatelessWidget {
                     ),
                   ],
                 ),
-                SizedBox(
-                  height: isMobile
-                      ? compact
-                            ? 10
-                            : 12
-                      : compact
-                      ? 12
-                      : 16,
-                ),
+                SizedBox(height: isMobile ? AppSpace.md : AppSpace.lg),
                 Text(
                   title,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     color: Colors.white,
                     fontSize: isMobile || compact ? 22 : 26,
-                    height: isMobile ? 1.2 : 1.2,
+                    height: 1.2,
                   ),
                 ),
-                SizedBox(height: isMobile ? 6 : 8),
+                const SizedBox(height: AppSpace.sm),
                 Text(
                   description,
                   style: Theme.of(
@@ -101,7 +91,7 @@ class AppSpotlightPanel extends StatelessWidget {
                   ).textTheme.bodyMedium?.copyWith(color: AppColors.heroMuted),
                 ),
                 if (trailing != null) ...[
-                  SizedBox(height: isMobile ? 12 : 16),
+                  SizedBox(height: isMobile ? AppSpace.md : AppSpace.lg),
                   trailing!,
                 ],
               ],
@@ -113,10 +103,10 @@ class AppSpotlightPanel extends StatelessWidget {
               width: 60,
               height: 60,
               decoration: BoxDecoration(
-                color: AppColors.teal.withValues(alpha: .14),
-                borderRadius: BorderRadius.circular(18),
+                color: AppColors.heroAccent.withValues(alpha: .14),
+                borderRadius: BorderRadius.circular(AppRadius.lg),
               ),
-              child: Icon(icon, color: AppColors.teal, size: 30),
+              child: Icon(icon, color: AppColors.heroAccent, size: 30),
             ),
           ],
         ],
@@ -148,10 +138,10 @@ class AppMetricTile extends StatelessWidget {
     final foreground = accent ? Colors.white : AppColors.navy;
     final secondary = accent ? AppColors.heroMuted : AppColors.secondaryText;
     return Container(
-      padding: EdgeInsets.all(isMobile ? 14 : 16),
+      padding: EdgeInsets.all(isMobile ? AppSpace.md : AppSpace.lg),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: accent ? AppColors.hero : AppColors.border),
       ),
       child: Column(
@@ -172,7 +162,12 @@ class AppMetricTile extends StatelessWidget {
                   ),
                 ),
               ),
-              if (icon != null) Icon(icon, size: 16, color: AppColors.teal),
+              if (icon != null)
+                Icon(
+                  icon,
+                  size: 16,
+                  color: accent ? AppColors.heroAccent : AppColors.blue,
+                ),
             ],
           ),
           SizedBox(height: isMobile ? 6 : 8),
@@ -183,7 +178,7 @@ class AppMetricTile extends StatelessWidget {
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
               color: foreground,
               fontWeight: FontWeight.w700,
-              fontFeatures: const [FontFeature.tabularFigures()],
+              fontFeatures: _tabular,
             ),
           ),
           if (caption != null) ...[
@@ -229,7 +224,7 @@ class AppStatusBadge extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 10, vertical: isMobile ? 5 : 6),
       decoration: BoxDecoration(
         color: color.withValues(alpha: .1),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -288,7 +283,7 @@ class AppSourceNote extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: color.withValues(alpha: .08),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: color.withValues(alpha: .14)),
       ),
       child: Row(
@@ -345,6 +340,7 @@ class AppSummaryStrip extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
+                      fontFeatures: _tabular,
                     ),
                   ),
                 ],
@@ -365,9 +361,9 @@ class AppRecordCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Card(
     child: rows.isEmpty
-        ? const Padding(
-            padding: EdgeInsets.all(16),
-            child: Text('Nothing to show for this filter.'),
+        ? const AppEmptyState(
+            icon: Icons.filter_alt_off_outlined,
+            title: 'Nothing to show for this filter.',
           )
         : Column(
             children: [
@@ -414,7 +410,12 @@ class AppRecordRow extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        Text(amount, style: Theme.of(context).textTheme.titleSmall),
+        Text(
+          amount,
+          style: Theme.of(
+            context,
+          ).textTheme.titleSmall?.copyWith(fontFeatures: _tabular),
+        ),
         ?below,
         if (badge != null) ...[const SizedBox(height: 2), badge!],
       ],
@@ -441,10 +442,91 @@ class AppFactRow extends StatelessWidget {
           child: Text(
             value,
             textAlign: TextAlign.end,
-            style: const TextStyle(fontWeight: FontWeight.w700),
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontFeatures: _tabular,
+            ),
           ),
         ),
       ],
     ),
   );
+}
+
+/// Empty, filtered-out or not-yet-available content: a tinted icon, a short
+/// title, an optional line of help and an optional action.
+class AppEmptyState extends StatelessWidget {
+  const AppEmptyState({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.body,
+    this.message,
+    this.actionLabel,
+    this.onAction,
+    this.primaryAction = true,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? body;
+
+  /// Same as [body]; kept for existing callers.
+  final String? message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  /// Tonal button when true, text button when false.
+  final bool primaryAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final text = body ?? message;
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.xxl,
+        vertical: AppSpace.xxl,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.blue.withValues(alpha: .1),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: AppColors.blue, size: 24),
+          ),
+          const SizedBox(height: AppSpace.md),
+          Text(title, textAlign: TextAlign.center, style: textTheme.titleSmall),
+          if (text != null) ...[
+            const SizedBox(height: AppSpace.xs),
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              style: textTheme.bodyMedium?.copyWith(
+                color: AppColors.secondaryText,
+              ),
+            ),
+          ],
+          if (actionLabel != null && onAction != null) ...[
+            const SizedBox(height: AppSpace.lg),
+            primaryAction
+                ? FilledButton.tonal(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 48),
+                    ),
+                    onPressed: onAction,
+                    child: Text(actionLabel!),
+                  )
+                : TextButton(onPressed: onAction, child: Text(actionLabel!)),
+          ],
+        ],
+      ),
+    );
+  }
 }

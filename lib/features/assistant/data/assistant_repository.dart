@@ -26,6 +26,7 @@ class SakhiMessage {
   final List<SakhiAction> actions;
 
   /// Show "Request a callback" / "Chat with advisor" under this reply.
+  /// Features that are not in the app yet answer with this and no link.
   final bool offerTeam;
 }
 
@@ -95,11 +96,11 @@ class MockAssistantRepository implements AssistantRepository {
     if (has(['pause', 'stop', 'cancel', 'skip', 'change date', 'sip date'])) {
       return const SakhiMessage(
         fromUser: false,
+        offerTeam: true,
         text:
-            'Open My SIPs, tap the SIP and choose “Pause or stop SIP”. '
-            'Changes apply from the next instalment; an instalment already '
-            'sent to the bank may still be debited.',
-        actions: [SakhiAction('My SIPs', AppRoutes.portfolioSips)],
+            'Pausing, stopping or changing a SIP isn’t in the app yet. Our '
+            'team can do it for you. Changes apply from the next instalment; '
+            'an instalment already sent to the bank may still be debited.',
       );
     }
     if (has(['sip', 'start investing', 'invest', 'lump'])) {
@@ -118,14 +119,23 @@ class MockAssistantRepository implements AssistantRepository {
     if (has(['redeem', 'withdraw', 'sell', 'money back'])) {
       return const SakhiMessage(
         fromUser: false,
+        offerTeam: true,
         text:
-            'Tap Redeem on the Portfolio page and choose the fund. Money '
-            'usually reaches your bank in 1–3 working days (liquid funds by '
-            'the next working day). ELSS units are locked in for 3 years.',
-        actions: [SakhiAction('Portfolio', AppRoutes.portfolio)],
+            'Redeeming isn’t in the app yet. Our team can do it for you. '
+            'Money usually reaches your bank in 1–3 working days after a '
+            'redemption (liquid funds by the next working day). ELSS units '
+            'are locked in for 3 years.',
       );
     }
-    if (has(['nav', 'cut-off', 'cutoff', 'cut off', 'time'])) {
+    if (has([
+      'nav',
+      'cut-off',
+      'cutoff',
+      'cut off',
+      'what time',
+      'timing',
+      'order time',
+    ])) {
       return const SakhiMessage(
         fromUser: false,
         text:
@@ -139,10 +149,9 @@ class MockAssistantRepository implements AssistantRepository {
         fromUser: false,
         offerTeam: true,
         text:
-            'Your capital gains and transaction statements are under '
-            'Portfolio → Tax. ELSS funds qualify for Section 80C with a 3 year '
-            'lock-in. For your tax situation, your advisor can help.',
-        actions: [SakhiAction('Portfolio', AppRoutes.portfolio)],
+            'Tax and capital gains statements aren’t in the app yet. Our team '
+            'can send them to you. ELSS funds qualify for Section 80C with a '
+            '3 year lock-in.',
       );
     }
     if (has(['charge', 'fee', 'expense', 'commission', 'cost'])) {
@@ -169,13 +178,15 @@ class MockAssistantRepository implements AssistantRepository {
       return const SakhiMessage(
         fromUser: false,
         offerTeam: true,
-        text: 'Sure. You can book a callback or chat with your advisor here.',
+        text: 'You can book a callback or ask your advisor to contact you.',
       );
     }
     if (has(['hi', 'hello', 'hey', 'namaste'])) {
       return const SakhiMessage(
         fromUser: false,
-        text: 'Namaste! Ask me about KYC, SIPs, redemptions, NAV or taxes.',
+        text:
+            'Namaste, I’m Sakhi. Ask about KYC, SIPs, NAV or taxes, or talk '
+            'to the Surgam team.',
       );
     }
     return const SakhiMessage(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -27,6 +28,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   final _otp = TextEditingController();
   final _password = TextEditingController();
   bool _loading = false;
+  bool _obscure = true;
   String? _error;
 
   @override
@@ -63,7 +65,11 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     } on AppException catch (error) {
       if (mounted) setState(() => _error = error.message);
     } catch (_) {
-      if (mounted) setState(() => _error = 'Unable to reset your password.');
+      if (mounted) {
+        setState(
+          () => _error = "We couldn't reset your password. Please try again.",
+        );
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -74,13 +80,14 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     final isMobile = AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width);
     return AuthFormLayout(
       formKey: _formKey,
-      onBack: () => context.go(AppRoutes.login),
+      onBack: () =>
+          context.canPop() ? context.pop() : context.go(AppRoutes.login),
       children: [
         Text(
           'Choose a new password',
           style: Theme.of(
             context,
-          ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+          ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
         SizedBox(height: isMobile ? 6 : 8),
         Text(
@@ -91,6 +98,8 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
         TextFormField(
           controller: _otp,
           keyboardType: TextInputType.number,
+          autofillHints: const [AutofillHints.oneTimeCode],
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           maxLength: 6,
           decoration: const InputDecoration(
             labelText: 'Reset code',
@@ -101,10 +110,20 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
         SizedBox(height: isMobile ? 12 : 16),
         TextFormField(
           controller: _password,
-          obscureText: true,
-          decoration: const InputDecoration(
+          obscureText: _obscure,
+          autofillHints: const [AutofillHints.newPassword],
+          decoration: InputDecoration(
             labelText: 'New password',
             helperText: 'Use at least 12 characters.',
+            suffixIcon: IconButton(
+              tooltip: _obscure ? 'Show password' : 'Hide password',
+              onPressed: () => setState(() => _obscure = !_obscure),
+              icon: Icon(
+                _obscure
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
+              ),
+            ),
           ),
           validator: (value) => value != null && value.length >= 12
               ? null

@@ -6,7 +6,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/app_haptics.dart';
 import '../../../core/widgets/app_financial_widgets.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../../goals/presentation/your_goals_section.dart';
@@ -19,14 +22,23 @@ import '../domain/demo_portfolio.dart';
 import '../../../core/utils/formatters.dart';
 
 const _repository = DemoPortfolioRepository();
+
+/// Chart series colours: the theme's own blue, navy and teal first, then a
+/// few muted fixed hues for longer lists.
 List<Color> get _chartColors => [
   AppColors.blue,
   AppColors.navy,
-  Color(0xFF5EB49B),
-  Color(0xFF8A6FAF),
-  Color(0xFFE0A448),
-  Color(0xFF5B91B8),
+  AppColors.teal,
+  const Color(0xFF8C7BA8),
+  const Color(0xFFB59A62),
+  const Color(0xFF7D9AA8),
 ];
+
+/// "2026-11-20" as "20 Nov 2026"; other text is shown as is.
+String _isoToDisplay(String value) {
+  final date = DateTime.tryParse(value);
+  return date == null ? value : formatDate(date);
+}
 
 class DemoPortfolioScreen extends StatefulWidget {
   const DemoPortfolioScreen({super.key});
@@ -122,22 +134,24 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
         OutlinedButton(
           style: _compactButton,
           onPressed: () => _showSampleOnly(context, 'Tax reports'),
-          child: Text(context.l10n.tax),
+          child: _SampleLabel(context.l10n.tax),
         ),
         const SizedBox(width: 8),
         FilledButton(
           key: const ValueKey('portfolio-redeem'),
           style: _compactButton,
           onPressed: () => _redeem(holdings),
-          child: Text(context.l10n.redeem),
+          child: _SampleLabel(context.l10n.redeem),
         ),
       ],
     ),
   );
 
   static const _compactButton = ButtonStyle(
-    minimumSize: WidgetStatePropertyAll(Size(0, 40)),
-    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 16)),
+    minimumSize: WidgetStatePropertyAll(Size(0, 44)),
+    padding: WidgetStatePropertyAll(
+      EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+    ),
   );
 
   Widget _memberChips() => SingleChildScrollView(
@@ -258,15 +272,28 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
   Future<void> _redeem(List<DemoHolding> holdings) async {
     final holding = await showModalBottomSheet<DemoHolding>(
       context: context,
+      useSafeArea: true,
+      showDragHandle: true,
       builder: (sheetContext) => SafeArea(
         child: ListView(
           shrinkWrap: true,
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Text(
-                'Redeem from',
-                style: Theme.of(sheetContext).textTheme.titleMedium,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Redeem from',
+                    style: Theme.of(sheetContext).textTheme.titleMedium,
+                  ),
+                  Text(
+                    'Sample only. No order will be placed.',
+                    style: Theme.of(sheetContext).textTheme.bodySmall?.copyWith(
+                      color: AppColors.secondaryText,
+                    ),
+                  ),
+                ],
               ),
             ),
             for (final holding in holdings)
@@ -295,7 +322,7 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ),
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -322,7 +349,7 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
                           ?.copyWith(
                             color: Colors.white,
                             height: 1.1,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                           ),
                     ),
                   ),
@@ -344,7 +371,13 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: _summaryMetric(context.l10n.gain, formatInr(summary.gain)),
+              child: _summaryMetric(
+                context.l10n.gain,
+                formatSignedInr(summary.gain),
+                valueColor: summary.gain < 0
+                    ? _onHero(AppColors.loss)
+                    : _onHero(AppColors.gain),
+              ),
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -357,8 +390,7 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
         ),
         SizedBox(height: _isMobile ? 8 : 10),
         Text(
-          'Updated ${summary.lastUpdated.day.toString().padLeft(2, '0')} '
-          '${_month(summary.lastUpdated.month)} ${summary.lastUpdated.year}. '
+          'Updated ${formatDate(summary.lastUpdated)}. '
           '${context.l10n.xirrNote}',
           style: Theme.of(
             context,
@@ -368,79 +400,116 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
     ),
   );
 
-  Widget _summaryMetric(String label, String value) => Container(
-    padding: EdgeInsets.all(_isMobile ? 8 : 10),
-    decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: .14),
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: Theme.of(
-            context,
-          ).textTheme.labelSmall?.copyWith(color: AppColors.heroMuted),
+  /// [color] lightened so it reads on the dark hero gradient.
+  Color _onHero(Color color) => Color.lerp(color, Colors.white, .45)!;
+
+  Widget _summaryMetric(String label, String value, {Color? valueColor}) =>
+      Container(
+        padding: EdgeInsets.all(_isMobile ? 8 : 10),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: .14),
+          borderRadius: BorderRadius.circular(12),
         ),
-        SizedBox(height: _isMobile ? 3 : 4),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Text(
-            value,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w800,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(
+                context,
+              ).textTheme.labelSmall?.copyWith(color: AppColors.heroMuted),
             ),
-          ),
+            SizedBox(height: _isMobile ? 3 : 4),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                value,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: valueColor ?? Colors.white,
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      );
 
   Widget _returnToggle(DemoPortfolioSummary summary) {
     final label = _showXirr ? 'XIRR' : 'ABSOLUTE';
     final value = _showXirr
-        ? summary.xirr.toStringAsFixed(1)
-        : summary.absoluteReturn.toStringAsFixed(2);
+        ? formatSignedPct(summary.xirr)
+        : formatSignedPct(summary.absoluteReturn, decimals: 2);
+    final reduced = AppMotion.reduced(context);
     return Tooltip(
       message: 'Tap to switch to ${_showXirr ? 'absolute return' : 'XIRR'}',
       child: Material(
         color: Colors.white.withValues(alpha: .2),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(99),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
           side: BorderSide(color: Colors.white.withValues(alpha: .35)),
         ),
         child: InkWell(
           key: const ValueKey('portfolio-return-toggle'),
-          borderRadius: BorderRadius.circular(99),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
           mouseCursor: SystemMouseCursors.click,
-          onTap: () => setState(() => _showXirr = !_showXirr),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  '$label $value%',
-                  semanticsLabel:
-                      '${_showXirr ? 'XIRR' : 'Absolute return'} $value percent. '
-                      'Tap to switch return type.',
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
+          onTap: () {
+            AppHaptics.toggle();
+            setState(() => _showXirr = !_showXirr);
+          },
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AnimatedSwitcher(
+                    duration: AppMotion.fadeOf(context, AppMotion.medium),
+                    switchInCurve: AppMotion.easeOut,
+                    switchOutCurve: AppMotion.exit,
+                    layoutBuilder: (current, previous) => Stack(
+                      alignment: Alignment.centerRight,
+                      children: [...previous, ?current],
+                    ),
+                    transitionBuilder: (child, animation) {
+                      final fade = FadeTransition(
+                        opacity: animation,
+                        child: child,
+                      );
+                      if (reduced) return fade;
+                      return SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0, 4 / 20),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: fade,
+                      );
+                    },
+                    child: Text(
+                      '$label $value',
+                      key: ValueKey(_showXirr),
+                      semanticsLabel:
+                          '${_showXirr ? 'XIRR' : 'Absolute return'} $value. '
+                          'Tap to switch return type.',
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 6),
-                const Icon(
-                  Icons.swap_horiz_rounded,
-                  color: Colors.white,
-                  size: 16,
-                ),
-              ],
+                  const SizedBox(width: 6),
+                  const Icon(
+                    Icons.swap_horiz_rounded,
+                    color: Colors.white,
+                    size: 16,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -461,7 +530,7 @@ class _DemoPortfolioScreenState extends State<DemoPortfolioScreen> {
           radius: 24,
           backgroundColor: AppColors.surfaceRaised,
           foregroundColor: AppColors.blue,
-          child: Text('RK', style: TextStyle(fontWeight: FontWeight.w800)),
+          child: Text('RK', style: TextStyle(fontWeight: FontWeight.w700)),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -590,7 +659,7 @@ class _DemoPortfolioFeatureScreenState
       AppSummaryStrip([
         ('Current value', formatInr(summary.currentValue)),
         ('Invested', formatInr(summary.invested)),
-        ('Gain', formatInr(summary.gain)),
+        ('Gain', formatSignedInr(summary.gain)),
       ]),
       const SizedBox(height: 12),
       Row(
@@ -624,7 +693,7 @@ class _DemoPortfolioFeatureScreenState
       AppSummaryStrip([
         ('Current value', formatInr(holding.currentValue)),
         ('Invested', formatInr(holding.invested)),
-        ('Return', _signedPercent(holding.returnPercent)),
+        ('Return', formatSignedPct(holding.returnPercent)),
       ]),
       const SizedBox(height: 12),
       Card(
@@ -640,16 +709,24 @@ class _DemoPortfolioFeatureScreenState
               const SizedBox(height: 8),
               SizedBox(
                 height: 120,
-                child: CustomPaint(
-                  painter: _PortfolioLinePainter([
-                    for (var month = 0; month <= 12; month++)
-                      DemoPerformancePoint(
-                        date: DateTime(2025, month + 1, 1),
-                        invested: holding.invested * (.2 + .8 * month / 12),
-                        value: holding.currentValue * (.18 + .82 * month / 12),
-                      ),
-                  ]),
-                  child: const SizedBox.expand(),
+                child: Semantics(
+                  label:
+                      'Sample chart. Value grows to '
+                      '${formatInr(holding.currentValue)} against '
+                      '${formatInr(holding.invested)} invested.',
+                  excludeSemantics: true,
+                  child: CustomPaint(
+                    painter: _PortfolioLinePainter([
+                      for (var month = 0; month <= 12; month++)
+                        DemoPerformancePoint(
+                          date: DateTime(2025, month + 1, 1),
+                          invested: holding.invested * (.2 + .8 * month / 12),
+                          value:
+                              holding.currentValue * (.18 + .82 * month / 12),
+                        ),
+                    ]),
+                    child: const SizedBox.expand(),
+                  ),
                 ),
               ),
             ],
@@ -659,14 +736,14 @@ class _DemoPortfolioFeatureScreenState
       const SizedBox(height: 12),
       AppRecordCard([
         for (final (label, value) in [
-          ('Gain', formatInr(holding.gain)),
+          ('Gain', formatSignedInr(holding.gain)),
           ('Units', holding.units.toStringAsFixed(3)),
-          ('Average NAV', '₹${holding.averagePurchaseNav.toStringAsFixed(2)}'),
+          ('Average NAV', formatNav(holding.averagePurchaseNav)),
           (
             'Latest NAV',
-            '₹${holding.latestNav.toStringAsFixed(2)} · ${holding.navDate}',
+            '${formatNav(holding.latestNav)} · ${_isoToDisplay(holding.navDate)}',
           ),
-          ('XIRR (illustrative)', '${holding.xirr.toStringAsFixed(1)}%'),
+          ('XIRR (illustrative)', formatSignedPct(holding.xirr)),
           ('Folio', holding.folio),
           ('Plan · option', '${holding.plan} · ${holding.option}'),
           (
@@ -692,7 +769,7 @@ class _DemoPortfolioFeatureScreenState
           Expanded(
             child: OutlinedButton(
               onPressed: () => _showDemoNotice(context, 'Redeem'),
-              child: Text(context.l10n.redeem),
+              child: _SampleLabel(context.l10n.redeem),
             ),
           ),
           const SizedBox(width: 12),
@@ -737,7 +814,7 @@ class _DemoPortfolioFeatureScreenState
           AppRecordRow(
             title: sip.schemeName,
             subtitle:
-                '${_ordinal(sip.sipDay)} of month · next ${sip.nextInstallment} · '
+                '${_ordinal(sip.sipDay)} of month · next ${_isoToDisplay(sip.nextInstallment)} · '
                 '${sip.successfulInstallments}/${sip.installments} paid',
             amount: '${formatInr(sip.monthlyAmount)}/mo',
             badge: _statusBadge(sip.status),
@@ -769,7 +846,7 @@ class _DemoPortfolioFeatureScreenState
             if (_filter == 'All' || order.status == _filter)
               AppRecordRow(
                 title: order.schemeName,
-                subtitle: '${order.type} · ${order.date}',
+                subtitle: '${order.type} · ${_isoToDisplay(order.date)}',
                 amount: formatInr(order.amount),
                 badge: _statusBadge(order.status),
               ),
@@ -789,7 +866,7 @@ class _DemoPortfolioFeatureScreenState
             AppRecordRow(
               title: transaction.schemeName,
               subtitle:
-                  '${transaction.type} · ${transaction.date} · '
+                  '${transaction.type} · ${_isoToDisplay(transaction.date)} · '
                   '${transaction.units.toStringAsFixed(2)} units',
               amount: formatInr(transaction.amount),
               badge: _statusBadge('Confirmed'),
@@ -814,6 +891,8 @@ class _DemoPortfolioFeatureScreenState
 
   Future<void> _showSipDetails(DemoSip sip) => showModalBottomSheet<void>(
     context: context,
+    useSafeArea: true,
+    showDragHandle: true,
     builder: (sheetContext) => SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -829,8 +908,8 @@ class _DemoPortfolioFeatureScreenState
             for (final (label, value) in [
               ('Amount', '${formatInr(sip.monthlyAmount)} every month'),
               ('SIP date', '${_ordinal(sip.sipDay)} of month'),
-              ('Started', sip.startDate),
-              ('Next instalment', sip.nextInstallment),
+              ('Started', _isoToDisplay(sip.startDate)),
+              ('Next instalment', _isoToDisplay(sip.nextInstallment)),
               ('Status', sip.status),
               ('Mandate', sip.mandateStatus),
             ])
@@ -856,9 +935,6 @@ String _ordinal(int day) => switch (day) {
   3 || 23 => '${day}rd',
   _ => '${day}th',
 };
-
-String _signedPercent(double value) =>
-    '${value >= 0 ? '+' : ''}${value.toStringAsFixed(1)}%';
 
 AppStatusBadge _statusBadge(String status) => AppStatusBadge(
   label: status.replaceAll(' (demo)', ''),
@@ -887,9 +963,9 @@ Widget _holdingRow(BuildContext context, DemoHolding holding) => AppRecordRow(
   },
   amount: formatInr(holding.currentValue),
   below: Text(
-    _signedPercent(holding.returnPercent),
+    formatSignedPct(holding.returnPercent),
     style: TextStyle(
-      color: holding.gain >= 0 ? AppColors.success : AppColors.error,
+      color: holding.gain < 0 ? AppColors.loss : AppColors.gain,
       fontSize: 12,
       fontWeight: FontWeight.w700,
     ),
@@ -952,10 +1028,17 @@ class _AllocationCard extends StatelessWidget {
           children: [
             SizedBox.square(
               dimension: 96,
-              child: CustomPaint(
-                painter: _DonutPainter(
-                  values: [for (final item in items) item.value],
-                  colors: [for (final item in items) color(item)],
+              child: Semantics(
+                label:
+                    '$title. ${[for (final item in items) '${item.name} ${total == 0 ? 0 : (item.value / total * 100).round()}%'].join(', ')}.',
+                excludeSemantics: true,
+                child: CustomPaint(
+                  painter: _DonutPainter(
+                    values: [for (final item in items) item.value],
+                    colors: [for (final item in items) color(item)],
+                    centerLabel: formatInrShort(total),
+                    labelColor: AppColors.primaryText,
+                  ),
                 ),
               ),
             ),
@@ -971,7 +1054,14 @@ class _AllocationCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(vertical: 2),
                       child: Row(
                         children: [
-                          Container(width: 10, height: 10, color: color(item)),
+                          Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              color: color(item),
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -1031,7 +1121,7 @@ class _DemoHeaderBadge extends StatelessWidget {
     ),
     child: Text(
       'SAMPLE',
-      style: TextStyle(color: AppColors.warning, fontWeight: FontWeight.w800),
+      style: TextStyle(color: AppColors.warning, fontWeight: FontWeight.w700),
     ),
   );
 }
@@ -1077,9 +1167,10 @@ class _PortfolioLinePainter extends CustomPainter {
         path,
         Paint()
           ..color = color
-          ..strokeWidth = 3
+          ..strokeWidth = 2
           ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round,
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
       );
     }
 
@@ -1093,9 +1184,16 @@ class _PortfolioLinePainter extends CustomPainter {
 }
 
 class _DonutPainter extends CustomPainter {
-  const _DonutPainter({required this.values, required this.colors});
+  const _DonutPainter({
+    required this.values,
+    required this.colors,
+    required this.centerLabel,
+    required this.labelColor,
+  });
   final List<double> values;
   final List<Color> colors;
+  final String centerLabel;
+  final Color labelColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1125,11 +1223,11 @@ class _DonutPainter extends CustomPainter {
     }
     final text = TextPainter(
       text: TextSpan(
-        text: 'DEMO',
+        text: centerLabel,
         style: TextStyle(
-          color: AppColors.navy,
-          fontSize: 15,
-          fontWeight: FontWeight.w800,
+          color: labelColor,
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
         ),
       ),
       textDirection: TextDirection.ltr,
@@ -1145,7 +1243,10 @@ class _DonutPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _DonutPainter oldDelegate) =>
-      oldDelegate.values != values || oldDelegate.colors != colors;
+      oldDelegate.values != values ||
+      oldDelegate.colors != colors ||
+      oldDelegate.centerLabel != centerLabel ||
+      oldDelegate.labelColor != labelColor;
 }
 
 void _showSampleOnly(BuildContext context, String action) {
@@ -1164,17 +1265,30 @@ void _showDemoNotice(BuildContext context, String action) {
   );
 }
 
-String _month(int number) => const [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-][number - 1];
+/// Button label with "Sample" shown before the tap, not only after it.
+class _SampleLabel extends StatelessWidget {
+  const _SampleLabel(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: '$label, sample only',
+    excludeSemantics: true,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(label, maxLines: 1),
+        const Text(
+          'Sample',
+          maxLines: 1,
+          style: TextStyle(
+            fontSize: 11,
+            height: 1.1,
+            fontWeight: FontWeight.w400,
+          ),
+        ),
+      ],
+    ),
+  );
+}

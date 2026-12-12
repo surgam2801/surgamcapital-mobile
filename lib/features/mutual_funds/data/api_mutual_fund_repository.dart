@@ -158,8 +158,8 @@ class ApiMutualFundRepository implements MutualFundRepository {
       final response = await _dio.get<Map<String, dynamic>>(
         '/api/v1/mutual-funds/schemes/$id/nav-history',
         queryParameters: {
-          'fromDate': formatDate(from),
-          'toDate': formatDate(now),
+          'fromDate': formatIsoDate(from),
+          'toDate': formatIsoDate(now),
           'interval': months > 36 ? 'WEEKLY' : 'DAILY',
         },
       );

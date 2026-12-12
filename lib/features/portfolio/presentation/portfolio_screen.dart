@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/app_financial_widgets.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../../goals/presentation/your_goals_section.dart';
@@ -387,15 +389,8 @@ class _PortfolioSummary extends StatelessWidget {
     ),
     decoration: BoxDecoration(
       color: AppColors.hero,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
       border: Border.all(color: Colors.white.withValues(alpha: .1)),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x14142B45),
-          blurRadius: 22,
-          offset: Offset(0, 10),
-        ),
-      ],
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -479,7 +474,7 @@ class _UnavailablePanel extends StatelessWidget {
     ),
     decoration: BoxDecoration(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
       border: Border.all(color: AppColors.border),
     ),
     child: Column(
@@ -493,7 +488,7 @@ class _UnavailablePanel extends StatelessWidget {
               height: 42,
               decoration: BoxDecoration(
                 color: AppColors.surfaceRaised,
-                borderRadius: BorderRadius.circular(13),
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Icon(icon, color: AppColors.blue),
             ),
@@ -551,44 +546,46 @@ class _PortfolioShortcut extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Card(
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Padding(
-        padding: EdgeInsets.all(
-          AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width) ? 14 : 16,
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: AppColors.blue, size: 24),
-            SizedBox(
-              width: AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width)
-                  ? 10
-                  : 12,
-            ),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: Theme.of(context).textTheme.titleSmall),
-                  const SizedBox(height: 3),
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ],
+  Widget build(BuildContext context) => Pressable(
+    child: Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.all(
+            AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width) ? 14 : 16,
+          ),
+          child: Row(
+            children: [
+              Icon(icon, color: AppColors.blue, size: 24),
+              SizedBox(
+                width: AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width)
+                    ? 10
+                    : 12,
               ),
-            ),
-            Icon(
-              Icons.arrow_forward_ios_rounded,
-              size: 14,
-              color: AppColors.secondaryText,
-            ),
-          ],
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: Theme.of(context).textTheme.titleSmall),
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 14,
+                color: AppColors.secondaryText,
+              ),
+            ],
+          ),
         ),
       ),
     ),

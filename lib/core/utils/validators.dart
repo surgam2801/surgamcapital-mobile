@@ -6,6 +6,14 @@ class Validators {
     return null;
   }
 
+  /// Username, registered mobile number or email, for password resets.
+  static String? requiredIdentifier(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Enter your username or registered mobile/email';
+    }
+    return null;
+  }
+
   static String? requiredPassword(String? value) {
     if (value == null || value.isEmpty) {
       return 'Password cannot be empty';

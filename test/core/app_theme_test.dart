@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:surgam_capital/core/theme/app_colors.dart';
 import 'package:surgam_capital/core/theme/app_theme.dart';
+import 'package:surgam_capital/core/theme/app_tokens.dart';
 
 void main() {
   test('shared text roles follow the Goals-page typography palette', () {
@@ -17,6 +18,50 @@ void main() {
     expect(textTheme.headlineSmall?.color, AppColors.navy);
     expect(textTheme.bodyMedium?.color, AppColors.primaryText);
     expect(textTheme.bodySmall?.color, AppColors.secondaryText);
+  });
+
+  test('text falls back to Devanagari and figures are tabular', () {
+    final textTheme = AppTheme.current.textTheme;
+    for (final style in [
+      textTheme.headlineLarge,
+      textTheme.titleMedium,
+      textTheme.bodyMedium,
+      textTheme.bodySmall,
+      textTheme.labelSmall,
+    ]) {
+      expect(style?.fontFamilyFallback, isNotEmpty);
+      expect(style?.fontFamilyFallback?.first, contains('NotoSansDevanagari'));
+    }
+    for (final style in [
+      textTheme.titleLarge,
+      textTheme.titleMedium,
+      textTheme.headlineSmall,
+      textTheme.labelLarge,
+      textTheme.bodyMedium,
+    ]) {
+      expect(style?.fontFeatures, contains(const FontFeature.tabularFigures()));
+    }
+    expect(textTheme.headlineLarge?.letterSpacing, -0.8);
+    expect(textTheme.labelSmall?.letterSpacing, 0.1);
+  });
+
+  test('primary buttons share one shape and size', () {
+    final theme = AppTheme.current;
+    final filled = theme.filledButtonTheme.style!;
+    final elevated = theme.elevatedButtonTheme.style!;
+    for (final style in [filled, elevated]) {
+      expect(
+        style.shape?.resolve({}),
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
+      );
+      expect(style.minimumSize?.resolve({})?.height, 48);
+    }
+    expect(
+      theme.iconButtonTheme.style!.minimumSize?.resolve({}),
+      const Size(48, 48),
+    );
   });
 
   test('mobile text theme reduces headings and tightens line spacing', () {

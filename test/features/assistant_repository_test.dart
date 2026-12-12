@@ -6,12 +6,36 @@ void main() {
   final sakhi = MockAssistantRepository();
 
   test('answers common questions with a way into the app', () async {
-    final redeem = await sakhi.reply('How do I withdraw my money?');
-    expect(redeem.text, contains('Redeem'));
-    expect(redeem.actions.single.route, AppRoutes.portfolio);
+    final sip = await sakhi.reply('How do I start a SIP?');
+    expect(sip.actions.first.route, AppRoutes.explore);
 
     final kyc = await sakhi.reply('kyc status', kycStatus: 'Your KYC: done.');
     expect(kyc.text, startsWith('Your KYC: done.'));
+  });
+
+  test('features not in the app yet go to the team, with no link', () async {
+    for (final question in [
+      'How do I withdraw my money?',
+      'Pause my SIP',
+      'Tax statement',
+    ]) {
+      final reply = await sakhi.reply(question);
+      expect(reply.text, contains('in the app yet'), reason: question);
+      expect(reply.offerTeam, isTrue, reason: question);
+      expect(reply.actions, isEmpty, reason: question);
+    }
+  });
+
+  test('only time questions about orders get the NAV cut-off', () async {
+    expect(
+      (await sakhi.reply('What time is the cut-off?')).text,
+      contains('3 PM'),
+    );
+    expect((await sakhi.reply('nav time')).text, contains('3 PM'));
+    expect(
+      (await sakhi.reply('Is this a good time to retire?')).text,
+      isNot(contains('3 PM')),
+    );
   });
 
   test('never recommends funds; offers the advisor instead', () async {

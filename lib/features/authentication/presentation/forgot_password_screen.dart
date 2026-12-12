@@ -24,6 +24,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   final _identifier = TextEditingController();
   bool _loading = false;
   bool _submitted = false;
+  String? _error;
 
   @override
   void dispose() {
@@ -36,6 +37,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     setState(() {
       _loading = true;
       _submitted = false;
+      _error = null;
     });
     try {
       final challenge = await ref
@@ -44,11 +46,14 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       if (!mounted) return;
       setState(() => _submitted = true);
       context.push(AppRoutes.resetPassword, extra: challenge);
-    } on AppException catch (error) {
+    } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error.message)));
+      setState(
+        () => _error = friendlyError(
+          error,
+          "We couldn't start the password reset. Please try again.",
+        ),
+      );
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -59,7 +64,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     final isMobile = AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width);
     return AuthFormLayout(
       formKey: _formKey,
-      onBack: () => context.go(AppRoutes.login),
+      onBack: () =>
+          context.canPop() ? context.pop() : context.go(AppRoutes.login),
       children: [
         Text(
           'Reset your password',
@@ -73,11 +79,18 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         SizedBox(height: isMobile ? 18 : 24),
         TextFormField(
           controller: _identifier,
+          autofillHints: const [AutofillHints.username],
+          textInputAction: TextInputAction.done,
+          onFieldSubmitted: (_) => _submit(),
           decoration: const InputDecoration(
             labelText: 'Username or registered mobile/email',
           ),
-          validator: Validators.requiredUsername,
+          validator: Validators.requiredIdentifier,
         ),
+        if (_error != null) ...[
+          SizedBox(height: isMobile ? 10 : 12),
+          Text(_error!, style: TextStyle(color: AppColors.error)),
+        ],
         if (_submitted) ...[
           SizedBox(height: isMobile ? 10 : 12),
           Text(

@@ -5,15 +5,63 @@ import 'package:go_router/go_router.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../data/mutual_fund_providers.dart';
 import '../domain/mutual_fund_scheme.dart';
 
-class SchemeComparisonScreen extends ConsumerWidget {
+class SchemeComparisonScreen extends ConsumerStatefulWidget {
   const SchemeComparisonScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SchemeComparisonScreen> createState() =>
+      _SchemeComparisonScreenState();
+}
+
+class _SchemeComparisonScreenState
+    extends ConsumerState<SchemeComparisonScreen> {
+  Future<List<MutualFundScheme>>? _comparison;
+  List<String> _comparedIds = const [];
+
+  /// Fetches again only when the selection changes or on Retry.
+  Future<List<MutualFundScheme>> _comparisonFor(List<String> ids) {
+    if (_comparison == null || !_sameIds(ids, _comparedIds)) {
+      _comparedIds = ids;
+      _comparison = ref.read(mutualFundRepositoryProvider).compare(ids);
+    }
+    return _comparison!;
+  }
+
+  static bool _sameIds(List<String> a, List<String> b) =>
+      a.length == b.length &&
+      Iterable<int>.generate(a.length).every((i) => a[i] == b[i]);
+
+  void _retry() => setState(() => _comparison = null);
+
+  void _clear() {
+    final previous = ref.read(comparisonSelectionProvider);
+    final notifier = ref.read(comparisonSelectionProvider.notifier);
+    notifier.clear();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: const Text('Comparison cleared'),
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () {
+              notifier.clear();
+              for (final scheme in previous) {
+                notifier.toggle(scheme);
+              }
+            },
+          ),
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final isMobile = AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width);
     final selected = ref.watch(comparisonSelectionProvider);
     return Scaffold(
@@ -21,11 +69,7 @@ class SchemeComparisonScreen extends ConsumerWidget {
         title: const Text('Compare schemes'),
         actions: [
           if (selected.isNotEmpty)
-            TextButton(
-              onPressed: () =>
-                  ref.read(comparisonSelectionProvider.notifier).clear(),
-              child: const Text('Clear'),
-            ),
+            TextButton(onPressed: _clear, child: const Text('Clear')),
           const AppAuthActions(),
         ],
       ),
@@ -42,16 +86,16 @@ class SchemeComparisonScreen extends ConsumerWidget {
                       SizedBox(height: isMobile ? 10 : 12),
                       FilledButton(
                         onPressed: () => context.go(AppRoutes.schemeDiscovery),
-                        child: const Text('Explore schemes'),
+                        child: const Text('Find schemes to compare'),
                       ),
                     ],
                   ),
                 ),
               )
             : FutureBuilder<List<MutualFundScheme>>(
-                future: ref
-                    .read(mutualFundRepositoryProvider)
-                    .compare(selected.map((scheme) => scheme.id).toList()),
+                future: _comparisonFor(
+                  selected.map((scheme) => scheme.id).toList(),
+                ),
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Center(child: CircularProgressIndicator());
@@ -60,9 +104,19 @@ class SchemeComparisonScreen extends ConsumerWidget {
                     return Center(
                       child: Padding(
                         padding: EdgeInsets.all(isMobile ? 16 : 24),
-                        child: Text(
-                          'Unable to compare schemes: ${snapshot.error}',
-                          textAlign: TextAlign.center,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text(
+                              "We couldn't compare these funds right now.",
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 12),
+                            OutlinedButton(
+                              onPressed: _retry,
+                              child: const Text('Retry'),
+                            ),
+                          ],
                         ),
                       ),
                     );
@@ -91,7 +145,7 @@ class SchemeComparisonScreen extends ConsumerWidget {
             child: Padding(
               padding: EdgeInsets.all(12),
               child: Text(
-                'Illustrative sample values only — not actual schemes or market performance.',
+                'Illustrative sample values only. These are not actual schemes or market performance.',
               ),
             ),
           ),
@@ -131,30 +185,34 @@ class SchemeComparisonScreen extends ConsumerWidget {
                 'Plan / option',
                 schemes
                     .map(
-                      (scheme) => '${scheme.planType} / ${scheme.optionType}',
+                      (scheme) => '${scheme.planLabel} / ${scheme.optionLabel}',
                     )
                     .toList(),
               ),
               _row(
                 'Riskometer',
                 schemes
-                    .map((scheme) => scheme.riskometer ?? 'Unavailable')
+                    .map((scheme) => scheme.sebiRiskLabel ?? 'Unavailable')
                     .toList(),
               ),
               _row(
                 'Latest NAV',
                 schemes
                     .map(
-                      (scheme) =>
-                          scheme.latestNav?.toStringAsFixed(4) ?? 'Unavailable',
+                      (scheme) => scheme.latestNav == null
+                          ? 'Unavailable'
+                          : formatNav(scheme.latestNav!),
                     )
                     .toList(),
               ),
               _row(
                 'NAV date',
-                schemes
-                    .map((scheme) => scheme.latestNavDate ?? 'Unavailable')
-                    .toList(),
+                schemes.map((scheme) {
+                  final date = DateTime.tryParse(scheme.latestNavDate ?? '');
+                  return date == null
+                      ? scheme.latestNavDate ?? 'Unavailable'
+                      : formatDate(date);
+                }).toList(),
               ),
               _row(
                 'Expense ratio',
@@ -162,7 +220,7 @@ class SchemeComparisonScreen extends ConsumerWidget {
                     .map(
                       (scheme) => scheme.expenseRatio == null
                           ? 'Unavailable'
-                          : '${scheme.expenseRatio!.toStringAsFixed(3)}%',
+                          : '${scheme.expenseRatio!.toStringAsFixed(2)}%',
                     )
                     .toList(),
               ),
@@ -187,7 +245,7 @@ class SchemeComparisonScreen extends ConsumerWidget {
                         metric.value == null) {
                       return 'Unavailable';
                     }
-                    return '${metric.value!.toStringAsFixed(2)}%';
+                    return formatSignedPct(metric.value!);
                   }).toList(),
                 ),
             ],

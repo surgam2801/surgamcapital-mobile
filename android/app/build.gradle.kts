@@ -2,7 +2,13 @@ plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
-    id("com.google.firebase.crashlytics")
+}
+
+// Firebase settings are not committed (public repo). CI writes google-services.json from the
+// FIREBASE_CONFIG_JSON secret; without it the app builds without Firebase.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
 }
 
 android {

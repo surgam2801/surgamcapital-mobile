@@ -60,6 +60,19 @@ jobs:
             echo '{}' > firebase-defines.json
             echo "::warning::FIREBASE_CONFIG_JSON is not set; building without Firebase."
           fi
+      - name: Android google-services.json from the same secret
+        run: |
+          if [ "$(jq 'length' firebase-defines.json)" = "0" ]; then exit 0; fi
+          jq '{
+            project_info: {project_number: .FIREBASE_MESSAGING_SENDER_ID, project_id: .FIREBASE_PROJECT_ID, storage_bucket: (.FIREBASE_STORAGE_BUCKET // "")},
+            client: [{
+              client_info: {mobilesdk_app_id: .FIREBASE_ANDROID_APP_ID, android_client_info: {package_name: "com.surgamcapital.surgam_capital"}},
+              oauth_client: (if .GOOGLE_WEB_CLIENT_ID then [{client_id: .GOOGLE_WEB_CLIENT_ID, client_type: 3}] else [] end),
+              api_key: [{current_key: .FIREBASE_ANDROID_API_KEY}],
+              services: {appinvite_service: {other_platform_oauth_client: (if .GOOGLE_WEB_CLIENT_ID then [{client_id: .GOOGLE_WEB_CLIENT_ID, client_type: 3}] else [] end)}}
+            }],
+            configuration_version: "1"
+          }' firebase-defines.json > android/app/google-services.json
       - run: flutter pub get
       - run: flutter build apk --release $DART_DEFINES --dart-define-from-file=firebase-defines.json
       - run: cp build/app/outputs/flutter-apk/app-release.apk surgam-capital-preview.apk

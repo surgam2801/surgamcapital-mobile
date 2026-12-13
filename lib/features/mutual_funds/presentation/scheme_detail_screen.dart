@@ -225,7 +225,7 @@ class _SchemeDetailScreenState extends ConsumerState<SchemeDetailScreen> {
                   ),
                   _fact(
                     'Advisor service share',
-                    scheme.advisorServiceShare ?? 'Shown before you invest',
+                    scheme.advisorServiceShare ?? '—',
                   ),
                   _fact('Exit load', scheme.exitLoad ?? '—'),
                   _fact(
@@ -241,7 +241,7 @@ class _SchemeDetailScreenState extends ConsumerState<SchemeDetailScreen> {
             ),
             const SizedBox(height: 12),
             AppSourceNote(
-              source: scheme.dataSource ?? 'Source unavailable',
+              source: scheme.dataSource ?? '—',
               caption:
                   'NAV as of ${scheme.latestNavDate ?? '—'}. '
                   '${scheme.financialStatsAreMock ? 'Chart, returns and fees are sample values. ' : ''}'

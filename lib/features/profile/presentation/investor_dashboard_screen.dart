@@ -6,6 +6,7 @@ import '../../../core/errors/app_exception.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_async_view.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../../../core/widgets/app_financial_widgets.dart';
 import '../../authentication/application/auth_state.dart';
@@ -14,6 +15,7 @@ import '../../../l10n/l10n.dart';
 import '../../onboarding/data/onboarding_providers.dart';
 import '../../onboarding/domain/onboarding_application.dart';
 import '../../onboarding/presentation/onboarding_screen.dart';
+import '../data/profile_repository.dart';
 
 class InvestorDashboardScreen extends ConsumerStatefulWidget {
   const InvestorDashboardScreen({super.key});
@@ -53,6 +55,8 @@ class _InvestorDashboardScreenState
   @override
   Widget build(BuildContext context) {
     final isMobile = AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width);
+    // Known once KYC is done.
+    final name = ref.watch(investorProfileProvider).value?.fullName;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Investor home'),
@@ -74,19 +78,57 @@ class _InvestorDashboardScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const AppPageHeader(
+                  AppPageHeader(
                     eyebrow: 'Investor workspace',
-                    title: 'Welcome to your investor home',
+                    title: name == null
+                        ? 'Welcome to your investor home'
+                        : context.l10n.welcomeName(name),
                     subtitle:
                         'A clear place to continue onboarding, explore schemes and revisit your research.',
                   ),
-                  _kycCard(),
+                  AppAsyncView(
+                    value: ref.watch(kycApplicationProvider),
+                    onRetry: () => ref.invalidate(kycApplicationProvider),
+                    builder: (application) => _kycCard(application.status),
+                  ),
                   SizedBox(height: isMobile ? 12 : 16),
                   const AppSectionHeading(
                     title: 'Explore your platform',
                     subtitle:
-                        'Research and learning are available before investing services are enabled.',
+                        'Manage your details, research funds and learn the basics.',
                   ),
+                  for (final (key, icon, title, subtitle, route) in [
+                    (
+                      'profile-bank-accounts',
+                      Icons.account_balance_outlined,
+                      context.l10n.bankAccounts,
+                      context.l10n.bankAccountsLinkNote,
+                      AppRoutes.bankAccounts,
+                    ),
+                    (
+                      'profile-mandates',
+                      Icons.event_repeat_outlined,
+                      context.l10n.mandates,
+                      context.l10n.mandatesLinkNote,
+                      AppRoutes.mandates,
+                    ),
+                    (
+                      'profile-nominees',
+                      Icons.group_outlined,
+                      context.l10n.nominees,
+                      context.l10n.nomineesLinkNote,
+                      AppRoutes.nominees,
+                    ),
+                  ]) ...[
+                    AppLinkCard(
+                      key: ValueKey(key),
+                      icon: icon,
+                      title: title,
+                      subtitle: subtitle,
+                      onTap: () => context.push(route),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
                   AppLinkCard(
                     key: const ValueKey('profile-language'),
                     icon: Icons.translate_rounded,
@@ -146,9 +188,7 @@ class _InvestorDashboardScreenState
   }
 
   /// Next step for the investor, driven by their KYC status.
-  Widget _kycCard() {
-    final status =
-        ref.watch(kycApplicationProvider).value?.status ?? KycStatus.notStarted;
+  Widget _kycCard(KycStatus status) {
     final (title, description) = kycStatusText(status);
     return AppSpotlightPanel(
       compact: true,

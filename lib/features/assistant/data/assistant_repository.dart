@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_exception.dart';
+import '../../../core/network/api_data.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../authentication/data/authentication_providers.dart';
 
@@ -29,6 +30,28 @@ class SakhiMessage {
   final bool offerTeam;
 }
 
+/// A message in the chat between the investor and their advisor.
+class AdvisorMessage {
+  const AdvisorMessage({
+    required this.id,
+    required this.text,
+    required this.fromInvestor,
+    this.sentAt,
+  });
+
+  factory AdvisorMessage.fromJson(Map<String, dynamic> json) => AdvisorMessage(
+    id: json['id'] as String,
+    text: json['text'] as String,
+    fromInvestor: json['sender'] == 'INVESTOR',
+    sentAt: jsonDate(json['sentAt']),
+  );
+
+  final String id;
+  final String text;
+  final bool fromInvestor;
+  final DateTime? sentAt;
+}
+
 /// Sakhi, the in-app assistant: answers quick questions and connects the
 /// investor with the Surgam Capital team.
 abstract interface class AssistantRepository {
@@ -47,8 +70,11 @@ abstract interface class AssistantRepository {
     String? mobile,
   });
 
-  /// Hands the chat to the investor's advisor; returns who will reply.
-  Future<String> connectAdvisor(String lastQuestion);
+  Future<void> sendToAdvisor(String message);
+
+  /// The chat with the advisor, oldest first; only messages after [afterId]
+  /// when given.
+  Future<List<AdvisorMessage>> advisorMessages({String? afterId});
 }
 
 final assistantRepositoryProvider = Provider<AssistantRepository>((ref) {
@@ -59,6 +85,7 @@ final assistantRepositoryProvider = Provider<AssistantRepository>((ref) {
 /// Answers common questions from a fixed list of topics (keyword match).
 class MockAssistantRepository implements AssistantRepository {
   var _bookings = 0;
+  final _advisorMessages = <AdvisorMessage>[];
 
   @override
   Future<SakhiMessage> reply(
@@ -198,8 +225,28 @@ class MockAssistantRepository implements AssistantRepository {
   }
 
   @override
-  Future<String> connectAdvisor(String lastQuestion) async =>
-      'Rahul Kumar (sample)';
+  Future<void> sendToAdvisor(String message) async => _advisorMessages.add(
+    AdvisorMessage(
+      id: '${_advisorMessages.length + 1}',
+      text: message,
+      fromInvestor: true,
+      sentAt: DateTime.now(),
+    ),
+  );
+
+  /// Adds a reply from the advisor, for tests.
+  void advisorReplies(String message) => _advisorMessages.add(
+    AdvisorMessage(
+      id: '${_advisorMessages.length + 1}',
+      text: message,
+      fromInvestor: false,
+      sentAt: DateTime.now(),
+    ),
+  );
+
+  @override
+  Future<List<AdvisorMessage>> advisorMessages({String? afterId}) async =>
+      _advisorMessages.skip(int.parse(afterId ?? '0')).toList();
 }
 
 class ApiAssistantRepository implements AssistantRepository {
@@ -248,15 +295,31 @@ class ApiAssistantRepository implements AssistantRepository {
           as String;
 
   @override
-  Future<String> connectAdvisor(String lastQuestion) async =>
-      (await _send(
-                () => _dio.post(
-                  '/api/v1/support/advisor-chat',
-                  data: {'message': lastQuestion},
-                ),
-              )
-              as Map<String, dynamic>)['advisorName']
-          as String;
+  Future<void> sendToAdvisor(String message) => apiData<Object?>(
+    () => _dio.post<dynamic>(
+      '/api/v1/support/advisor-chat',
+      data: {'message': message},
+    ),
+    fallback: 'Unable to send the message. Please retry.',
+  );
+
+  @override
+  Future<List<AdvisorMessage>> advisorMessages({String? afterId}) async {
+    final messages = <AdvisorMessage>[];
+    while (true) {
+      final data = await apiData<Map<String, dynamic>>(
+        () => _dio.get<dynamic>(
+          '/api/v1/support/advisor-chat/messages',
+          queryParameters: {'after': ?(messages.lastOrNull?.id ?? afterId)},
+        ),
+        fallback: 'Unable to load the chat. Please retry.',
+      );
+      final page = jsonObjects(data['messages']);
+      messages.addAll(page.map(AdvisorMessage.fromJson));
+      // The API sends at most this many at once.
+      if (page.length < 200) return messages;
+    }
+  }
 
   Future<Object?> _send(Future<Response<dynamic>> Function() request) async {
     try {

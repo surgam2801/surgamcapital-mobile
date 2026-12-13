@@ -28,3 +28,11 @@ String formatInrShort(double value) {
 /// Short day and month: 5 Dec.
 String formatDayMonth(DateTime value) =>
     '${value.day} ${const ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][value.month - 1]}';
+
+/// Short day, month and time: 5 Dec, 4:05 PM. A dash when not known.
+String formatDateTime(DateTime? value) {
+  if (value == null) return '—';
+  final hour = value.hour % 12 == 0 ? 12 : value.hour % 12;
+  final minute = value.minute.toString().padLeft(2, '0');
+  return '${formatDayMonth(value)}, $hour:$minute ${value.hour < 12 ? 'AM' : 'PM'}';
+}

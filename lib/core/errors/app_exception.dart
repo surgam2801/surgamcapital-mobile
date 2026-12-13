@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 
 class AppException implements Exception {
-  const AppException(this.message, {this.statusCode});
+  const AppException(this.message, {this.statusCode, this.code});
 
   /// Uses the server's error message when it sends one, otherwise a
   /// connection message or [fallback].
@@ -9,6 +9,7 @@ class AppException implements Exception {
     final body = error.response?.data;
     final serverError = body is Map ? body['error'] : null;
     final serverMessage = serverError is Map ? serverError['message'] : null;
+    final serverCode = serverError is Map ? serverError['code'] : null;
     return AppException(
       serverMessage is String
           ? serverMessage
@@ -16,6 +17,7 @@ class AppException implements Exception {
           ? connectionMessage
           : fallback,
       statusCode: error.response?.statusCode,
+      code: serverCode is String ? serverCode : null,
     );
   }
 
@@ -29,6 +31,9 @@ class AppException implements Exception {
 
   final String message;
   final int? statusCode;
+
+  /// The API's error code, for example KYC_REQUIRED.
+  final String? code;
 
   @override
   String toString() => message;

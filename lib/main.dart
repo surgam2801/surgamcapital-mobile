@@ -5,5 +5,11 @@ import 'app.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const ProviderScope(child: SurgamCapitalApp()));
+  runApp(
+    ProviderScope(
+      // Screens show errors at once, with their own Retry button.
+      retry: (_, _) => null,
+      child: const SurgamCapitalApp(),
+    ),
+  );
 }

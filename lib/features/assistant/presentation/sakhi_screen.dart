@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/errors/app_exception.dart';
+import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_shell.dart';
@@ -12,6 +13,7 @@ import '../../onboarding/data/onboarding_providers.dart';
 import '../../onboarding/domain/onboarding_application.dart';
 import '../../../l10n/l10n.dart';
 import '../data/assistant_repository.dart';
+import 'chat_bubble.dart';
 
 /// Sakhi: quick answers to common questions, plus a way to reach the
 /// Surgam Capital team (callback or advisor chat).
@@ -131,29 +133,11 @@ class _SakhiScreenState extends ConsumerState<SakhiScreen> {
     }
   }
 
-  Future<void> _chatWithAdvisor() async {
-    final lastQuestion = _messages.lastWhere(
-      (message) => message.fromUser,
-      orElse: () => const SakhiMessage(text: '', fromUser: true),
-    );
-    _add(const SakhiMessage(text: 'Chat with my advisor', fromUser: true));
-    try {
-      final advisor = await ref
-          .read(assistantRepositoryProvider)
-          .connectAdvisor(lastQuestion.text);
-      _add(
-        SakhiMessage(
-          fromUser: false,
-          text:
-              'I’ve passed this chat to $advisor. Advisors usually reply '
-              'within 2 working hours (Mon–Sat, 9 AM–6 PM), right here in '
-              'this chat.',
-        ),
-      );
-    } on AppException catch (error) {
-      _add(SakhiMessage(text: error.message, fromUser: false));
-    }
-  }
+  /// Opens the advisor chat with the last question ready to send.
+  void _chatWithAdvisor() => context.push(
+    AppRoutes.advisorChat,
+    extra: _messages.where((message) => message.fromUser).lastOrNull?.text,
+  );
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -286,19 +270,7 @@ class _SakhiScreenState extends ConsumerState<SakhiScreen> {
               ? CrossAxisAlignment.end
               : CrossAxisAlignment.start,
           children: [
-            Container(
-              margin: const EdgeInsets.only(top: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: user ? AppColors.blue : AppColors.surface,
-                border: user ? null : Border.all(color: AppColors.border),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Text(
-                message.text,
-                style: TextStyle(color: user ? AppColors.onBlue : null),
-              ),
-            ),
+            ChatBubble(text: message.text, fromUser: user),
             if (message.actions.isNotEmpty || message.offerTeam)
               Wrap(
                 spacing: 4,

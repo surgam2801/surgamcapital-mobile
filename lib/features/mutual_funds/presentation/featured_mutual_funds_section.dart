@@ -51,7 +51,7 @@ class FeaturedMutualFundsSection extends ConsumerWidget {
                 ? 'Illustrative sample values; these are not actual schemes.'
                 : capturedAmfi && hasMockStats
                 ? 'AMFI examples; card stats are mock preview values, not popularity-ranked or sponsored.'
-                : capturedAmfi
+                : capturedAmfi && isAmfiSampleMode
                 ? 'Captured AMFI examples; not popularity-ranked or sponsored.'
                 : 'Examples only; not popularity-ranked or sponsored.';
             return Column(

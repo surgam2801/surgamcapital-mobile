@@ -36,24 +36,29 @@ class MutualFundSchemeCardSummary extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 6),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: AppColors.surfaceRaised,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
-                child: Text(
-                  'Core Pick',
-                  style: textTheme.labelSmall?.copyWith(
-                    color: AppColors.success,
-                    height: 1,
-                    fontWeight: FontWeight.w700,
+            if (scheme.corePick) ...[
+              const SizedBox(width: 6),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceRaised,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 4,
+                  ),
+                  child: Text(
+                    'Core Pick',
+                    style: textTheme.labelSmall?.copyWith(
+                      color: AppColors.success,
+                      height: 1,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
-            ),
+            ],
           ],
         ),
         const SizedBox(height: 3),

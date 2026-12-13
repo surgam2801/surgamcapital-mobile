@@ -86,11 +86,12 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
           .read(authenticationRepositoryProvider)
           .verifyOtp(challengeId: challenge.challengeId, otp: _otp.text);
       if (!mounted) return;
+      // First, so that the start page depends on this account's KYC.
+      ref.read(authenticatedProvider.notifier).authenticated();
       final home = widget.signUp
           ? AppRoutes.onboarding
           : await ref.read(signedInHomeProvider.future);
       if (!mounted) return;
-      ref.read(authenticatedProvider.notifier).authenticated();
       context.go(home);
     } on AppException catch (error) {
       if (!mounted) return;

@@ -4,8 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_async_view.dart';
 import '../../../core/widgets/app_shell.dart';
-import '../data/mock_education_repository.dart';
+import '../../../l10n/l10n.dart';
+import '../data/education_providers.dart';
 
 class ArticleDetailScreen extends ConsumerWidget {
   const ArticleDetailScreen({super.key, required this.slug});
@@ -15,26 +17,18 @@ class ArticleDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isMobile = AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width);
-    final repository = ref.watch(educationRepositoryProvider);
     return AppShell(
       title: 'Learn',
       selectedTab: AppTab.learn,
-      body: FutureBuilder(
-        future: repository.getArticle(slug),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final article = snapshot.data;
+      body: AppAsyncView(
+        value: ref.watch(articleProvider(slug)),
+        onRetry: () => ref.invalidate(articleProvider(slug)),
+        builder: (article) {
           if (article == null) {
-            return Column(
-              children: [
-                const Text('Article not found'),
-                TextButton(
-                  onPressed: () => context.go('/education'),
-                  child: const Text('Back to education'),
-                ),
-              ],
+            return AppMessageState(
+              message: context.l10n.articleNotFound,
+              action: 'Back to education',
+              onAction: () => context.go('/education'),
             );
           }
           return Column(

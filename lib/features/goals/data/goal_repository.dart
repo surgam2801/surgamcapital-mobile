@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_exception.dart';
+import '../../authentication/application/auth_state.dart';
 import '../../authentication/data/authentication_providers.dart';
 import '../domain/investment_goal.dart';
 
@@ -17,9 +18,10 @@ final goalRepositoryProvider = Provider<GoalRepository>((ref) {
 });
 
 /// Goals shown on the portfolio and goals pages. Invalidate after a change.
-final goalsProvider = FutureProvider<List<InvestmentGoal>>(
-  (ref) => ref.watch(goalRepositoryProvider).goals(),
-);
+final goalsProvider = FutureProvider<List<InvestmentGoal>>((ref) {
+  ref.watch(authenticatedProvider); // Another account has its own goals.
+  return ref.watch(goalRepositoryProvider).goals();
+});
 
 /// In-memory goals for the sample investor.
 class MockGoalRepository implements GoalRepository {

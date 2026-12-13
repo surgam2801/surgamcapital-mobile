@@ -1,30 +1,38 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/errors/app_exception.dart';
+import '../../../core/network/api_data.dart';
+import '../../authentication/application/auth_state.dart';
 import '../../authentication/data/authentication_providers.dart';
+import '../../authentication/data/authentication_repository.dart';
 import '../domain/invest_order.dart';
+import 'mock_invest_repository.dart';
 
-/// Placing SIP and lump-sum orders. Every order is confirmed with an OTP.
+/// Placing SIP, lump-sum and redemption orders. Every order is confirmed
+/// with an OTP.
 abstract interface class InvestRepository {
   Future<InvestSetup> setup();
 
   /// The advisor's suggested funds for a goal, as shares of the amount.
+  /// Empty until the advisor sets the plan.
   Future<List<InvestLine>> goalPlan(String goalId);
 
-  /// Sends the order confirmation OTP; returns the masked mobile number.
-  Future<String> sendOtp();
+  /// Sends the OTP that confirms [draft], and only [draft].
+  Future<AuthChallenge> sendOtp(OrderDraft draft);
 
+  /// Places [draft]. Use one [idempotencyKey] per order and send it again
+  /// when retrying, so a lost reply never invests twice.
   Future<PlacedOrder> placeOrder({
-    required InvestRequest request,
-    required int sipDay,
-    required bool annualStepUp,
-    required String payment,
+    required OrderDraft draft,
+    required String challengeId,
     required String otp,
-    String? goalName,
+    required String idempotencyKey,
   });
 
-  Future<List<PlacedOrder>> orders();
+  /// Newest first; all statuses when [status] is null.
+  Future<PagedList<PlacedOrder>> orders({OrderStatus? status, int page = 0});
+
+  Future<PlacedOrder> order(String reference);
 }
 
 final investRepositoryProvider = Provider<InvestRepository>((ref) {
@@ -32,14 +40,36 @@ final investRepositoryProvider = Provider<InvestRepository>((ref) {
   return ApiInvestRepository(ref.watch(apiDioProvider));
 });
 
-final investSetupProvider = FutureProvider<InvestSetup>(
-  (ref) => ref.watch(investRepositoryProvider).setup(),
-);
+final investSetupProvider = FutureProvider.autoDispose<InvestSetup>((ref) {
+  ref.watch(authenticatedProvider);
+  return ref.watch(investRepositoryProvider).setup();
+});
 
-/// Orders placed from the app; invalidate after placing one.
-final placedOrdersProvider = FutureProvider<List<PlacedOrder>>(
-  (ref) => ref.watch(investRepositoryProvider).orders(),
-);
+final goalPlanProvider = FutureProvider.autoDispose
+    .family<List<InvestLine>, String>((ref, goalId) {
+      ref.watch(authenticatedProvider);
+      return ref.watch(investRepositoryProvider).goalPlan(goalId);
+    });
+
+/// A page of orders with one status, or with any when it is null.
+final ordersProvider = FutureProvider.autoDispose
+    .family<PagedList<PlacedOrder>, ({OrderStatus? status, int page})>((
+      ref,
+      query,
+    ) {
+      ref.watch(authenticatedProvider);
+      return ref
+          .watch(investRepositoryProvider)
+          .orders(status: query.status, page: query.page);
+    });
+
+final orderProvider = FutureProvider.autoDispose.family<PlacedOrder, String>((
+  ref,
+  reference,
+) {
+  ref.watch(authenticatedProvider);
+  return ref.watch(investRepositoryProvider).order(reference);
+});
 
 /// First debit for a SIP on [sipDay]: this month if still ahead, else next.
 DateTime nextSipDate(int sipDay, {DateTime? from}) {
@@ -50,154 +80,84 @@ DateTime nextSipDate(int sipDay, {DateTime? from}) {
       : DateTime(today.year, today.month + 1, sipDay);
 }
 
-/// Sample investor's mandates, nominee and advisor; any OTP is accepted.
-class MockInvestRepository implements InvestRepository {
-  final _orders = <PlacedOrder>[];
-
-  @override
-  Future<InvestSetup> setup() async => const InvestSetup(
-    sipMandates: ['UPI AutoPay · HDFC ••4821', 'eNACH · ICICI ••1093'],
-    paymentMethods: ['UPI · HDFC ••4821', 'Net banking · ICICI ••1093'],
-    nominee: 'Rohan Nair (spouse)',
-    advisorName: 'Rahul Kumar',
-    advisorArn: 'ARN-000000 (sample)',
-  );
-
-  @override
-  Future<List<InvestLine>> goalPlan(String goalId) async => const [
-    InvestLine(
-      schemeName: '[DEMO] Cedar Flexi Cap Fund',
-      assetClass: 'Equity',
-      share: .60,
-    ),
-    InvestLine(
-      schemeName: '[DEMO] Harbor Mid Cap Fund',
-      assetClass: 'Equity',
-      share: .26,
-    ),
-    InvestLine(
-      schemeName: '[DEMO] Willow Short Duration Fund',
-      assetClass: 'Debt',
-      share: .14,
-    ),
-  ];
-
-  @override
-  Future<String> sendOtp() async => '******3210';
-
-  @override
-  Future<PlacedOrder> placeOrder({
-    required InvestRequest request,
-    required int sipDay,
-    required bool annualStepUp,
-    required String payment,
-    required String otp,
-    String? goalName,
-  }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 400));
-    final order = PlacedOrder(
-      reference: 'SC-ORD-${1001 + _orders.length}',
-      mode: request.mode,
-      lines: request.lines,
-      amount: request.amount,
-      firstDebit: request.mode == InvestMode.sip
-          ? nextSipDate(sipDay)
-          : DateTime.now(),
-      goalName: goalName,
-    );
-    _orders.add(order);
-    return order;
-  }
-
-  @override
-  Future<List<PlacedOrder>> orders() async => List.unmodifiable(_orders);
-}
-
 class ApiInvestRepository implements InvestRepository {
   ApiInvestRepository(this._dio);
+
+  static const _orderFailed = 'Unable to place the order. Please retry.';
+  static const _loadFailed = 'Unable to load your orders. Please retry.';
 
   final Dio _dio;
 
   @override
-  Future<InvestSetup> setup() async {
-    final data = await _send(() => _dio.get('/api/v1/invest/setup')) as Map;
-    return InvestSetup(
-      sipMandates: List<String>.from(data['sipMandates'] as List),
-      paymentMethods: List<String>.from(data['paymentMethods'] as List),
-      nominee: data['nominee'] as String,
-      advisorName: data['advisorName'] as String,
-      advisorArn: data['advisorArn'] as String,
-    );
-  }
+  Future<InvestSetup> setup() async => InvestSetup.fromJson(
+    await apiData(
+      () => _dio.get<dynamic>('/api/v1/invest/setup'),
+      fallback: 'Unable to load your payment details. Please retry.',
+    ),
+  );
 
   @override
-  Future<List<InvestLine>> goalPlan(String goalId) async {
-    final data = await _send(() => _dio.get('/api/v1/goals/$goalId/plan'));
-    return [
-      for (final line in (data as List).cast<Map<String, dynamic>>())
-        InvestLine(
-          schemeId: line['schemeId'] as String?,
-          schemeName: line['schemeName'] as String,
-          assetClass: line['assetClass'] as String,
-          share: (line['share'] as num).toDouble(),
+  Future<List<InvestLine>> goalPlan(String goalId) async => [
+    for (final line in jsonObjects(
+      await apiData<List<dynamic>>(
+        () => _dio.get<dynamic>('/api/v1/goals/$goalId/plan'),
+        fallback: 'Unable to load the funds for this goal. Please retry.',
+      ),
+    ))
+      InvestLine(
+        schemeId: line['schemeId'] as String?,
+        schemeName: line['schemeName'] as String,
+        assetClass: line['assetClass'] as String,
+        share: (line['share'] as num).toDouble(),
+      ),
+  ];
+
+  @override
+  Future<AuthChallenge> sendOtp(OrderDraft draft) async =>
+      AuthChallenge.fromJson(
+        await apiData(
+          () => _dio.post<dynamic>('/api/v1/orders/otp', data: draft.toJson()),
+          fallback: _orderFailed,
         ),
-    ];
-  }
-
-  @override
-  Future<String> sendOtp() async =>
-      await _send(() => _dio.post('/api/v1/orders/otp')) as String;
+      );
 
   @override
   Future<PlacedOrder> placeOrder({
-    required InvestRequest request,
-    required int sipDay,
-    required bool annualStepUp,
-    required String payment,
+    required OrderDraft draft,
+    required String challengeId,
     required String otp,
-    String? goalName,
-  }) async {
-    final data =
-        await _send(
-              () => _dio.post(
-                '/api/v1/orders',
-                data: {
-                  'mode': request.mode.name.toUpperCase(),
-                  'goalId': request.goalId,
-                  'lines': [
-                    for (final line in request.lines)
-                      line.toJson(request.amount),
-                  ],
-                  'sipDay': sipDay,
-                  'annualStepUpPercent': annualStepUp ? 10 : 0,
-                  'payment': payment,
-                  'otp': otp,
-                },
-              ),
-            )
-            as Map<String, dynamic>;
-    return PlacedOrder(
-      reference: data['reference'] as String,
-      mode: request.mode,
-      lines: request.lines,
-      amount: request.amount,
-      firstDebit: DateTime.parse(data['firstDebit'] as String),
-      goalName: goalName,
-    );
-  }
+    required String idempotencyKey,
+  }) async => PlacedOrder.fromJson(
+    await apiData(
+      () => _dio.post<dynamic>(
+        draft.path,
+        data: {...draft.toJson(), 'challengeId': challengeId, 'otp': otp},
+        options: Options(headers: {'Idempotency-Key': idempotencyKey}),
+      ),
+      fallback: _orderFailed,
+    ),
+  );
 
   @override
-  Future<List<PlacedOrder>> orders() async => const [];
+  Future<PagedList<PlacedOrder>> orders({
+    OrderStatus? status,
+    int page = 0,
+  }) async => PagedList.fromJson(
+    await apiData(
+      () => _dio.get<dynamic>(
+        '/api/v1/orders',
+        queryParameters: {'status': ?status?.name.toUpperCase(), 'page': page},
+      ),
+      fallback: _loadFailed,
+    ),
+    PlacedOrder.fromJson,
+  );
 
-  Future<Object?> _send(Future<Response<dynamic>> Function() request) async {
-    try {
-      final body = (await request()).data;
-      if (body is! Map<String, dynamic> || body['success'] != true) {
-        throw const AppException('The order service returned an error.');
-      }
-      return body['data'];
-    } on DioException catch (error) {
-      throw AppException.fromDio(error, 'Unable to place the order. Retry.');
-    }
-  }
+  @override
+  Future<PlacedOrder> order(String reference) async => PlacedOrder.fromJson(
+    await apiData(
+      () => _dio.get<dynamic>('/api/v1/orders/$reference'),
+      fallback: _loadFailed,
+    ),
+  );
 }

@@ -107,9 +107,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get family => 'Family';
 
   @override
-  String get currentValueSample => 'Current value · SAMPLE DATA';
-
-  @override
   String get invested => 'Invested';
 
   @override
@@ -119,17 +116,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get monthlySip => 'Monthly SIP';
 
   @override
-  String get xirrNote =>
-      '*XIRR is an illustrative demo assumption, not computed performance.';
-
-  @override
   String get yourGoals => 'Your goals';
 
   @override
   String get seeAll => 'See all';
-
-  @override
-  String get assetMixSample => 'Asset mix (sample)';
 
   @override
   String get rebalanceSuggested => 'Rebalance suggested.';
@@ -155,9 +145,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statusActive => 'active';
-
-  @override
-  String get statusUpcoming => 'upcoming';
 
   @override
   String get sips => 'SIPs';
@@ -186,13 +173,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get messageAdvisor => 'Message your advisor';
-
-  @override
-  String get samplePortfolio => 'Sample portfolio';
-
-  @override
-  String get samplePortfolioNote =>
-      'Fictional records and values; no real orders are placed.';
 
   @override
   String goalOnTrack(String year) {
@@ -327,4 +307,684 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeRoseNote => 'Rose and violet on a soft blush background.';
+
+  @override
+  String get somethingWentWrong => 'Something went wrong. Please retry.';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get change => 'Change';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String get none => 'None';
+
+  @override
+  String get amount => 'Amount';
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String get value => 'Value';
+
+  @override
+  String get returns => 'Returns';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get nothingForFilter => 'Nothing to show for this filter.';
+
+  @override
+  String get previousPage => 'Previous page';
+
+  @override
+  String get nextPage => 'Next page';
+
+  @override
+  String get linkNotOpened => 'The page could not be opened. Please retry.';
+
+  @override
+  String get confirmYourSip => 'Confirm your SIP';
+
+  @override
+  String get confirmYourInvestment => 'Confirm your investment';
+
+  @override
+  String get forGoal => 'For';
+
+  @override
+  String get noGoal => 'No goal';
+
+  @override
+  String get investFor => 'Invest for';
+
+  @override
+  String get monthlyTotal => 'Monthly total';
+
+  @override
+  String get sipDate => 'SIP date';
+
+  @override
+  String get debitedMonthly => 'Debited every month';
+
+  @override
+  String dayOfMonth(String day) {
+    return '$day of month';
+  }
+
+  @override
+  String get raiseSip => 'Raise SIP 10% every year';
+
+  @override
+  String get raiseSipNote => 'Keeps pace with your income and cost inflation';
+
+  @override
+  String get nominee => 'Nominee';
+
+  @override
+  String get setUpMandate => 'Set up mandate';
+
+  @override
+  String get addBankAccount => 'Add bank account';
+
+  @override
+  String get payWith => 'Pay with';
+
+  @override
+  String get needMandate => 'A SIP needs an active mandate.';
+
+  @override
+  String get needBankAccount => 'A verified bank account is needed.';
+
+  @override
+  String mandateTooLow(String amount) {
+    return 'This mandate allows up to $amount. Choose another one or lower the amount.';
+  }
+
+  @override
+  String firstInstalmentNote(String amount, String date) {
+    return 'First instalment of $amount is debited on $date. You can pause or stop any time from Portfolio.';
+  }
+
+  @override
+  String lumpSumNote(String amount) {
+    return '$amount is debited now. Units are allotted at the NAV of the day the money reaches the fund house.';
+  }
+
+  @override
+  String advisorServices(String name, String arn) {
+    return 'Your advisor $name ($arn) services this account.';
+  }
+
+  @override
+  String get confirmWithOtp => 'Confirm with OTP';
+
+  @override
+  String get marketRisk =>
+      'Mutual fund investments are subject to market risks.';
+
+  @override
+  String get monthlyAmount => 'Monthly amount';
+
+  @override
+  String minimumAmount(String amount) {
+    return 'Minimum $amount';
+  }
+
+  @override
+  String get orderFailed => 'The order could not be completed.';
+
+  @override
+  String completePayment(String reference) {
+    return 'Complete the payment · $reference';
+  }
+
+  @override
+  String sipConfirmed(String reference) {
+    return 'SIP confirmed · $reference';
+  }
+
+  @override
+  String orderPlaced(String reference) {
+    return 'Order placed · $reference';
+  }
+
+  @override
+  String get enterOtp => 'Enter OTP';
+
+  @override
+  String otpSentToConfirm(String destination) {
+    return 'Sent to $destination to confirm this request.';
+  }
+
+  @override
+  String get sixDigitOtp => 'Six-digit OTP';
+
+  @override
+  String get resendOtp => 'Resend OTP';
+
+  @override
+  String get holdingDetails => 'Holding details';
+
+  @override
+  String get currentValue => 'Current value';
+
+  @override
+  String get units => 'Units';
+
+  @override
+  String get averageNav => 'Average NAV';
+
+  @override
+  String get latestNav => 'Latest NAV';
+
+  @override
+  String get folio => 'Folio';
+
+  @override
+  String get planAndOption => 'Plan · option';
+
+  @override
+  String get valueVsInvested => 'Value vs invested';
+
+  @override
+  String get noHistoryYet =>
+      'The chart will show once there is enough history.';
+
+  @override
+  String get investMore => 'Invest more';
+
+  @override
+  String get myHoldings => 'My holdings';
+
+  @override
+  String get noHoldings =>
+      'No holdings yet. Units show here after your first investment is allotted.';
+
+  @override
+  String get redeemFrom => 'Redeem from';
+
+  @override
+  String get assetMix => 'Asset mix';
+
+  @override
+  String get exploreFunds => 'Explore funds';
+
+  @override
+  String navAsOf(String date) {
+    return 'NAV as of $date';
+  }
+
+  @override
+  String get xirrUnavailable => 'XIRR needs a longer history.';
+
+  @override
+  String get absoluteReturn => 'Absolute return';
+
+  @override
+  String get switchReturn => 'Switch between XIRR and absolute return';
+
+  @override
+  String get mySips => 'My SIPs';
+
+  @override
+  String get sipStatusActive => 'Active';
+
+  @override
+  String get sipStatusPaused => 'Paused';
+
+  @override
+  String get sipStatusStopped => 'Stopped';
+
+  @override
+  String get noSips => 'No SIPs yet. Start one from any fund page.';
+
+  @override
+  String get runningSips => 'Running';
+
+  @override
+  String sipNext(String date) {
+    return 'Next $date';
+  }
+
+  @override
+  String sipPausedUntil(String date) {
+    return 'Paused until $date';
+  }
+
+  @override
+  String instalmentsPaid(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count instalments paid',
+      one: '1 instalment paid',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orderHistory => 'Order history';
+
+  @override
+  String get statusPending => 'Pending';
+
+  @override
+  String get statusProcessing => 'Processing';
+
+  @override
+  String get statusSuccessful => 'Successful';
+
+  @override
+  String get statusFailed => 'Failed';
+
+  @override
+  String get noOrders => 'No orders yet.';
+
+  @override
+  String get transactionHistory => 'Transaction history';
+
+  @override
+  String get noTransactions =>
+      'No transactions yet. They show here once units are allotted or redeemed.';
+
+  @override
+  String get purchase => 'Purchase';
+
+  @override
+  String get redemption => 'Redemption';
+
+  @override
+  String get switchIn => 'Switch in';
+
+  @override
+  String get switchOut => 'Switch out';
+
+  @override
+  String get lumpSum => 'Lump sum';
+
+  @override
+  String unitsCount(String units) {
+    return '$units units';
+  }
+
+  @override
+  String get assetClass => 'Asset class';
+
+  @override
+  String get category => 'Category';
+
+  @override
+  String get fundHouse => 'Fund house';
+
+  @override
+  String get fund => 'Fund';
+
+  @override
+  String get targetMix => 'Target mix';
+
+  @override
+  String get orderType => 'Type';
+
+  @override
+  String get orderedOn => 'Ordered on';
+
+  @override
+  String get goal => 'Goal';
+
+  @override
+  String get firstDebit => 'First debit';
+
+  @override
+  String get expectedPayout => 'Expected payout';
+
+  @override
+  String get payment => 'Payment';
+
+  @override
+  String get paymentReceived => 'Received';
+
+  @override
+  String get payNow => 'Pay now';
+
+  @override
+  String get approvePayment =>
+      'Approve the payment request in your bank or UPI app.';
+
+  @override
+  String get refreshStatus => 'Refresh status';
+
+  @override
+  String redeemAmountError(String max) {
+    return 'Enter an amount up to $max';
+  }
+
+  @override
+  String get redeemAll => 'Redeem everything';
+
+  @override
+  String get redeemNote =>
+      'The money goes to your verified bank account. Exit load and tax may apply.';
+
+  @override
+  String get stopSipTitle => 'Stop this SIP?';
+
+  @override
+  String get stopSipNote =>
+      'No more instalments will be debited. Units you already hold stay invested.';
+
+  @override
+  String get stopSip => 'Stop SIP';
+
+  @override
+  String get started => 'Started';
+
+  @override
+  String get nextInstalment => 'Next instalment';
+
+  @override
+  String get startsAgain => 'Starts again';
+
+  @override
+  String get yearlyStepUp => 'Yearly step-up';
+
+  @override
+  String get paidSoFar => 'Instalments paid';
+
+  @override
+  String get mandate => 'Mandate';
+
+  @override
+  String get pauseSip => 'Pause SIP';
+
+  @override
+  String get resumeSip => 'Resume SIP';
+
+  @override
+  String get skipHowMany => 'How many instalments to skip?';
+
+  @override
+  String get taxReports => 'Tax reports';
+
+  @override
+  String get capitalGains => 'Capital gains';
+
+  @override
+  String get transactionStatement => 'Transaction statement';
+
+  @override
+  String get financialYear => 'Financial year';
+
+  @override
+  String get downloadReport => 'Download report';
+
+  @override
+  String get bankChecking => 'Checking';
+
+  @override
+  String get bankVerified => 'Verified';
+
+  @override
+  String get bankNotVerified => 'Not verified';
+
+  @override
+  String get bankNameMismatch => 'Name mismatch';
+
+  @override
+  String get bankAccounts => 'Bank accounts';
+
+  @override
+  String get bankAccountsIntro =>
+      'Investments are paid from, and redemptions paid to, an account in your own name.';
+
+  @override
+  String get noBankAccounts => 'No bank account added yet.';
+
+  @override
+  String get primaryAccount => 'Primary';
+
+  @override
+  String get accountSavings => 'Savings';
+
+  @override
+  String get accountCurrent => 'Current';
+
+  @override
+  String get bankFailedNote =>
+      'The bank could not verify this account. Check the number and IFSC, then add it again.';
+
+  @override
+  String get bankMismatchNote =>
+      'The name on this account does not match your KYC name. Use an account in your own name.';
+
+  @override
+  String get accountNumber => 'Account number';
+
+  @override
+  String get accountNumberError => 'Enter a valid account number';
+
+  @override
+  String get confirmAccountNumber => 'Confirm account number';
+
+  @override
+  String get accountNumberMismatch => 'The account numbers do not match';
+
+  @override
+  String get ifscError => 'Enter a valid IFSC, such as HDFC0001234';
+
+  @override
+  String get accountType => 'Account type';
+
+  @override
+  String get bankCheckNote =>
+      'We check with your bank that the account is in your name.';
+
+  @override
+  String get verifyAccount => 'Verify account';
+
+  @override
+  String get mandates => 'Mandates';
+
+  @override
+  String get mandatesIntro =>
+      'A mandate lets your bank pay SIP instalments automatically, up to the limit you set.';
+
+  @override
+  String get noMandates => 'No mandate set up yet.';
+
+  @override
+  String get mandateRejected => 'Rejected';
+
+  @override
+  String get mandateCancelled => 'Cancelled';
+
+  @override
+  String get tapToApprove => 'Tap to approve with your bank';
+
+  @override
+  String mandateLimit(String amount) {
+    return 'Up to $amount a month';
+  }
+
+  @override
+  String get mandateNeedsBank => 'Add a verified bank account first.';
+
+  @override
+  String mandateAmountError(String min, String max) {
+    return 'Enter an amount from $min to $max';
+  }
+
+  @override
+  String get upiAutopayNote => 'Approve once in your UPI app.';
+
+  @override
+  String get enachNote =>
+      'Approve with net banking or your debit card. Allows higher limits.';
+
+  @override
+  String get bankAccount => 'Bank account';
+
+  @override
+  String get monthlyLimit => 'Monthly limit';
+
+  @override
+  String get monthlyLimitNote =>
+      'The most your bank may debit in a month. Only your SIP amount is debited.';
+
+  @override
+  String get nominees => 'Nominees';
+
+  @override
+  String get nomineesIntro =>
+      'A nominee can claim your investments if something happens to you.';
+
+  @override
+  String get nomineeRequired =>
+      'Add a nominee, or choose not to nominate anyone.';
+
+  @override
+  String nomineeShareTotal(String total) {
+    return 'Shares must add up to 100%. They now add up to $total%.';
+  }
+
+  @override
+  String get nomineesSaved => 'Nominees saved.';
+
+  @override
+  String get noNominees => 'No nominee added yet.';
+
+  @override
+  String guardianIs(String name) {
+    return 'Guardian: $name';
+  }
+
+  @override
+  String get addNominee => 'Add nominee';
+
+  @override
+  String get nomineeOptOut => 'I do not want to nominate anyone';
+
+  @override
+  String get nomineeOptOutNote =>
+      'Your family may need court papers to claim your investments.';
+
+  @override
+  String get relationSpouse => 'Spouse';
+
+  @override
+  String get relationFather => 'Father';
+
+  @override
+  String get relationMother => 'Mother';
+
+  @override
+  String get relationSon => 'Son';
+
+  @override
+  String get relationDaughter => 'Daughter';
+
+  @override
+  String get relationBrother => 'Brother';
+
+  @override
+  String get relationSister => 'Sister';
+
+  @override
+  String get relationOther => 'Other';
+
+  @override
+  String get fullName => 'Full name';
+
+  @override
+  String get nomineeNameError => 'Enter the nominee’s full name';
+
+  @override
+  String get relationship => 'Relationship';
+
+  @override
+  String get relationshipError => 'Choose a relationship';
+
+  @override
+  String get dateOfBirth => 'Date of birth';
+
+  @override
+  String get dateOfBirthError => 'Choose the date of birth';
+
+  @override
+  String get guardianName => 'Guardian’s name';
+
+  @override
+  String get guardianError => 'A nominee under 18 needs a guardian';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get shareError => 'Enter a share from 1 to 100';
+
+  @override
+  String get goalPlanEmpty =>
+      'Your advisor has not set a plan for this goal yet. You can invest here once the plan is ready.';
+
+  @override
+  String welcomeName(String name) {
+    return 'Welcome, $name';
+  }
+
+  @override
+  String get bankAccountsLinkNote =>
+      'The accounts you invest from and redeem to';
+
+  @override
+  String get mandatesLinkNote => 'Automatic payments for your SIPs';
+
+  @override
+  String get nomineesLinkNote => 'Who can claim your investments';
+
+  @override
+  String get advisorChatTitle => 'Advisor chat';
+
+  @override
+  String get advisorChatEmpty =>
+      'No messages yet. Write to your advisor below; replies show here.';
+
+  @override
+  String get advisorChatHint => 'Write a message';
+
+  @override
+  String get sendMessage => 'Send';
+
+  @override
+  String get noArticles => 'No articles yet.';
+
+  @override
+  String get articleNotFound => 'This article could not be found.';
+
+  @override
+  String get pageEmpty => 'This page has no content yet.';
 }

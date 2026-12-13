@@ -137,40 +137,33 @@ class SchemeComparisonScreen extends ConsumerWidget {
               ),
               _row(
                 'Riskometer',
-                schemes
-                    .map((scheme) => scheme.riskometer ?? 'Unavailable')
-                    .toList(),
+                schemes.map((scheme) => scheme.riskometer ?? '—').toList(),
               ),
               _row(
                 'Latest NAV',
                 schemes
                     .map(
-                      (scheme) =>
-                          scheme.latestNav?.toStringAsFixed(4) ?? 'Unavailable',
+                      (scheme) => scheme.latestNav?.toStringAsFixed(4) ?? '—',
                     )
                     .toList(),
               ),
               _row(
                 'NAV date',
-                schemes
-                    .map((scheme) => scheme.latestNavDate ?? 'Unavailable')
-                    .toList(),
+                schemes.map((scheme) => scheme.latestNavDate ?? '—').toList(),
               ),
               _row(
                 'Expense ratio',
                 schemes
                     .map(
                       (scheme) => scheme.expenseRatio == null
-                          ? 'Unavailable'
+                          ? '—'
                           : '${scheme.expenseRatio!.toStringAsFixed(3)}%',
                     )
                     .toList(),
               ),
               _row(
                 'Benchmark',
-                schemes
-                    .map((scheme) => scheme.benchmarkName ?? 'Unavailable')
-                    .toList(),
+                schemes.map((scheme) => scheme.benchmarkName ?? '—').toList(),
               ),
               for (final period in const ['1Y', '3Y', '5Y', '10Y'])
                 _row(
@@ -185,7 +178,7 @@ class SchemeComparisonScreen extends ConsumerWidget {
                     if (metric == null ||
                         metric.status != 'AVAILABLE' ||
                         metric.value == null) {
-                      return 'Unavailable';
+                      return '—';
                     }
                     return '${metric.value!.toStringAsFixed(2)}%';
                   }).toList(),

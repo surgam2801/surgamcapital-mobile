@@ -3,15 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/routing/app_routes.dart';
+import '../../../core/widgets/app_async_view.dart';
 import '../../../core/widgets/app_shell.dart';
-import '../data/mock_education_repository.dart';
+import '../../../l10n/l10n.dart';
+import '../data/education_providers.dart';
 
 class EducationListingScreen extends ConsumerWidget {
   const EducationListingScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final repository = ref.watch(educationRepositoryProvider);
     return AppShell(
       title: 'Learn',
       selectedTab: AppTab.learn,
@@ -33,32 +34,25 @@ class EducationListingScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 12),
-          FutureBuilder(
-            future: repository.getArticles(),
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              final articles = snapshot.data ?? [];
-              if (articles.isEmpty) {
-                return const Center(
-                  child: Text('No educational articles available.'),
-                );
-              }
-              return Column(
-                children: [
-                  for (final article in articles) ...[
-                    AppLinkCard(
-                      icon: article.icon,
-                      title: article.title,
-                      subtitle: article.summary,
-                      onTap: () => context.push('/education/${article.slug}'),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                ],
-              );
-            },
+          AppAsyncView(
+            value: ref.watch(articlesProvider),
+            onRetry: () => ref.invalidate(articlesProvider),
+            builder: (articles) => articles.isEmpty
+                ? AppMessageState(message: context.l10n.noArticles)
+                : Column(
+                    children: [
+                      for (final article in articles) ...[
+                        AppLinkCard(
+                          icon: article.icon,
+                          title: article.title,
+                          subtitle: article.summary,
+                          onTap: () =>
+                              context.push('/education/${article.slug}'),
+                        ),
+                        const SizedBox(height: 8),
+                      ],
+                    ],
+                  ),
           ),
         ],
       ),

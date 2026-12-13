@@ -5,10 +5,12 @@ import 'package:go_router/go_router.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_async_view.dart';
 import '../../../core/widgets/app_brand.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/app_shell.dart';
-import '../../education/data/mock_education_repository.dart';
+import '../../../l10n/l10n.dart';
+import '../../education/data/education_providers.dart';
 
 class LandingScreen extends ConsumerWidget {
   const LandingScreen({super.key});
@@ -16,8 +18,7 @@ class LandingScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isMobile = AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width);
-    final featureCardHeight = isMobile ? 104.0 : 120.0;
-    final repository = ref.watch(educationRepositoryProvider);
+    final featureCardHeight = isMobile ? 108.0 : 120.0;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -43,19 +44,15 @@ class LandingScreen extends ConsumerWidget {
                   _HeroSection(),
                   _Section(
                     title: 'Learn before you invest',
-                    child: FutureBuilder(
-                      future: repository.getArticles(),
-                      builder: (context, snapshot) {
-                        if (snapshot.connectionState ==
-                            ConnectionState.waiting) {
-                          return const Center(
-                            child: Padding(
-                              padding: EdgeInsets.all(24),
-                              child: CircularProgressIndicator(),
-                            ),
+                    child: AppAsyncView(
+                      value: ref.watch(articlesProvider),
+                      onRetry: () => ref.invalidate(articlesProvider),
+                      builder: (articles) {
+                        if (articles.isEmpty) {
+                          return AppMessageState(
+                            message: context.l10n.noArticles,
                           );
                         }
-                        final articles = snapshot.data ?? const [];
                         return SizedBox(
                           key: const ValueKey('landing-article-carousel'),
                           height: featureCardHeight,

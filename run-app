@@ -5,7 +5,9 @@ project_root="$(cd "$(dirname "$0")" && pwd)"
 cd "$project_root"
 
 flutter_bin="${FLUTTER_BIN:-$HOME/development/flutter-sdk-3.44.2-arm64/flutter/bin/flutter}"
-port="${PORT:-8083}"
+# The API accepts requests from http://localhost:8081 only.
+port="${PORT:-8081}"
+api_base_url="${API_BASE_URL:-http://localhost:3000}"
 open_windows="${OPEN_WINDOWS:-true}"
 
 if ! [[ "$port" =~ ^[0-9]+$ ]] || ((port < 1024 || port > 65535)); then
@@ -22,7 +24,7 @@ if [[ ! -x "$flutter_bin" ]]; then
   fi
 fi
 
-url="http://127.0.0.1:$port"
+url="http://localhost:$port"
 server_pid=""
 
 cleanup() {
@@ -39,23 +41,29 @@ is_flutter_server() {
     grep -Eq 'flutter_bootstrap\.js|main\.dart\.js'
 }
 
-if lsof -nP -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1; then
-  echo "Port $port is already in use. Stop that service or choose another port with PORT=8084 ./run-app." >&2
-  lsof -nP -iTCP:"$port" -sTCP:LISTEN >&2 || true
+if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then
+  echo "Port $port is already in use. Stop that service and run this again." >&2
+  if command -v lsof >/dev/null 2>&1; then
+    lsof -nP -iTCP:"$port" -sTCP:LISTEN >&2 || true
+  fi
   exit 1
 fi
 
-echo "Starting Flutter web preview at $url"
-echo "Preview mode uses mock authentication and the bundled AMFI sample; it does not require the backend, PostgreSQL, or Redis."
+if [[ "$port" != 8081 ]]; then
+  echo "Warning: the API accepts http://localhost:8081 only, so requests from port $port will be blocked by the browser." >&2
+fi
+if ! curl -sS --max-time 3 -o /dev/null "$api_base_url/api/health" 2>/dev/null; then
+  echo "Warning: no API is answering at $api_base_url. Start it, or screens will show connection errors." >&2
+fi
+
+echo "Starting the Flutter web app at $url, using the API at $api_base_url"
 echo "Flutter build and runtime logs will appear below."
 "$flutter_bin" run \
   --no-dds \
   -d web-server \
-  --web-hostname 127.0.0.1 \
+  --web-hostname localhost \
   --web-port "$port" \
-  --dart-define=AUTH_MODE=mock \
-  --dart-define=AMFI_SAMPLE_MODE=true \
-  --dart-define=PORTFOLIO_DEMO_MODE=true &
+  --dart-define=API_BASE_URL="$api_base_url" &
 server_pid=$!
 
 ready=false
@@ -96,6 +104,10 @@ APPLESCRIPT
   elif [[ -d "/Applications/Google Chrome.app" ]]; then
     open -na "Google Chrome" --args --new-window --window-size=1440,900 "$url"
     open -na "Google Chrome" --args --app="$url" --window-size=390,844
+  elif command -v cmd.exe >/dev/null 2>&1; then
+    cmd.exe //c start "" "$url"
+  elif command -v xdg-open >/dev/null 2>&1; then
+    xdg-open "$url"
   else
     open "$url"
     echo "No supported browser app was found for separate resized windows." >&2

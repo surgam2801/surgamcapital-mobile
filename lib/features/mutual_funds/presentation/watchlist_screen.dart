@@ -78,7 +78,7 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
                   child: ListTile(
                     title: Text(scheme.schemeName),
                     subtitle: Text(
-                      '${scheme.amcName} · ${scheme.category} · NAV ${scheme.latestNav?.toStringAsFixed(4) ?? 'N/A'}',
+                      '${scheme.amcName} · ${scheme.category} · NAV ${scheme.latestNav?.toStringAsFixed(4) ?? '—'}',
                     ),
                     onTap: () =>
                         context.push('${AppRoutes.schemeDetail}/${scheme.id}'),

@@ -6,10 +6,9 @@ import 'amfi_sample_mutual_fund_repository.dart';
 import 'mutual_fund_repository.dart';
 import '../domain/mutual_fund_scheme.dart';
 
-const isAmfiSampleMode = bool.fromEnvironment(
-  'AMFI_SAMPLE_MODE',
-  defaultValue: true,
-);
+/// Bundled AMFI sample instead of the API, set with
+/// --dart-define=AMFI_SAMPLE_MODE=true.
+const isAmfiSampleMode = bool.fromEnvironment('AMFI_SAMPLE_MODE');
 
 final mutualFundRepositoryProvider = Provider<MutualFundRepository>((ref) {
   if (isAmfiSampleMode) return AmfiSampleMutualFundRepository();

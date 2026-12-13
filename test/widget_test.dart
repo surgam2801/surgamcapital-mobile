@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:surgam_capital/core/errors/app_exception.dart';
 import 'package:surgam_capital/core/widgets/app_shell.dart';
 import 'package:surgam_capital/app.dart';
 import 'package:surgam_capital/core/routing/app_router.dart';
@@ -12,32 +13,27 @@ import 'package:surgam_capital/core/theme/app_colors.dart';
 import 'package:surgam_capital/core/theme/theme_choice.dart';
 import 'package:surgam_capital/features/assistant/data/assistant_repository.dart';
 import 'package:surgam_capital/l10n/l10n.dart';
-import 'package:surgam_capital/features/authentication/data/authentication_providers.dart';
-import 'package:surgam_capital/features/authentication/data/mock_authentication_repository.dart';
+import 'package:surgam_capital/features/authentication/application/auth_state.dart';
 import 'package:surgam_capital/features/authentication/data/token_storage.dart';
-import 'package:surgam_capital/features/goals/data/goal_repository.dart';
 import 'package:surgam_capital/features/invest/data/invest_repository.dart';
+import 'package:surgam_capital/features/invest/data/mock_invest_repository.dart';
+import 'package:surgam_capital/features/invest/domain/invest_order.dart';
 import 'package:surgam_capital/features/mutual_funds/data/amfi_sample_mutual_fund_repository.dart';
-import 'package:surgam_capital/features/mutual_funds/data/mutual_fund_providers.dart';
 import 'package:surgam_capital/features/mutual_funds/domain/mutual_fund_scheme.dart';
 import 'package:surgam_capital/features/mutual_funds/presentation/mutual_fund_scheme_card_summary.dart';
 import 'package:surgam_capital/features/onboarding/data/mock_onboarding_repository.dart';
 import 'package:surgam_capital/features/onboarding/data/onboarding_providers.dart';
+import 'package:surgam_capital/features/onboarding/domain/onboarding_application.dart';
 import 'package:surgam_capital/features/onboarding/presentation/onboarding_screen.dart';
-import 'package:surgam_capital/features/portfolio/data/demo_portfolio_repository.dart';
-import 'package:surgam_capital/features/portfolio/presentation/demo_portfolio_screen.dart';
+import 'package:surgam_capital/features/portfolio/presentation/holding_detail_screen.dart';
+import 'package:surgam_capital/features/portfolio/presentation/portfolio_records_screens.dart';
+import 'package:surgam_capital/features/profile/domain/investor_profile.dart';
+
+import 'support/fakes.dart';
 
 Widget testApp({TokenStorage? tokenStorage}) {
   return ProviderScope(
-    overrides: [
-      tokenStorageProvider.overrideWithValue(
-        tokenStorage ?? _TestTokenStorage(),
-      ),
-      onboardingRepositoryProvider.overrideWithValue(
-        MockOnboardingRepository(),
-      ),
-      goalRepositoryProvider.overrideWithValue(MockGoalRepository()),
-    ],
+    overrides: testOverrides(tokenStorage: tokenStorage),
     child: const SurgamCapitalApp(),
   );
 }
@@ -111,6 +107,7 @@ void main() {
       mockData: false,
       expenseRatio: 1.6,
       minimumSip: 500,
+      corePick: true,
       performance: [
         PerformanceMetric(
           period: '3Y',
@@ -266,12 +263,7 @@ void main() {
   testWidgets('mock login reaches OTP without an API server', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          authenticationRepositoryProvider.overrideWithValue(
-            MockAuthenticationRepository(),
-          ),
-          tokenStorageProvider.overrideWithValue(_TestTokenStorage()),
-        ],
+        overrides: testOverrides(),
         child: const SurgamCapitalApp(),
       ),
     );
@@ -381,7 +373,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final tokenStorage = _TestTokenStorage();
+    final tokenStorage = FakeTokenStorage();
     await tokenStorage.saveTokens(
       accessToken: 'access',
       refreshToken: 'refresh',
@@ -391,10 +383,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('app-nav-portfolio')));
     await tester.pumpAndSettle();
 
-    expect(
-      find.text(portfolioDemoMode ? 'Priya Nair' : 'Investor profile'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('No holdings yet'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -450,9 +439,7 @@ void main() {
   testWidgets('investor home redirects to login without a stored session', (
     tester,
   ) async {
-    final container = ProviderContainer(
-      overrides: [tokenStorageProvider.overrideWithValue(_TestTokenStorage())],
-    );
+    final container = ProviderContainer(overrides: testOverrides());
     addTearDown(container.dispose);
     final router = container.read(appRouterProvider);
     router.go(AppRoutes.dashboard);
@@ -471,7 +458,7 @@ void main() {
       'stored session opens ${kycComplete ? 'the portfolio' : 'the investor home'} '
       'when KYC is ${kycComplete ? 'complete' : 'not done'}',
       (tester) async {
-        final tokenStorage = _TestTokenStorage();
+        final tokenStorage = FakeTokenStorage();
         await tokenStorage.saveTokens(
           accessToken: 'access',
           refreshToken: 'refresh',
@@ -488,11 +475,7 @@ void main() {
           );
         }
         final container = ProviderContainer(
-          overrides: [
-            tokenStorageProvider.overrideWithValue(tokenStorage),
-            onboardingRepositoryProvider.overrideWithValue(kyc),
-            goalRepositoryProvider.overrideWithValue(MockGoalRepository()),
-          ],
+          overrides: testOverrides(tokenStorage: tokenStorage, onboarding: kyc),
         );
         addTearDown(container.dispose);
         final router = container.read(appRouterProvider);
@@ -506,11 +489,9 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(
-          find.text(
-            kycComplete
-                ? (portfolioDemoMode ? 'Priya Nair' : 'Investor profile')
-                : 'Welcome to your investor home',
-          ),
+          kycComplete
+              ? find.textContaining('No holdings yet')
+              : find.text('Welcome to your investor home'),
           findsOneWidget,
         );
       },
@@ -524,14 +505,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final container = ProviderContainer(
-      overrides: [
-        tokenStorageProvider.overrideWithValue(_TestTokenStorage()),
-        mutualFundRepositoryProvider.overrideWithValue(
-          AmfiSampleMutualFundRepository(),
-        ),
-      ],
-    );
+    final container = ProviderContainer(overrides: testOverrides());
     addTearDown(container.dispose);
     final router = container.read(appRouterProvider);
     router.go(AppRoutes.explore);
@@ -602,12 +576,8 @@ void main() {
       tester.getSize(find.byKey(const ValueKey('scheme-search'))).height,
       closeTo(32 * 1.3, 0.1),
     );
-    expect(
-      // At most three lines of the 11px compact note text.
-      tester.getSize(find.byKey(const ValueKey('explore-source-note'))).height,
-      lessThan(72),
-    );
-    expect(find.textContaining('Stats are mock'), findsWidgets);
+    // Only builds with the bundled AMFI sample say that stats are mock.
+    expect(find.byKey(const ValueKey('explore-source-note')), findsNothing);
     expect(find.byKey(const ValueKey('explore-product-tabs')), findsOneWidget);
     expect(
       tester
@@ -708,10 +678,12 @@ void main() {
           matching: find.byType(Card),
         )
         .first;
-    expect(tester.getSize(schemeResultCard).height, lessThan(126));
+    // Includes the row with the watchlist button.
+    expect(tester.getSize(schemeResultCard).height, lessThan(160));
+    // Only funds the API marks as a core pick show the badge.
     expect(
       find.descendant(of: schemeResultCard, matching: find.text('Core Pick')),
-      findsOneWidget,
+      findsNothing,
     );
     final metricRow = find.descendant(
       of: schemeResultCard,
@@ -792,13 +764,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final container = ProviderContainer(
-      overrides: [
-        mutualFundRepositoryProvider.overrideWithValue(
-          AmfiSampleMutualFundRepository(),
-        ),
-      ],
-    );
+    final container = ProviderContainer(overrides: testOverrides());
     addTearDown(container.dispose);
     final router = container.read(appRouterProvider);
     router.go(AppRoutes.explore);
@@ -838,9 +804,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final container = ProviderContainer(
-      overrides: [tokenStorageProvider.overrideWithValue(_TestTokenStorage())],
-    );
+    final container = ProviderContainer(overrides: testOverrides());
     addTearDown(container.dispose);
     final router = container.read(appRouterProvider);
     router.go(AppRoutes.calculators);
@@ -933,9 +897,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final container = ProviderContainer(
-      overrides: [tokenStorageProvider.overrideWithValue(_TestTokenStorage())],
-    );
+    final container = ProviderContainer(overrides: testOverrides());
     addTearDown(container.dispose);
     final router = container.read(appRouterProvider);
     router.go('${AppRoutes.calculator}/retirement');
@@ -1005,12 +967,7 @@ void main() {
     tester,
   ) async {
     final container = ProviderContainer(
-      overrides: [
-        tokenStorageProvider.overrideWithValue(_TestTokenStorage()),
-        mutualFundRepositoryProvider.overrideWithValue(
-          _UnavailableMutualFundRepository(),
-        ),
-      ],
+      overrides: testOverrides(funds: _UnavailableMutualFundRepository()),
     );
     addTearDown(container.dispose);
     final router = container.read(appRouterProvider);
@@ -1052,12 +1009,7 @@ void main() {
     final repository = AmfiSampleMutualFundRepository();
     await tester.runAsync(() => repository.details('119769'));
     final container = ProviderContainer(
-      overrides: [
-        mutualFundRepositoryProvider.overrideWithValue(repository),
-        onboardingRepositoryProvider.overrideWithValue(
-          MockOnboardingRepository(),
-        ),
-      ],
+      overrides: testOverrides(funds: repository),
     );
     addTearDown(container.dispose);
     final router = container.read(appRouterProvider);
@@ -1095,150 +1047,381 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-    'portfolio navigation shows explicit unsynchronized state',
-    (tester) async {
-      final tokenStorage = _TestTokenStorage();
-      await tokenStorage.saveTokens(
-        accessToken: 'access',
-        refreshToken: 'refresh',
-      );
-      final container = ProviderContainer(
-        overrides: [
-          tokenStorageProvider.overrideWithValue(tokenStorage),
-          goalRepositoryProvider.overrideWithValue(MockGoalRepository()),
-          onboardingRepositoryProvider.overrideWithValue(
-            MockOnboardingRepository(),
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
-      final router = container.read(appRouterProvider);
-      router.go(AppRoutes.dashboard);
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: MaterialApp.router(routerConfig: router),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Portfolio').last);
-      await tester.pumpAndSettle();
+  testWidgets('empty portfolio says so and links to empty records', (
+    tester,
+  ) async {
+    final container = await _openApp(tester, AppRoutes.portfolio);
+    expect(find.textContaining('No holdings yet'), findsOneWidget);
+    expect(find.text('XIRR —'), findsOneWidget);
 
-      expect(find.text('Investor profile'), findsOneWidget);
-      expect(find.text('NOT SYNCED'), findsOneWidget);
-      expect(find.text('No synchronized holdings'), findsOneWidget);
-      expect(find.text('PORTFOLIO XIRR'), findsOneWidget);
-      expect(find.text('My SIPs'), findsOneWidget);
-      expect(find.text('Allotment'), findsNothing);
-      await tester.ensureVisible(find.text('Holdings').first);
-      await tester.tap(find.text('Holdings').first);
+    final router = container.read(appRouterProvider);
+    for (final (route, title, message) in [
+      (AppRoutes.portfolioHoldings, 'My holdings', 'No holdings yet'),
+      (AppRoutes.portfolioSips, 'My SIPs', 'No SIPs yet'),
+      (AppRoutes.portfolioOrders, 'Order history', 'No orders yet'),
+      (
+        AppRoutes.portfolioTransactions,
+        'Transaction history',
+        'No transactions yet',
+      ),
+      (AppRoutes.portfolioAllocation, 'Allocation', 'No holdings yet'),
+    ]) {
+      router.go(route);
       await tester.pumpAndSettle();
-      expect(find.text('My holdings'), findsOneWidget);
-      expect(find.text('No synchronized holdings'), findsOneWidget);
-      await tester.ensureVisible(find.text('Overview').first);
-      await tester.tap(find.text('Overview').first);
+      expect(find.text(title), findsWidgets, reason: route);
+      expect(find.textContaining(message), findsOneWidget, reason: route);
+      expect(tester.takeException(), isNull, reason: route);
+    }
+  });
+
+  testWidgets('portfolio shows the investor, values, returns and advisor', (
+    tester,
+  ) async {
+    await _openApp(
+      tester,
+      AppRoutes.portfolio,
+      portfolio: FakePortfolioRepository.withRecords(),
+      profile: FakeProfileRepository(fullName: 'Asha Rao'),
+    );
+    expect(find.text('Asha Rao'), findsOneWidget);
+    expect(find.text('₹1,70,000'), findsOneWidget);
+    expect(find.text('Test Contra Fund'), findsOneWidget);
+    // XIRR is null until there is enough history: a dash, not a number.
+    expect(find.text('XIRR —'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('portfolio-return-toggle')));
+    await tester.pumpAndSettle();
+    expect(find.text('Absolute return 13.3%'), findsOneWidget);
+    expect(find.text('Your advisor: Test Advisor'), findsOneWidget);
+    expect(find.text('Next review: —'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('portfolio load failure can be retried', (tester) async {
+    final portfolio = FakePortfolioRepository()..failure = 'Server is down.';
+    await _openApp(tester, AppRoutes.portfolio, portfolio: portfolio);
+    expect(find.text('Server is down.'), findsOneWidget);
+
+    portfolio.failure = null;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('No holdings yet'), findsOneWidget);
+  });
+
+  testWidgets('signing in again opens the portfolio when KYC is complete', (
+    tester,
+  ) async {
+    late final ProviderContainer container;
+    final kyc = _SignedInOnlyOnboardingRepository(
+      () => container.read(authenticatedProvider),
+    );
+    await _completeKyc(tester, kyc);
+    container = await _openApp(
+      tester,
+      AppRoutes.landing,
+      kyc: kyc,
+      signedIn: false,
+    );
+    Future<void> signIn() async {
+      await tester.tap(find.byKey(const ValueKey('landing-sign-in')));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('My SIPs'));
-      await tester.tap(find.text('My SIPs'));
+      await tester.enterText(
+        find.byKey(const Key('username-field')),
+        'investor',
+      );
+      await tester.enterText(
+        find.byKey(const Key('password-field')),
+        'example',
+      );
+      await tester.tap(find.text('Sign in'));
       await tester.pumpAndSettle();
-      expect(find.text('SIP status'), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('otp-field')), '123456');
+      await tester.tap(find.text('Verify'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('No holdings yet'), findsOneWidget);
+    }
+
+    await signIn();
+    container.read(appRouterProvider).go(AppRoutes.dashboard);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    await signIn();
+  });
+
+  testWidgets('a running SIP can be paused', (tester) async {
+    await _openApp(
+      tester,
+      AppRoutes.portfolioSips,
+      portfolio: FakePortfolioRepository.withRecords(),
+    );
+    await tester.tap(find.byKey(const ValueKey('sip-sip-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pause SIP'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('sip-pause-confirm')));
+    await tester.tap(find.byKey(const ValueKey('sip-pause-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.text('Resume SIP'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('investor home shows the KYC name and links to account screens', (
+    tester,
+  ) async {
+    await _openApp(
+      tester,
+      AppRoutes.dashboard,
+      profile: FakeProfileRepository(fullName: 'Asha Rao'),
+    );
+    expect(find.text('Welcome, Asha Rao'), findsOneWidget);
+    for (final (key, title) in [
+      ('profile-bank-accounts', 'Bank accounts'),
+      ('profile-mandates', 'Mandates'),
+      ('profile-nominees', 'Nominees'),
+    ]) {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
       expect(
-        find.text('No synchronized records in any section.'),
+        find.descendant(of: find.byType(AppBar), matching: find.text(title)),
         findsOneWidget,
       );
-    },
-    skip: portfolioDemoMode,
-  );
-
-  testWidgets(
-    'demo portfolio overview shows sample investor, returns and advisor',
-    (tester) async {
-      tester.view.physicalSize = const Size(390, 844);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(
-        const ProviderScope(child: MaterialApp(home: DemoPortfolioScreen())),
-      );
+      await tester.pageBack();
       await tester.pumpAndSettle();
+    }
+    expect(tester.takeException(), isNull);
+  });
 
-      expect(find.text('Priya Nair'), findsOneWidget);
-      expect(find.textContaining('DEMO DATA'), findsNothing);
-      expect(find.text('₹10,25,000'), findsOneWidget);
-      expect(find.text('₹8,50,000'), findsOneWidget);
-      expect(find.text('₹1,75,000'), findsOneWidget);
-      expect(find.text('XIRR 14.8%'), findsOneWidget);
-      expect(find.text('Absolute return'), findsNothing);
-      expect(
-        find.descendant(
-          of: find.byKey(const ValueKey('portfolio-return-toggle')),
-          matching: find.byIcon(Icons.swap_horiz_rounded),
+  for (final route in [
+    AppRoutes.bankAccounts,
+    AppRoutes.mandates,
+    AppRoutes.nominees,
+    AppRoutes.advisorChat,
+  ]) {
+    testWidgets('$route needs sign-in', (tester) async {
+      await _openApp(tester, route, signedIn: false);
+      expect(find.text('Welcome back'), findsOneWidget);
+    });
+  }
+
+  testWidgets('bank account is checked; a failed check is explained', (
+    tester,
+  ) async {
+    final profile = FakeProfileRepository()..nextCheck = BankStatus.failed;
+    await _openApp(
+      tester,
+      AppRoutes.bankAccounts,
+      profile: profile,
+      kyc: await _completeKyc(tester),
+    );
+    expect(find.text('No bank account added yet.'), findsOneWidget);
+
+    Future<void> submit(String number, String confirm) async {
+      await tester.enterText(find.byKey(const ValueKey('bank-number')), number);
+      await tester.enterText(
+        find.byKey(const ValueKey('bank-number-confirm')),
+        confirm,
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('bank-ifsc')),
+        'hdfc0001234',
+      );
+      await tester.ensureVisible(find.byKey(const ValueKey('bank-save')));
+      await tester.tap(find.byKey(const ValueKey('bank-save')));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(find.byKey(const ValueKey('bank-add')));
+    await tester.pumpAndSettle();
+    await submit('123456784821', '123456784822');
+    expect(find.text('The account numbers do not match'), findsOneWidget);
+    expect(profile.accounts, isEmpty);
+
+    await submit('123456780000', '123456780000');
+    expect(
+      find.textContaining('The bank could not verify this account'),
+      findsOneWidget,
+    );
+
+    profile.nextCheck = BankStatus.verified;
+    await submit('123456784821', '123456784821');
+    expect(find.byKey(const ValueKey('bank-save')), findsNothing);
+    expect(find.text('Not verified'), findsOneWidget);
+    expect(find.text('Verified'), findsOneWidget);
+    expect(profile.accounts.last.ifsc, 'HDFC0001234');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('adding a bank account needs KYC first', (tester) async {
+    await _openApp(tester, AppRoutes.bankAccounts);
+    await tester.tap(find.byKey(const ValueKey('bank-add')));
+    await tester.pumpAndSettle();
+    expect(find.text('Complete KYC'), findsOneWidget);
+    expect(find.byKey(const ValueKey('bank-number')), findsNothing);
+  });
+
+  testWidgets('bank accounts load failure can be retried', (tester) async {
+    final profile = FakeProfileRepository()..failure = 'Server is down.';
+    await _openApp(tester, AppRoutes.bankAccounts, profile: profile);
+    expect(find.text('Server is down.'), findsOneWidget);
+    profile.failure = null;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(find.text('No bank account added yet.'), findsOneWidget);
+  });
+
+  testWidgets('mandate needs a verified bank account', (tester) async {
+    await _openApp(tester, AppRoutes.mandates);
+    expect(find.text('No mandate set up yet.'), findsOneWidget);
+    expect(find.text('Add a verified bank account first.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('mandate-add')), findsNothing);
+  });
+
+  testWidgets('mandate is set up within the allowed limit', (tester) async {
+    final profile = FakeProfileRepository(
+      accounts: [FakeProfileRepository.verifiedAccount],
+    );
+    await _openApp(
+      tester,
+      AppRoutes.mandates,
+      profile: profile,
+      kyc: await _completeKyc(tester),
+    );
+    await tester.tap(find.byKey(const ValueKey('mandate-add')));
+    await tester.pumpAndSettle();
+
+    Future<void> submit(String amount) async {
+      await tester.enterText(
+        find.byKey(const ValueKey('mandate-amount')),
+        amount,
+      );
+      await tester.ensureVisible(find.byKey(const ValueKey('mandate-save')));
+      await tester.tap(find.byKey(const ValueKey('mandate-save')));
+      await tester.pumpAndSettle();
+    }
+
+    await submit('100');
+    expect(find.text('Enter an amount from ₹500 to ₹1,00,000'), findsOneWidget);
+    expect(profile.savedMandates, isEmpty);
+
+    await submit('15000');
+    expect(find.text('Up to ₹15,000 a month'), findsOneWidget);
+    expect(find.text('Active'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('nominee shares must add up to 100%, or opt out', (tester) async {
+    final profile = FakeProfileRepository();
+    profile.choice = NomineeChoice(
+      optedOut: false,
+      nominees: [
+        Nominee(
+          fullName: 'Ravi Rao',
+          relationship: 'Spouse',
+          dateOfBirth: DateTime(1990, 5, 4),
+          sharePct: 60,
         ),
-        findsOneWidget,
-      );
-      await tester.tap(find.byKey(const ValueKey('portfolio-return-toggle')));
-      await tester.pumpAndSettle();
-      expect(find.text('ABSOLUTE 20.59%'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('portfolio-return-toggle')));
-      await tester.pumpAndSettle();
-      expect(find.text('XIRR 14.8%'), findsOneWidget);
-      expect(find.text('Your advisor: Rahul Kumar'), findsOneWidget);
-      expect(find.text('Next review: 12 Dec'), findsOneWidget);
-      expect(find.byKey(const ValueKey('advisor-call')), findsOneWidget);
-      expect(find.byKey(const ValueKey('advisor-message')), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-  );
+      ],
+    );
+    await _openApp(tester, AppRoutes.nominees, profile: profile);
+    expect(find.text('Ravi Rao'), findsOneWidget);
+    expect(find.text('Spouse · 60%'), findsOneWidget);
 
-  testWidgets(
-    'demo portfolio tabs render only when demo mode is enabled',
-    (tester) async {
-      final tokenStorage = _TestTokenStorage();
-      await tokenStorage.saveTokens(
-        accessToken: 'access',
-        refreshToken: 'refresh',
-      );
-      final container = ProviderContainer(
-        overrides: [tokenStorageProvider.overrideWithValue(tokenStorage)],
-      );
-      addTearDown(container.dispose);
-      final router = container.read(appRouterProvider);
-      router.go(AppRoutes.portfolio);
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: MaterialApp.router(routerConfig: router),
-        ),
-      );
-      await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('nominee-save')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('They now add up to 60%.'), findsOneWidget);
 
-      expect(find.text('Priya Nair'), findsOneWidget);
-      await tester.ensureVisible(find.text('Holdings').first);
-      await tester.tap(find.text('Holdings').first);
-      await tester.pumpAndSettle();
-      expect(find.text('My holdings'), findsOneWidget);
-      expect(find.textContaining('[DEMO]'), findsWidgets);
-      expect(tester.takeException(), isNull);
-    },
-    skip: !portfolioDemoMode,
-  );
+    await tester.tap(find.byKey(const ValueKey('nominee-0')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('nominee-share')), '100');
+    await tester.ensureVisible(find.byKey(const ValueKey('nominee-done')));
+    await tester.tap(find.byKey(const ValueKey('nominee-done')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('nominee-save')));
+    await tester.pumpAndSettle();
+    expect(profile.choice.nominees.single.sharePct, 100);
+    expect(find.text('Nominees saved.'), findsOneWidget);
+  });
+
+  testWidgets('investor can choose not to nominate anyone', (tester) async {
+    final profile = FakeProfileRepository();
+    await _openApp(tester, AppRoutes.nominees, profile: profile);
+    expect(find.text('No nominee added yet.'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('nominee-opt-out')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('nominee-save')));
+    await tester.pumpAndSettle();
+    expect(profile.choice.optedOut, isTrue);
+  });
+
+  for (final signedIn in [true, false]) {
+    testWidgets(
+      'language and theme changes are ${signedIn ? '' : 'not '}saved to the '
+      'account when signed ${signedIn ? 'in' : 'out'}',
+      (tester) async {
+        addTearDown(() => AppColors.palette = AppPalette.light);
+        final profile = FakeProfileRepository();
+        final container = await _openApp(
+          tester,
+          AppRoutes.explore,
+          signedIn: signedIn,
+          profile: profile,
+        );
+        // Saving to device storage never completes in tests.
+        unawaited(container.read(languageProvider.notifier).select('hi'));
+        unawaited(
+          container.read(themeProvider.notifier).select(AppThemeChoice.dark),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          profile.savedPreferences,
+          signedIn ? [('hi', null), (null, 'dark')] : isEmpty,
+        );
+      },
+    );
+  }
+
+  testWidgets('advisor chat sends messages and loads replies', (tester) async {
+    final assistant = MockAssistantRepository();
+    final container = await _openApp(
+      tester,
+      AppRoutes.assistant,
+      assistant: assistant,
+    );
+    await tester.tap(find.byKey(const ValueKey('sakhi-advisor')).first);
+    await tester.pumpAndSettle();
+    expect(find.text('Advisor chat'), findsOneWidget);
+    expect(find.textContaining('No messages yet'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('advisor-chat-input')),
+      'Can we review my plan?',
+    );
+    await tester.tap(find.byKey(const ValueKey('advisor-chat-send')));
+    await tester.pumpAndSettle();
+    expect(find.text('Can we review my plan?'), findsOneWidget);
+
+    // A reply shows without reopening the chat.
+    assistant.advisorReplies('Yes, on Monday.');
+    await tester.pump(const Duration(seconds: 16));
+    await tester.pumpAndSettle();
+    expect(find.text('Yes, on Monday.'), findsOneWidget);
+
+    container.read(appRouterProvider).go(AppRoutes.explore);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('public pages show text from the API', (tester) async {
+    await _openApp(tester, AppRoutes.privacy, signedIn: false);
+    expect(find.text('Privacy Policy'), findsOneWidget);
+    expect(find.text('Text of the privacy page.'), findsOneWidget);
+  });
 
   testWidgets('mock login without KYC opens the investor home', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          authenticationRepositoryProvider.overrideWithValue(
-            MockAuthenticationRepository(),
-          ),
-          onboardingRepositoryProvider.overrideWithValue(
-            MockOnboardingRepository(),
-          ),
-          mutualFundRepositoryProvider.overrideWithValue(
-            AmfiSampleMutualFundRepository(),
-          ),
-          tokenStorageProvider.overrideWithValue(_TestTokenStorage()),
-        ],
+        overrides: testOverrides(),
         child: const SurgamCapitalApp(),
       ),
     );
@@ -1287,18 +1470,9 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          authenticationRepositoryProvider.overrideWithValue(
-            MockAuthenticationRepository(),
-          ),
-          onboardingRepositoryProvider.overrideWithValue(
-            MockOnboardingRepository(),
-          ),
-          selfieCaptureProvider.overrideWithValue(
-            () async => Uint8List.fromList([1, 2, 3]),
-          ),
-          tokenStorageProvider.overrideWithValue(_TestTokenStorage()),
-        ],
+        overrides: testOverrides(
+          selfie: () async => Uint8List.fromList([1, 2, 3]),
+        ),
         child: const SurgamCapitalApp(),
       ),
     );
@@ -1372,16 +1546,10 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final tokenStorage = _TestTokenStorage();
+    final tokenStorage = FakeTokenStorage();
     await tokenStorage.saveTokens(accessToken: 'a', refreshToken: 'r');
     final container = ProviderContainer(
-      overrides: [
-        tokenStorageProvider.overrideWithValue(tokenStorage),
-        goalRepositoryProvider.overrideWithValue(MockGoalRepository()),
-        onboardingRepositoryProvider.overrideWithValue(
-          MockOnboardingRepository(),
-        ),
-      ],
+      overrides: testOverrides(tokenStorage: tokenStorage),
     );
     addTearDown(container.dispose);
     final router = container.read(appRouterProvider);
@@ -1410,11 +1578,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          onboardingRepositoryProvider.overrideWithValue(
-            MockOnboardingRepository(),
-          ),
-        ],
+        overrides: testOverrides(),
         child: const MaterialApp(home: OnboardingScreen()),
       ),
     );
@@ -1454,14 +1618,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final container = ProviderContainer(
-      overrides: [
-        tokenStorageProvider.overrideWithValue(_TestTokenStorage()),
-        mutualFundRepositoryProvider.overrideWithValue(
-          AmfiSampleMutualFundRepository(),
-        ),
-      ],
-    );
+    final container = ProviderContainer(overrides: testOverrides());
     addTearDown(container.dispose);
     final router = container.read(appRouterProvider);
     router.go(AppRoutes.language);
@@ -1514,14 +1671,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(() => AppColors.palette = AppPalette.light);
-    final container = ProviderContainer(
-      overrides: [
-        tokenStorageProvider.overrideWithValue(_TestTokenStorage()),
-        mutualFundRepositoryProvider.overrideWithValue(
-          AmfiSampleMutualFundRepository(),
-        ),
-      ],
-    );
+    final container = ProviderContainer(overrides: testOverrides());
     addTearDown(container.dispose);
     final router = container.read(appRouterProvider);
     router.go(AppRoutes.appearance);
@@ -1567,17 +1717,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final container = ProviderContainer(
-      overrides: [
-        tokenStorageProvider.overrideWithValue(_TestTokenStorage()),
-        mutualFundRepositoryProvider.overrideWithValue(
-          AmfiSampleMutualFundRepository(),
-        ),
-        assistantRepositoryProvider.overrideWithValue(
-          MockAssistantRepository(),
-        ),
-      ],
-    );
+    final container = ProviderContainer(overrides: testOverrides());
     addTearDown(container.dispose);
     final router = container.read(appRouterProvider);
     router.go(AppRoutes.explore);
@@ -1638,17 +1778,10 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final tokenStorage = _TestTokenStorage();
+    final tokenStorage = FakeTokenStorage();
     await tokenStorage.saveTokens(accessToken: 'a', refreshToken: 'r');
     final container = ProviderContainer(
-      overrides: [
-        tokenStorageProvider.overrideWithValue(tokenStorage),
-        goalRepositoryProvider.overrideWithValue(MockGoalRepository()),
-        investRepositoryProvider.overrideWithValue(MockInvestRepository()),
-        onboardingRepositoryProvider.overrideWithValue(
-          MockOnboardingRepository(),
-        ),
-      ],
+      overrides: testOverrides(tokenStorage: tokenStorage),
     );
     addTearDown(container.dispose);
     final router = container.read(appRouterProvider);
@@ -1663,7 +1796,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('On track'), findsOneWidget);
     expect(find.text('Funds for this goal'), findsOneWidget);
-    expect(find.text('[DEMO] Cedar Flexi Cap Fund'), findsOneWidget);
+    expect(find.text('Mock Flexi Cap Fund'), findsOneWidget);
     expect(find.byKey(const ValueKey('goal-invest')), findsNothing);
 
     router.go('${AppRoutes.portfolioGoal}/goal-home');
@@ -1673,73 +1806,79 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('portfolio sub-pages share one compact layout', (tester) async {
+  testWidgets('a goal without an advisor plan says so and cannot invest', (
+    tester,
+  ) async {
+    await _openApp(
+      tester,
+      '${AppRoutes.portfolioGoal}/goal-home',
+      invest: _NoPlanInvestRepository(),
+    );
+    expect(find.text('Behind by ₹3,000/mo'), findsOneWidget);
+    expect(
+      find.textContaining('Your advisor has not set a plan for this goal yet'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('goal-invest')), findsNothing);
+  });
+
+  testWidgets('portfolio records can be filtered and opened', (tester) async {
+    Future<void> open(Widget screen) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          key: UniqueKey(),
+          overrides: testOverrides(
+            portfolio: FakePortfolioRepository.withRecords(),
+          ),
+          child: MaterialApp(home: screen),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: '$screen');
+    }
+
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    Future<void> open(String title, {String? schemeId}) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            investRepositoryProvider.overrideWithValue(MockInvestRepository()),
-          ],
-          child: MaterialApp(
-            home: DemoPortfolioFeatureScreen(
-              key: ValueKey(title),
-              title: title,
-              schemeId: schemeId,
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull, reason: title);
-    }
 
-    await open('My holdings');
+    await open(const HoldingsScreen());
     expect(find.text('Current value'), findsOneWidget);
-    await tester.tap(find.text('Debt'));
+    expect(find.text('Test Contra Fund'), findsOneWidget);
+    await tester.ensureVisible(find.widgetWithText(AppPillTab, 'Debt'));
     await tester.pumpAndSettle();
-    expect(find.text('[DEMO] Willow Short Duration Fund'), findsOneWidget);
-    expect(find.text('[DEMO] Summit Large Cap Fund'), findsNothing);
-
-    await open('My SIPs');
-    await tester.ensureVisible(find.text('Paused').first);
-    await tester.tap(find.text('Paused').first);
+    await tester.tap(find.widgetWithText(AppPillTab, 'Debt'));
     await tester.pumpAndSettle();
-    expect(find.text('[DEMO] Harbor Mid Cap Fund'), findsOneWidget);
-    expect(find.text('[DEMO] Summit Large Cap Fund'), findsNothing);
+    expect(find.text('Test Debt Fund'), findsOneWidget);
+    expect(find.text('Test Contra Fund'), findsNothing);
 
-    await open('Order history');
-    await tester.ensureVisible(find.text('Failed').first);
-    await tester.tap(find.text('Failed').first);
+    await open(const SipsScreen());
+    expect(find.text('Test Contra Fund'), findsOneWidget);
+    await tester.tap(find.text('Paused'));
     await tester.pumpAndSettle();
-    expect(find.text('[DEMO] Willow Short Duration Fund'), findsOneWidget);
+    expect(find.text('Nothing to show for this filter.'), findsOneWidget);
 
-    await open('Transaction history');
-    expect(find.text('All'), findsOneWidget);
+    await open(const TransactionsScreen());
+    // Amount and units are not known yet.
+    expect(find.text('SIP · 5 Dec 2026 · — units'), findsOneWidget);
 
-    await open('Portfolio allocation');
-    await tester.ensureVisible(find.text('AMC'));
-    await tester.tap(find.text('AMC'));
+    await open(const AllocationScreen());
+    expect(find.text('Equity'), findsWidgets);
+    await tester.tap(find.text('Fund house'));
     await tester.pumpAndSettle();
-    expect(find.text('By amc (sample)'), findsOneWidget);
+    expect(tester.takeException(), isNull);
 
-    await open('Holding details', schemeId: 'demo-large-cap');
+    await open(const HoldingDetailScreen(holdingId: 'holding-1'));
     expect(find.text('Invest more'), findsOneWidget);
     expect(find.text('Redeem'), findsOneWidget);
     expect(find.text('Folio'), findsOneWidget);
+    expect(find.text('₹188.5050 · 11 Dec 2026'), findsOneWidget);
   });
 
   testWidgets('mock test panel sets any KYC status in one tap', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          onboardingRepositoryProvider.overrideWithValue(
-            MockOnboardingRepository(),
-          ),
-        ],
+        overrides: testOverrides(),
         child: const MaterialApp(home: OnboardingScreen()),
       ),
     );
@@ -1764,13 +1903,7 @@ void main() {
   testWidgets('existing KYC completes at once and allows investing', (
     tester,
   ) async {
-    final container = ProviderContainer(
-      overrides: [
-        onboardingRepositoryProvider.overrideWithValue(
-          MockOnboardingRepository(),
-        ),
-      ],
-    );
+    final container = ProviderContainer(overrides: testOverrides());
     addTearDown(container.dispose);
     Future<void> pump(Widget screen) async {
       await tester.pumpWidget(
@@ -1783,12 +1916,7 @@ void main() {
     }
 
     // Before KYC, investing explains why it is blocked.
-    await pump(
-      const DemoPortfolioFeatureScreen(
-        title: 'Holding details',
-        schemeId: 'demo-large-cap',
-      ),
-    );
+    await pump(const HoldingDetailScreen(holdingId: 'holding-1'));
     final investMore = find.text('Invest more');
     await tester.ensureVisible(investMore);
     await tester.tap(investMore);
@@ -1835,16 +1963,15 @@ void main() {
         aadhaarNumber: '234567891234',
       );
     });
-    final tokenStorage = _TestTokenStorage();
+    final tokenStorage = FakeTokenStorage();
     await tokenStorage.saveTokens(accessToken: 'a', refreshToken: 'r');
     final container = ProviderContainer(
-      overrides: [
-        tokenStorageProvider.overrideWithValue(tokenStorage),
-        mutualFundRepositoryProvider.overrideWithValue(funds),
-        onboardingRepositoryProvider.overrideWithValue(kyc),
-        goalRepositoryProvider.overrideWithValue(MockGoalRepository()),
-        investRepositoryProvider.overrideWithValue(invest),
-      ],
+      overrides: testOverrides(
+        tokenStorage: tokenStorage,
+        funds: funds,
+        onboarding: kyc,
+        invest: invest,
+      ),
     );
     addTearDown(container.dispose);
     final router = container.read(appRouterProvider);
@@ -1879,39 +2006,88 @@ void main() {
 
     expect(find.textContaining('SIP confirmed · SC-ORD-1001'), findsOneWidget);
     final orders = await tester.runAsync(invest.orders);
-    expect(orders!.single.amount, 5000);
+    expect(orders!.items.single.amount, 5000);
     expect(tester.takeException(), isNull);
   });
 }
 
-class _TestTokenStorage implements TokenStorage {
-  String? _accessToken;
-  String? _refreshToken;
+/// Opens [route] at phone size, with stand-ins for the API.
+Future<ProviderContainer> _openApp(
+  WidgetTester tester,
+  String route, {
+  bool signedIn = true,
+  MockOnboardingRepository? kyc,
+  FakePortfolioRepository? portfolio,
+  FakeProfileRepository? profile,
+  InvestRepository? invest,
+  AssistantRepository? assistant,
+}) async {
+  tester.view.physicalSize = const Size(412, 915);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  final container = ProviderContainer(
+    // As in main.dart.
+    retry: (_, _) => null,
+    overrides: testOverrides(
+      tokenStorage: signedIn ? FakeTokenStorage.signedIn() : null,
+      onboarding: kyc,
+      portfolio: portfolio,
+      profile: profile,
+      invest: invest,
+      assistant: assistant,
+    ),
+  );
+  addTearDown(container.dispose);
+  container.read(appRouterProvider).go(route);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: const SurgamCapitalApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return container;
+}
+
+/// KYC that is already complete. The mock imitates network delay, so it runs
+/// outside fake time.
+Future<MockOnboardingRepository> _completeKyc(
+  WidgetTester tester, [
+  MockOnboardingRepository? repository,
+]) async {
+  final kyc = repository ?? MockOnboardingRepository();
+  await tester.runAsync(
+    () async => kyc.startKyc(
+      application: await kyc.startOrResume(),
+      pan: MockOnboardingRepository.existingKycPan,
+      aadhaarNumber: '234567891234',
+    ),
+  );
+  return kyc;
+}
+
+/// Like the API, refuses to load KYC while signed out.
+class _SignedInOnlyOnboardingRepository extends MockOnboardingRepository {
+  _SignedInOnlyOnboardingRepository(this._isSignedIn);
+
+  final bool Function() _isSignedIn;
+  bool _ready = false;
 
   @override
-  Future<void> clear() async {
-    _accessToken = null;
-    _refreshToken = null;
+  Future<OnboardingApplication> startOrResume() async {
+    // The first call sets up the completed KYC, before the app opens.
+    if (_ready && !_isSignedIn()) {
+      throw const AppException('Please sign in.', statusCode: 401);
+    }
+    _ready = true;
+    return super.startOrResume();
   }
+}
 
+class _NoPlanInvestRepository extends MockInvestRepository {
   @override
-  Future<bool> hasTokens() async =>
-      _accessToken != null && _refreshToken != null;
-
-  @override
-  Future<String?> readAccessToken() async => _accessToken;
-
-  @override
-  Future<String?> readRefreshToken() async => _refreshToken;
-
-  @override
-  Future<void> saveTokens({
-    required String accessToken,
-    required String refreshToken,
-  }) async {
-    _accessToken = accessToken;
-    _refreshToken = refreshToken;
-  }
+  Future<List<InvestLine>> goalPlan(String goalId) async => const [];
 }
 
 class _UnavailableMutualFundRepository extends AmfiSampleMutualFundRepository {

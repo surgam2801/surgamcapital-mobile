@@ -292,12 +292,6 @@ abstract class AppLocalizations {
   /// **'Family'**
   String get family;
 
-  /// No description provided for @currentValueSample.
-  ///
-  /// In en, this message translates to:
-  /// **'Current value · SAMPLE DATA'**
-  String get currentValueSample;
-
   /// No description provided for @invested.
   ///
   /// In en, this message translates to:
@@ -316,12 +310,6 @@ abstract class AppLocalizations {
   /// **'Monthly SIP'**
   String get monthlySip;
 
-  /// No description provided for @xirrNote.
-  ///
-  /// In en, this message translates to:
-  /// **'*XIRR is an illustrative demo assumption, not computed performance.'**
-  String get xirrNote;
-
   /// No description provided for @yourGoals.
   ///
   /// In en, this message translates to:
@@ -333,12 +321,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See all'**
   String get seeAll;
-
-  /// No description provided for @assetMixSample.
-  ///
-  /// In en, this message translates to:
-  /// **'Asset mix (sample)'**
-  String get assetMixSample;
 
   /// No description provided for @rebalanceSuggested.
   ///
@@ -381,12 +363,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'active'**
   String get statusActive;
-
-  /// No description provided for @statusUpcoming.
-  ///
-  /// In en, this message translates to:
-  /// **'upcoming'**
-  String get statusUpcoming;
 
   /// No description provided for @sips.
   ///
@@ -435,18 +411,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Message your advisor'**
   String get messageAdvisor;
-
-  /// No description provided for @samplePortfolio.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample portfolio'**
-  String get samplePortfolio;
-
-  /// No description provided for @samplePortfolioNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Fictional records and values; no real orders are placed.'**
-  String get samplePortfolioNote;
 
   /// No description provided for @goalOnTrack.
   ///
@@ -669,6 +633,1230 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rose and violet on a soft blush background.'**
   String get themeRoseNote;
+
+  /// No description provided for @somethingWentWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please retry.'**
+  String get somethingWentWrong;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get change;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
+
+  /// No description provided for @none.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get none;
+
+  /// No description provided for @amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get amount;
+
+  /// No description provided for @total.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get total;
+
+  /// No description provided for @value.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get value;
+
+  /// No description provided for @returns.
+  ///
+  /// In en, this message translates to:
+  /// **'Returns'**
+  String get returns;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @nothingForFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to show for this filter.'**
+  String get nothingForFilter;
+
+  /// No description provided for @previousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get previousPage;
+
+  /// No description provided for @nextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get nextPage;
+
+  /// No description provided for @linkNotOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'The page could not be opened. Please retry.'**
+  String get linkNotOpened;
+
+  /// No description provided for @confirmYourSip.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your SIP'**
+  String get confirmYourSip;
+
+  /// No description provided for @confirmYourInvestment.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your investment'**
+  String get confirmYourInvestment;
+
+  /// No description provided for @forGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'For'**
+  String get forGoal;
+
+  /// No description provided for @noGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'No goal'**
+  String get noGoal;
+
+  /// No description provided for @investFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Invest for'**
+  String get investFor;
+
+  /// No description provided for @monthlyTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly total'**
+  String get monthlyTotal;
+
+  /// No description provided for @sipDate.
+  ///
+  /// In en, this message translates to:
+  /// **'SIP date'**
+  String get sipDate;
+
+  /// No description provided for @debitedMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Debited every month'**
+  String get debitedMonthly;
+
+  /// No description provided for @dayOfMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{day} of month'**
+  String dayOfMonth(String day);
+
+  /// No description provided for @raiseSip.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise SIP 10% every year'**
+  String get raiseSip;
+
+  /// No description provided for @raiseSipNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps pace with your income and cost inflation'**
+  String get raiseSipNote;
+
+  /// No description provided for @nominee.
+  ///
+  /// In en, this message translates to:
+  /// **'Nominee'**
+  String get nominee;
+
+  /// No description provided for @setUpMandate.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up mandate'**
+  String get setUpMandate;
+
+  /// No description provided for @addBankAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add bank account'**
+  String get addBankAccount;
+
+  /// No description provided for @payWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay with'**
+  String get payWith;
+
+  /// No description provided for @needMandate.
+  ///
+  /// In en, this message translates to:
+  /// **'A SIP needs an active mandate.'**
+  String get needMandate;
+
+  /// No description provided for @needBankAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'A verified bank account is needed.'**
+  String get needBankAccount;
+
+  /// No description provided for @mandateTooLow.
+  ///
+  /// In en, this message translates to:
+  /// **'This mandate allows up to {amount}. Choose another one or lower the amount.'**
+  String mandateTooLow(String amount);
+
+  /// No description provided for @firstInstalmentNote.
+  ///
+  /// In en, this message translates to:
+  /// **'First instalment of {amount} is debited on {date}. You can pause or stop any time from Portfolio.'**
+  String firstInstalmentNote(String amount, String date);
+
+  /// No description provided for @lumpSumNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} is debited now. Units are allotted at the NAV of the day the money reaches the fund house.'**
+  String lumpSumNote(String amount);
+
+  /// No description provided for @advisorServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Your advisor {name} ({arn}) services this account.'**
+  String advisorServices(String name, String arn);
+
+  /// No description provided for @confirmWithOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm with OTP'**
+  String get confirmWithOtp;
+
+  /// No description provided for @marketRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'Mutual fund investments are subject to market risks.'**
+  String get marketRisk;
+
+  /// No description provided for @monthlyAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly amount'**
+  String get monthlyAmount;
+
+  /// No description provided for @minimumAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum {amount}'**
+  String minimumAmount(String amount);
+
+  /// No description provided for @orderFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The order could not be completed.'**
+  String get orderFailed;
+
+  /// No description provided for @completePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the payment · {reference}'**
+  String completePayment(String reference);
+
+  /// No description provided for @sipConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'SIP confirmed · {reference}'**
+  String sipConfirmed(String reference);
+
+  /// No description provided for @orderPlaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Order placed · {reference}'**
+  String orderPlaced(String reference);
+
+  /// No description provided for @enterOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter OTP'**
+  String get enterOtp;
+
+  /// No description provided for @otpSentToConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {destination} to confirm this request.'**
+  String otpSentToConfirm(String destination);
+
+  /// No description provided for @sixDigitOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Six-digit OTP'**
+  String get sixDigitOtp;
+
+  /// No description provided for @resendOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend OTP'**
+  String get resendOtp;
+
+  /// No description provided for @holdingDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Holding details'**
+  String get holdingDetails;
+
+  /// No description provided for @currentValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Current value'**
+  String get currentValue;
+
+  /// No description provided for @units.
+  ///
+  /// In en, this message translates to:
+  /// **'Units'**
+  String get units;
+
+  /// No description provided for @averageNav.
+  ///
+  /// In en, this message translates to:
+  /// **'Average NAV'**
+  String get averageNav;
+
+  /// No description provided for @latestNav.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest NAV'**
+  String get latestNav;
+
+  /// No description provided for @folio.
+  ///
+  /// In en, this message translates to:
+  /// **'Folio'**
+  String get folio;
+
+  /// No description provided for @planAndOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan · option'**
+  String get planAndOption;
+
+  /// No description provided for @valueVsInvested.
+  ///
+  /// In en, this message translates to:
+  /// **'Value vs invested'**
+  String get valueVsInvested;
+
+  /// No description provided for @noHistoryYet.
+  ///
+  /// In en, this message translates to:
+  /// **'The chart will show once there is enough history.'**
+  String get noHistoryYet;
+
+  /// No description provided for @investMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Invest more'**
+  String get investMore;
+
+  /// No description provided for @myHoldings.
+  ///
+  /// In en, this message translates to:
+  /// **'My holdings'**
+  String get myHoldings;
+
+  /// No description provided for @noHoldings.
+  ///
+  /// In en, this message translates to:
+  /// **'No holdings yet. Units show here after your first investment is allotted.'**
+  String get noHoldings;
+
+  /// No description provided for @redeemFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem from'**
+  String get redeemFrom;
+
+  /// No description provided for @assetMix.
+  ///
+  /// In en, this message translates to:
+  /// **'Asset mix'**
+  String get assetMix;
+
+  /// No description provided for @exploreFunds.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore funds'**
+  String get exploreFunds;
+
+  /// No description provided for @navAsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'NAV as of {date}'**
+  String navAsOf(String date);
+
+  /// No description provided for @xirrUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'XIRR needs a longer history.'**
+  String get xirrUnavailable;
+
+  /// No description provided for @absoluteReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Absolute return'**
+  String get absoluteReturn;
+
+  /// No description provided for @switchReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch between XIRR and absolute return'**
+  String get switchReturn;
+
+  /// No description provided for @mySips.
+  ///
+  /// In en, this message translates to:
+  /// **'My SIPs'**
+  String get mySips;
+
+  /// No description provided for @sipStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get sipStatusActive;
+
+  /// No description provided for @sipStatusPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get sipStatusPaused;
+
+  /// No description provided for @sipStatusStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get sipStatusStopped;
+
+  /// No description provided for @noSips.
+  ///
+  /// In en, this message translates to:
+  /// **'No SIPs yet. Start one from any fund page.'**
+  String get noSips;
+
+  /// No description provided for @runningSips.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get runningSips;
+
+  /// No description provided for @sipNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next {date}'**
+  String sipNext(String date);
+
+  /// No description provided for @sipPausedUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused until {date}'**
+  String sipPausedUntil(String date);
+
+  /// No description provided for @instalmentsPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 instalment paid} other{{count} instalments paid}}'**
+  String instalmentsPaid(int count);
+
+  /// No description provided for @orderHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Order history'**
+  String get orderHistory;
+
+  /// No description provided for @statusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get statusPending;
+
+  /// No description provided for @statusProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing'**
+  String get statusProcessing;
+
+  /// No description provided for @statusSuccessful.
+  ///
+  /// In en, this message translates to:
+  /// **'Successful'**
+  String get statusSuccessful;
+
+  /// No description provided for @statusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get statusFailed;
+
+  /// No description provided for @noOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'No orders yet.'**
+  String get noOrders;
+
+  /// No description provided for @transactionHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction history'**
+  String get transactionHistory;
+
+  /// No description provided for @noTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions yet. They show here once units are allotted or redeemed.'**
+  String get noTransactions;
+
+  /// No description provided for @purchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase'**
+  String get purchase;
+
+  /// No description provided for @redemption.
+  ///
+  /// In en, this message translates to:
+  /// **'Redemption'**
+  String get redemption;
+
+  /// No description provided for @switchIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch in'**
+  String get switchIn;
+
+  /// No description provided for @switchOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch out'**
+  String get switchOut;
+
+  /// No description provided for @lumpSum.
+  ///
+  /// In en, this message translates to:
+  /// **'Lump sum'**
+  String get lumpSum;
+
+  /// No description provided for @unitsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{units} units'**
+  String unitsCount(String units);
+
+  /// No description provided for @assetClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Asset class'**
+  String get assetClass;
+
+  /// No description provided for @category.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get category;
+
+  /// No description provided for @fundHouse.
+  ///
+  /// In en, this message translates to:
+  /// **'Fund house'**
+  String get fundHouse;
+
+  /// No description provided for @fund.
+  ///
+  /// In en, this message translates to:
+  /// **'Fund'**
+  String get fund;
+
+  /// No description provided for @targetMix.
+  ///
+  /// In en, this message translates to:
+  /// **'Target mix'**
+  String get targetMix;
+
+  /// No description provided for @orderType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get orderType;
+
+  /// No description provided for @orderedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordered on'**
+  String get orderedOn;
+
+  /// No description provided for @goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get goal;
+
+  /// No description provided for @firstDebit.
+  ///
+  /// In en, this message translates to:
+  /// **'First debit'**
+  String get firstDebit;
+
+  /// No description provided for @expectedPayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected payout'**
+  String get expectedPayout;
+
+  /// No description provided for @payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get payment;
+
+  /// No description provided for @paymentReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get paymentReceived;
+
+  /// No description provided for @payNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay now'**
+  String get payNow;
+
+  /// No description provided for @approvePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve the payment request in your bank or UPI app.'**
+  String get approvePayment;
+
+  /// No description provided for @refreshStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh status'**
+  String get refreshStatus;
+
+  /// No description provided for @redeemAmountError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount up to {max}'**
+  String redeemAmountError(String max);
+
+  /// No description provided for @redeemAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem everything'**
+  String get redeemAll;
+
+  /// No description provided for @redeemNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The money goes to your verified bank account. Exit load and tax may apply.'**
+  String get redeemNote;
+
+  /// No description provided for @stopSipTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop this SIP?'**
+  String get stopSipTitle;
+
+  /// No description provided for @stopSipNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No more instalments will be debited. Units you already hold stay invested.'**
+  String get stopSipNote;
+
+  /// No description provided for @stopSip.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop SIP'**
+  String get stopSip;
+
+  /// No description provided for @started.
+  ///
+  /// In en, this message translates to:
+  /// **'Started'**
+  String get started;
+
+  /// No description provided for @nextInstalment.
+  ///
+  /// In en, this message translates to:
+  /// **'Next instalment'**
+  String get nextInstalment;
+
+  /// No description provided for @startsAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts again'**
+  String get startsAgain;
+
+  /// No description provided for @yearlyStepUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly step-up'**
+  String get yearlyStepUp;
+
+  /// No description provided for @paidSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Instalments paid'**
+  String get paidSoFar;
+
+  /// No description provided for @mandate.
+  ///
+  /// In en, this message translates to:
+  /// **'Mandate'**
+  String get mandate;
+
+  /// No description provided for @pauseSip.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause SIP'**
+  String get pauseSip;
+
+  /// No description provided for @resumeSip.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume SIP'**
+  String get resumeSip;
+
+  /// No description provided for @skipHowMany.
+  ///
+  /// In en, this message translates to:
+  /// **'How many instalments to skip?'**
+  String get skipHowMany;
+
+  /// No description provided for @taxReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax reports'**
+  String get taxReports;
+
+  /// No description provided for @capitalGains.
+  ///
+  /// In en, this message translates to:
+  /// **'Capital gains'**
+  String get capitalGains;
+
+  /// No description provided for @transactionStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction statement'**
+  String get transactionStatement;
+
+  /// No description provided for @financialYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial year'**
+  String get financialYear;
+
+  /// No description provided for @downloadReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Download report'**
+  String get downloadReport;
+
+  /// No description provided for @bankChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking'**
+  String get bankChecking;
+
+  /// No description provided for @bankVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get bankVerified;
+
+  /// No description provided for @bankNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified'**
+  String get bankNotVerified;
+
+  /// No description provided for @bankNameMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Name mismatch'**
+  String get bankNameMismatch;
+
+  /// No description provided for @bankAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank accounts'**
+  String get bankAccounts;
+
+  /// No description provided for @bankAccountsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Investments are paid from, and redemptions paid to, an account in your own name.'**
+  String get bankAccountsIntro;
+
+  /// No description provided for @noBankAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'No bank account added yet.'**
+  String get noBankAccounts;
+
+  /// No description provided for @primaryAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary'**
+  String get primaryAccount;
+
+  /// No description provided for @accountSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings'**
+  String get accountSavings;
+
+  /// No description provided for @accountCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get accountCurrent;
+
+  /// No description provided for @bankFailedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The bank could not verify this account. Check the number and IFSC, then add it again.'**
+  String get bankFailedNote;
+
+  /// No description provided for @bankMismatchNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The name on this account does not match your KYC name. Use an account in your own name.'**
+  String get bankMismatchNote;
+
+  /// No description provided for @accountNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Account number'**
+  String get accountNumber;
+
+  /// No description provided for @accountNumberError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid account number'**
+  String get accountNumberError;
+
+  /// No description provided for @confirmAccountNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm account number'**
+  String get confirmAccountNumber;
+
+  /// No description provided for @accountNumberMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The account numbers do not match'**
+  String get accountNumberMismatch;
+
+  /// No description provided for @ifscError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid IFSC, such as HDFC0001234'**
+  String get ifscError;
+
+  /// No description provided for @accountType.
+  ///
+  /// In en, this message translates to:
+  /// **'Account type'**
+  String get accountType;
+
+  /// No description provided for @bankCheckNote.
+  ///
+  /// In en, this message translates to:
+  /// **'We check with your bank that the account is in your name.'**
+  String get bankCheckNote;
+
+  /// No description provided for @verifyAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify account'**
+  String get verifyAccount;
+
+  /// No description provided for @mandates.
+  ///
+  /// In en, this message translates to:
+  /// **'Mandates'**
+  String get mandates;
+
+  /// No description provided for @mandatesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'A mandate lets your bank pay SIP instalments automatically, up to the limit you set.'**
+  String get mandatesIntro;
+
+  /// No description provided for @noMandates.
+  ///
+  /// In en, this message translates to:
+  /// **'No mandate set up yet.'**
+  String get noMandates;
+
+  /// No description provided for @mandateRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get mandateRejected;
+
+  /// No description provided for @mandateCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get mandateCancelled;
+
+  /// No description provided for @tapToApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to approve with your bank'**
+  String get tapToApprove;
+
+  /// No description provided for @mandateLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {amount} a month'**
+  String mandateLimit(String amount);
+
+  /// No description provided for @mandateNeedsBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a verified bank account first.'**
+  String get mandateNeedsBank;
+
+  /// No description provided for @mandateAmountError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount from {min} to {max}'**
+  String mandateAmountError(String min, String max);
+
+  /// No description provided for @upiAutopayNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve once in your UPI app.'**
+  String get upiAutopayNote;
+
+  /// No description provided for @enachNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve with net banking or your debit card. Allows higher limits.'**
+  String get enachNote;
+
+  /// No description provided for @bankAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank account'**
+  String get bankAccount;
+
+  /// No description provided for @monthlyLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly limit'**
+  String get monthlyLimit;
+
+  /// No description provided for @monthlyLimitNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The most your bank may debit in a month. Only your SIP amount is debited.'**
+  String get monthlyLimitNote;
+
+  /// No description provided for @nominees.
+  ///
+  /// In en, this message translates to:
+  /// **'Nominees'**
+  String get nominees;
+
+  /// No description provided for @nomineesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'A nominee can claim your investments if something happens to you.'**
+  String get nomineesIntro;
+
+  /// No description provided for @nomineeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a nominee, or choose not to nominate anyone.'**
+  String get nomineeRequired;
+
+  /// No description provided for @nomineeShareTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Shares must add up to 100%. They now add up to {total}%.'**
+  String nomineeShareTotal(String total);
+
+  /// No description provided for @nomineesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Nominees saved.'**
+  String get nomineesSaved;
+
+  /// No description provided for @noNominees.
+  ///
+  /// In en, this message translates to:
+  /// **'No nominee added yet.'**
+  String get noNominees;
+
+  /// No description provided for @guardianIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Guardian: {name}'**
+  String guardianIs(String name);
+
+  /// No description provided for @addNominee.
+  ///
+  /// In en, this message translates to:
+  /// **'Add nominee'**
+  String get addNominee;
+
+  /// No description provided for @nomineeOptOut.
+  ///
+  /// In en, this message translates to:
+  /// **'I do not want to nominate anyone'**
+  String get nomineeOptOut;
+
+  /// No description provided for @nomineeOptOutNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your family may need court papers to claim your investments.'**
+  String get nomineeOptOutNote;
+
+  /// No description provided for @relationSpouse.
+  ///
+  /// In en, this message translates to:
+  /// **'Spouse'**
+  String get relationSpouse;
+
+  /// No description provided for @relationFather.
+  ///
+  /// In en, this message translates to:
+  /// **'Father'**
+  String get relationFather;
+
+  /// No description provided for @relationMother.
+  ///
+  /// In en, this message translates to:
+  /// **'Mother'**
+  String get relationMother;
+
+  /// No description provided for @relationSon.
+  ///
+  /// In en, this message translates to:
+  /// **'Son'**
+  String get relationSon;
+
+  /// No description provided for @relationDaughter.
+  ///
+  /// In en, this message translates to:
+  /// **'Daughter'**
+  String get relationDaughter;
+
+  /// No description provided for @relationBrother.
+  ///
+  /// In en, this message translates to:
+  /// **'Brother'**
+  String get relationBrother;
+
+  /// No description provided for @relationSister.
+  ///
+  /// In en, this message translates to:
+  /// **'Sister'**
+  String get relationSister;
+
+  /// No description provided for @relationOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get relationOther;
+
+  /// No description provided for @fullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get fullName;
+
+  /// No description provided for @nomineeNameError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the nominee’s full name'**
+  String get nomineeNameError;
+
+  /// No description provided for @relationship.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationship'**
+  String get relationship;
+
+  /// No description provided for @relationshipError.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a relationship'**
+  String get relationshipError;
+
+  /// No description provided for @dateOfBirth.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth'**
+  String get dateOfBirth;
+
+  /// No description provided for @dateOfBirthError.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the date of birth'**
+  String get dateOfBirthError;
+
+  /// No description provided for @guardianName.
+  ///
+  /// In en, this message translates to:
+  /// **'Guardian’s name'**
+  String get guardianName;
+
+  /// No description provided for @guardianError.
+  ///
+  /// In en, this message translates to:
+  /// **'A nominee under 18 needs a guardian'**
+  String get guardianError;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// No description provided for @shareError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a share from 1 to 100'**
+  String get shareError;
+
+  /// No description provided for @goalPlanEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your advisor has not set a plan for this goal yet. You can invest here once the plan is ready.'**
+  String get goalPlanEmpty;
+
+  /// No description provided for @welcomeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}'**
+  String welcomeName(String name);
+
+  /// No description provided for @bankAccountsLinkNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The accounts you invest from and redeem to'**
+  String get bankAccountsLinkNote;
+
+  /// No description provided for @mandatesLinkNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic payments for your SIPs'**
+  String get mandatesLinkNote;
+
+  /// No description provided for @nomineesLinkNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can claim your investments'**
+  String get nomineesLinkNote;
+
+  /// No description provided for @advisorChatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Advisor chat'**
+  String get advisorChatTitle;
+
+  /// No description provided for @advisorChatEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet. Write to your advisor below; replies show here.'**
+  String get advisorChatEmpty;
+
+  /// No description provided for @advisorChatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a message'**
+  String get advisorChatHint;
+
+  /// No description provided for @sendMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get sendMessage;
+
+  /// No description provided for @noArticles.
+  ///
+  /// In en, this message translates to:
+  /// **'No articles yet.'**
+  String get noArticles;
+
+  /// No description provided for @articleNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This article could not be found.'**
+  String get articleNotFound;
+
+  /// No description provided for @pageEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This page has no content yet.'**
+  String get pageEmpty;
 }
 
 class _AppLocalizationsDelegate

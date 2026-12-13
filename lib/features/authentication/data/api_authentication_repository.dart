@@ -135,7 +135,10 @@ class ApiAuthenticationRepository implements AuthenticationRepository {
       }
       return body;
     } on DioException catch (error) {
-      throw _friendlyError(error);
+      throw AppException.fromDio(
+        error,
+        'Unable to complete the request. Please try again.',
+      );
     }
   }
 
@@ -143,30 +146,5 @@ class ApiAuthenticationRepository implements AuthenticationRepository {
     final data = response['data'];
     if (data is Map<String, dynamic>) return data;
     throw const AppException('The server returned an invalid response.');
-  }
-
-  AppException _friendlyError(DioException error) {
-    final body = error.response?.data;
-    final errorBody = body is Map ? body['error'] : null;
-    final code = errorBody is Map ? errorBody['code'] : null;
-    final message = switch (code) {
-      'INVALID_CREDENTIALS' => 'Unable to authenticate with those credentials.',
-      'INVALID_OTP' => 'That verification code is incorrect. Try again.',
-      'OTP_EXPIRED' => 'That verification code has expired. Request a new one.',
-      'TOO_MANY_ATTEMPTS' =>
-        'Too many attempts. Request a new verification code.',
-      'INVALID_REFRESH_TOKEN' ||
-      'REFRESH_TOKEN_REUSE' => 'Your session expired. Please sign in again.',
-      'DUPLICATE_REGISTRATION' =>
-        'An account could not be created with those details.',
-      _ when AppException.isConnectionError(error) =>
-        AppException.connectionMessage,
-      _
-          when error.response?.statusCode != null &&
-              error.response!.statusCode! >= 500 =>
-        'The service is temporarily unavailable. Please try again later.',
-      _ => 'Unable to complete the request. Please try again.',
-    };
-    return AppException(message, statusCode: error.response?.statusCode);
   }
 }

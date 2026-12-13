@@ -9,6 +9,10 @@ import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_buttons.dart';
 import 'auth_form_layout.dart';
 import '../../../core/errors/app_exception.dart';
+import '../../../core/firebase/firebase_bootstrap.dart';
+import '../../../core/firebase/firebase_config.dart';
+import '../../onboarding/data/onboarding_providers.dart';
+import '../application/auth_state.dart';
 import '../data/authentication_providers.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -44,6 +48,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           .read(authenticationRepositoryProvider)
           .login(username: _username.text.trim(), password: _password.text);
       if (!mounted) return;
+      if (challenge.expiresInSeconds == 0) {
+        // Signed in without an OTP step (Firebase email sign-in).
+        final home = await ref.read(signedInHomeProvider.future);
+        if (!mounted) return;
+        ref.read(authenticatedProvider.notifier).authenticated();
+        logEvent('login');
+        context.go(home);
+        return;
+      }
       context.push(AppRoutes.otp, extra: challenge);
     } on AppException catch (error) {
       if (!mounted) return;
@@ -71,7 +84,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Sign in with your username and password.',
+            FirebaseConfig.authEnabled
+                ? 'Sign in with your email and password.'
+                : 'Sign in with your username and password.',
             style: TextStyle(color: AppColors.secondaryText),
           ),
           SizedBox(height: isMobile ? 18 : 24),
@@ -79,9 +94,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             key: const Key('username-field'),
             controller: _username,
             autofillHints: const [AutofillHints.username],
-            decoration: const InputDecoration(
-              labelText: 'Username',
-              hintText: 'Enter your username',
+            keyboardType: FirebaseConfig.authEnabled
+                ? TextInputType.emailAddress
+                : TextInputType.text,
+            decoration: InputDecoration(
+              labelText: FirebaseConfig.authEnabled ? 'Email' : 'Username',
+              hintText: FirebaseConfig.authEnabled
+                  ? 'Enter your email'
+                  : 'Enter your username',
             ),
             validator: Validators.requiredUsername,
             textInputAction: TextInputAction.next,

@@ -45,6 +45,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           .forgotPassword(identifier: _identifier.text.trim());
       if (!mounted) return;
       setState(() => _submitted = true);
+      // Firebase sends a reset link by email, so there is no OTP screen.
+      if (challenge.expiresInSeconds == 0) return;
       context.push(AppRoutes.resetPassword, extra: challenge);
     } catch (error) {
       if (!mounted) return;

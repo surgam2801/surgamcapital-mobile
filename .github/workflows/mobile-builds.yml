@@ -2,12 +2,14 @@ name: Mobile builds
 
 # Builds a preview Android APK and an unsigned iPhone build (.ipa) and
 # attaches both to a GitHub release named after the branch and run.
-# Preview builds use mock sign-in and the bundled AMFI sample data, the same
-# as ./run-app, so they work without the backend.
+# Preview builds use the bundled AMFI sample data and demo data, the same as
+# ./run-app, so they work without the backend. When the FIREBASE_CONFIG_JSON
+# secret is set, Firebase (sign-in, analytics, crash reports, push, remote
+# config) is switched on; without it, sign-in stays the mock flow.
 on:
   workflow_dispatch:
   push:
-    branches: [main, ux-taste-apple-polish]
+    branches: [main, ux-taste-apple-polish, feat/firebase]
 
 permissions:
   contents: write
@@ -47,8 +49,19 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
+      - name: Firebase settings from secret
+        env:
+          FIREBASE_CONFIG_JSON: ${{ secrets.FIREBASE_CONFIG_JSON }}
+        run: |
+          if [ -n "$FIREBASE_CONFIG_JSON" ]; then
+            printf '%s' "$FIREBASE_CONFIG_JSON" > firebase-defines.json
+            echo "Firebase is configured for this build."
+          else
+            echo '{}' > firebase-defines.json
+            echo "::warning::FIREBASE_CONFIG_JSON is not set; building without Firebase."
+          fi
       - run: flutter pub get
-      - run: flutter build apk --release $DART_DEFINES
+      - run: flutter build apk --release $DART_DEFINES --dart-define-from-file=firebase-defines.json
       - run: cp build/app/outputs/flutter-apk/app-release.apk surgam-capital-preview.apk
       - uses: actions/upload-artifact@v4
         with:
@@ -65,8 +78,19 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
+      - name: Firebase settings from secret
+        env:
+          FIREBASE_CONFIG_JSON: ${{ secrets.FIREBASE_CONFIG_JSON }}
+        run: |
+          if [ -n "$FIREBASE_CONFIG_JSON" ]; then
+            printf '%s' "$FIREBASE_CONFIG_JSON" > firebase-defines.json
+            echo "Firebase is configured for this build."
+          else
+            echo '{}' > firebase-defines.json
+            echo "::warning::FIREBASE_CONFIG_JSON is not set; building without Firebase."
+          fi
       - run: flutter pub get
-      - run: flutter build ios --release --no-codesign $DART_DEFINES
+      - run: flutter build ios --release --no-codesign $DART_DEFINES --dart-define-from-file=firebase-defines.json
       - name: Package unsigned .ipa
         run: |
           mkdir -p Payload
@@ -95,4 +119,4 @@ jobs:
             --target "$GITHUB_SHA" \
             --prerelease \
             --title "Preview build $tag" \
-            --notes "Preview build from ${GITHUB_REF_NAME} (${GITHUB_SHA::7}). Mock sign-in and sample data. The .ipa is unsigned: sign it with your Apple ID (e.g. Sideloadly/AltStore) or use TestFlight."
+            --notes "Preview build from ${GITHUB_REF_NAME} (${GITHUB_SHA::7}). Sample data; Firebase sign-in when configured, otherwise mock sign-in. The .ipa is unsigned: sign it with your Apple ID (e.g. Sideloadly/AltStore) or use TestFlight."

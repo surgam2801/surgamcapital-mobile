@@ -11,7 +11,11 @@ import '../../../core/theme/app_tokens.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/app_shell.dart';
+import '../../../core/firebase/firebase_bootstrap.dart';
+import '../../../core/firebase/firebase_config.dart';
+import '../../authentication/application/auth_state.dart';
 import '../../authentication/data/authentication_providers.dart';
+import '../../authentication/presentation/google_sign_in_button.dart';
 
 class RegistrationScreen extends ConsumerStatefulWidget {
   const RegistrationScreen({super.key});
@@ -55,6 +59,13 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
             mobileNumber: '+91${Validators.digitsOnly(_mobile.text)}',
           );
       if (!mounted) return;
+      if (challenge.expiresInSeconds == 0) {
+        // Account created and signed in without an OTP step.
+        ref.read(authenticatedProvider.notifier).authenticated();
+        logEvent('sign_up');
+        context.go(AppRoutes.onboarding);
+        return;
+      }
       context.push(AppRoutes.registrationOtp, extra: challenge);
     } on AppException catch (error) {
       if (mounted) setState(() => _error = error.message);
@@ -80,11 +91,12 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const AppPageHeader(
+                AppPageHeader(
                   eyebrow: 'New account',
                   title: 'Create your investor account',
-                  subtitle:
-                      'We will send an OTP to your mobile number to verify it.',
+                  subtitle: FirebaseConfig.authEnabled
+                      ? 'Sign up with your email and a password.'
+                      : 'We will send an OTP to your mobile number to verify it.',
                 ),
                 TextFormField(
                   key: const ValueKey('signup-username'),
@@ -170,7 +182,11 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                         style: TextStyle(fontWeight: FontWeight.w700),
                       ),
                       SizedBox(height: isMobile ? 10 : 12),
-                      Text('1. Verify your mobile number with an OTP'),
+                      Text(
+                        FirebaseConfig.authEnabled
+                            ? '1. Tell us a little about yourself'
+                            : '1. Verify your mobile number with an OTP',
+                      ),
                       SizedBox(height: isMobile ? 5 : 6),
                       Text('2. Complete KYC with your PAN and Aadhaar'),
                       SizedBox(height: isMobile ? 5 : 6),
@@ -189,6 +205,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                   loading: _loading,
                   onPressed: _register,
                 ),
+                const GoogleSignInButton(),
                 SizedBox(height: isMobile ? 10 : 12),
                 TextButton(
                   onPressed: () => context.go(AppRoutes.login),

@@ -9,6 +9,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_buttons.dart';
 import 'auth_form_layout.dart';
+import '../../../core/firebase/firebase_config.dart';
 import '../data/authentication_providers.dart';
 
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
@@ -45,6 +46,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           .forgotPassword(identifier: _identifier.text.trim());
       if (!mounted) return;
       setState(() => _submitted = true);
+      // Firebase sends a reset link by email, so there is no OTP screen.
+      if (challenge.expiresInSeconds == 0) return;
       context.push(AppRoutes.resetPassword, extra: challenge);
     } catch (error) {
       if (!mounted) return;
@@ -73,7 +76,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         ),
         SizedBox(height: isMobile ? 6 : 8),
         Text(
-          'Enter your username, registered mobile number or email.',
+          FirebaseConfig.authEnabled
+              ? "Enter the email you registered. We'll send you a link to reset your password."
+              : 'Enter your username, registered mobile number or email.',
           style: TextStyle(color: AppColors.secondaryText),
         ),
         SizedBox(height: isMobile ? 18 : 24),
@@ -82,8 +87,13 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           autofillHints: const [AutofillHints.username],
           textInputAction: TextInputAction.done,
           onFieldSubmitted: (_) => _submit(),
-          decoration: const InputDecoration(
-            labelText: 'Username or registered mobile/email',
+          keyboardType: FirebaseConfig.authEnabled
+              ? TextInputType.emailAddress
+              : TextInputType.text,
+          decoration: InputDecoration(
+            labelText: FirebaseConfig.authEnabled
+                ? 'Registered email'
+                : 'Username or registered mobile/email',
           ),
           validator: Validators.requiredIdentifier,
         ),

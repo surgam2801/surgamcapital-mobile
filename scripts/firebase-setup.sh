@@ -9,8 +9,8 @@
 #
 # Usage:  bash scripts/firebase-setup.sh [firebase-project-id]
 # Needs:  Node.js (for the Firebase CLI) and the GitHub CLI `gh`, signed in.
-# Before: in the Firebase console, Authentication > Get started, and turn on Email/Password and
-#         Google. Google sign-in client IDs only exist after that; re-run this script if you do it later.
+# It also turns on Email/Password and Google sign-in (firebase deploy --only auth), which creates
+# the OAuth client IDs Google sign-in needs. Set SUPPORT_EMAIL to skip that question.
 set -euo pipefail
 
 ANDROID_PACKAGE="com.surgamcapital.surgam_capital"
@@ -83,6 +83,36 @@ create_app() { # platform, display name, extra flags...
   fbjson "$tmp/create.json" apps:create "$platform" "$name" "$@" --project "$PROJECT"
   node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).result.appId)' "$tmp/create.json"
 }
+
+echo "== Turning on Email/Password and Google sign-in in $PROJECT"
+SUPPORT_EMAIL="${SUPPORT_EMAIL:-}"
+if [ -z "$SUPPORT_EMAIL" ]; then
+  printf "Support email shown on the Google sign-in screen (your Google account email): "
+  read -r SUPPORT_EMAIL
+fi
+mkdir -p "$tmp/auth"
+cat > "$tmp/auth/firebase.json" <<JSON
+{
+  "auth": {
+    "providers": {
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Surgam Capital",
+        "supportEmail": "$SUPPORT_EMAIL",
+        "authorizedRedirectUris": [
+          "https://$PROJECT.firebaseapp.com/__/auth/handler",
+          "http://localhost"
+        ]
+      }
+    }
+  }
+}
+JSON
+# Deploying the auth config also creates the OAuth clients Google sign-in needs on each platform.
+(cd "$tmp/auth" && $FB deploy --only auth --project "$PROJECT" --non-interactive) || {
+  echo "Could not turn on sign-in from the CLI. Turn on Email/Password and Google in the console:"
+  echo "  https://console.firebase.google.com/project/$PROJECT/authentication/providers"
+  echo "then re-run this script."; exit 1; }
 
 echo "== Registering apps in $PROJECT"
 ANDROID_ID="$(find_app ANDROID "$ANDROID_PACKAGE")"

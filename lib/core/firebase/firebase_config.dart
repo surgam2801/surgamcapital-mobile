@@ -32,6 +32,13 @@ class FirebaseConfig {
     'FIREBASE_MEASUREMENT_ID',
   );
 
+  /// OAuth client IDs for Google sign-in: the Web client (Android needs it
+  /// as the server client ID) and the iOS client.
+  static const googleWebClientId = String.fromEnvironment(
+    'GOOGLE_WEB_CLIENT_ID',
+  );
+  static const iosClientId = String.fromEnvironment('FIREBASE_IOS_CLIENT_ID');
+
   /// Set FIREBASE_AUTH=false to keep the existing sign-in even when Firebase
   /// is configured.
   static const _authFlag = String.fromEnvironment(
@@ -84,4 +91,13 @@ class FirebaseConfig {
   static bool get isConfigured => currentPlatform != null;
 
   static bool get authEnabled => isConfigured && _authFlag != 'false';
+
+  /// Google sign-in needs its OAuth client IDs on top of the Firebase app.
+  static bool get googleSignInEnabled {
+    if (!authEnabled || kIsWeb) return false;
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      return iosClientId.isNotEmpty;
+    }
+    return googleWebClientId.isNotEmpty;
+  }
 }

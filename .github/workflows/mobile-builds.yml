@@ -60,6 +60,19 @@ jobs:
             echo '{}' > firebase-defines.json
             echo "::warning::FIREBASE_CONFIG_JSON is not set; building without Firebase."
           fi
+      - name: Release signing key from secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::warning::No release keystore secret; the APK is signed with a throwaway debug key."
+            exit 0
+          fi
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/release.jks
+          printf 'storeFile=release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$ANDROID_KEYSTORE_PASSWORD" "$ANDROID_KEY_ALIAS" "$ANDROID_KEYSTORE_PASSWORD" > android/key.properties
       - name: Android google-services.json from the same secret
         run: |
           if [ "$(jq 'length' firebase-defines.json)" = "0" ]; then exit 0; fi
@@ -102,6 +115,16 @@ jobs:
             echo '{}' > firebase-defines.json
             echo "::warning::FIREBASE_CONFIG_JSON is not set; building without Firebase."
           fi
+      - name: Google sign-in URL scheme for iOS
+        run: |
+          client_id=$(jq -r '.FIREBASE_IOS_CLIENT_ID // empty' firebase-defines.json)
+          if [ -z "$client_id" ]; then exit 0; fi
+          scheme="com.googleusercontent.apps.${client_id%.apps.googleusercontent.com}"
+          plist=ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" "$plist" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0 dict" "$plist"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" "$plist"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string $scheme" "$plist"
       - run: flutter pub get
       - run: flutter build ios --release --no-codesign $DART_DEFINES --dart-define-from-file=firebase-defines.json
       - name: Package unsigned .ipa

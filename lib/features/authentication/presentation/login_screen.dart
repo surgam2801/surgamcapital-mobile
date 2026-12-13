@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_buttons.dart';
 import 'auth_form_layout.dart';
+import 'google_sign_in_button.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/firebase/firebase_bootstrap.dart';
 import '../../../core/firebase/firebase_config.dart';
@@ -146,6 +147,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             loading: _loading,
             onPressed: _submit,
           ),
+          const GoogleSignInButton(),
           const SizedBox(height: 16),
           Wrap(
             alignment: WrapAlignment.center,

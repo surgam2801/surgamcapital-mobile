@@ -14,6 +14,7 @@ import '../../../core/widgets/app_shell.dart';
 import '../../../core/firebase/firebase_bootstrap.dart';
 import '../../authentication/application/auth_state.dart';
 import '../../authentication/data/authentication_providers.dart';
+import '../../authentication/presentation/google_sign_in_button.dart';
 
 class RegistrationScreen extends ConsumerStatefulWidget {
   const RegistrationScreen({super.key});
@@ -198,6 +199,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                   loading: _loading,
                   onPressed: _register,
                 ),
+                const GoogleSignInButton(),
                 SizedBox(height: isMobile ? 10 : 12),
                 TextButton(
                   onPressed: () => context.go(AppRoutes.login),

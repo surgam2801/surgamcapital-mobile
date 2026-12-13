@@ -1,6 +1,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../../core/errors/app_exception.dart';
+import '../../../core/firebase/firebase_config.dart';
 import 'authentication_repository.dart';
 import 'token_storage.dart';
 
@@ -57,6 +60,44 @@ class FirebaseAuthenticationRepository implements AuthenticationRepository {
     return _complete(email.trim());
   }
 
+  static bool _googleReady = false;
+
+  /// Google sign-in, then Firebase sign-in with the Google ID token.
+  /// Returns true for a new account, which goes on to onboarding.
+  Future<bool> signInWithGoogle() async {
+    final google = GoogleSignIn.instance;
+    try {
+      if (!_googleReady) {
+        await google.initialize(
+          clientId: defaultTargetPlatform == TargetPlatform.iOS
+              ? FirebaseConfig.iosClientId
+              : null,
+          serverClientId: FirebaseConfig.googleWebClientId.isEmpty
+              ? null
+              : FirebaseConfig.googleWebClientId,
+        );
+        _googleReady = true;
+      }
+      final account = await google.authenticate();
+      final idToken = account.authentication.idToken;
+      if (idToken == null) {
+        throw const AppException('Google sign-in did not complete.');
+      }
+      final result = await _guard(
+        () => _auth.signInWithCredential(
+          GoogleAuthProvider.credential(idToken: idToken),
+        ),
+      );
+      await _tokens();
+      return result.additionalUserInfo?.isNewUser ?? false;
+    } on GoogleSignInException catch (error) {
+      if (error.code == GoogleSignInExceptionCode.canceled) {
+        throw const AppException('Google sign-in was cancelled.');
+      }
+      throw const AppException('Google sign-in failed. Please try again.');
+    }
+  }
+
   @override
   Future<AuthChallenge> forgotPassword({required String identifier}) async {
     final email = identifier.trim();
@@ -97,6 +138,7 @@ class FirebaseAuthenticationRepository implements AuthenticationRepository {
   @override
   Future<void> logout() async {
     await _auth.signOut();
+    if (_googleReady) await GoogleSignIn.instance.signOut();
     await _tokenStorage.clear();
   }
 

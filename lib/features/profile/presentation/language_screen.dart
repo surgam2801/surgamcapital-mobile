@@ -33,6 +33,7 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
             : BackButton(onPressed: () => context.go(AppRoutes.dashboard)),
       ),
       body: AppAdaptiveBody(
+        contentMaxWidth: 720,
         bottomAction: SafeArea(
           top: false,
           child: Padding(

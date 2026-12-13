@@ -23,6 +23,7 @@ class AppearanceScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.appearanceTitle)),
       body: AppAdaptiveBody(
+        contentMaxWidth: 720,
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [

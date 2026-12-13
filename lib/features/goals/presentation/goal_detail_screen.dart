@@ -45,6 +45,7 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(goal?.name ?? 'Goal')),
       body: AppAdaptiveBody(
+        contentMaxWidth: 720,
         selectedTab: AppTab.portfolio,
         bottomAction: goal == null || goal.onTrack
             ? null

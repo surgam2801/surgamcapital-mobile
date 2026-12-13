@@ -3,10 +3,11 @@ import 'package:flutter/foundation.dart';
 
 import '../../features/authentication/data/token_storage.dart';
 
-/// Backend origin, set with --dart-define=API_BASE_URL=...
+/// Backend origin: the shared surgamcapital-api server (REST /api/v1), default port 3000.
+/// Set with --dart-define=API_BASE_URL=...
 const apiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
-  defaultValue: 'http://localhost:8081',
+  defaultValue: 'http://localhost:3000',
 );
 
 class DioClient {

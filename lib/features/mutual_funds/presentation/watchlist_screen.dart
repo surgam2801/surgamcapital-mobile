@@ -120,7 +120,7 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
       title: const Text('My watchlist'),
       actions: const [AppAuthActions()],
     ),
-    body: AppAdaptiveBody(child: _body()),
+    body: AppAdaptiveBody(contentMaxWidth: 720, child: _body()),
   );
 
   Widget _body() {

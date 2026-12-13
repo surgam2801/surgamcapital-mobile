@@ -59,9 +59,13 @@ class AppAdaptiveBody extends ConsumerWidget {
     required this.child,
     this.selectedTab,
     this.bottomAction,
+    this.contentMaxWidth,
   });
 
   final Widget child;
+
+  /// Caps and centres the content on wide screens (tablets, iPads, desktop).
+  final double? contentMaxWidth;
 
   /// Highlighted destination; null when the screen is not a tab.
   final AppTab? selectedTab;
@@ -160,11 +164,20 @@ class AppAdaptiveBody extends ConsumerWidget {
     }
 
     // Sakhi floats above the bottom bar on the main (tab) pages.
-    final body = selectedTab == null
+    final content = contentMaxWidth == null
         ? child
+        : Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: contentMaxWidth!),
+              child: child,
+            ),
+          );
+    final body = selectedTab == null
+        ? content
         : Stack(
             children: [
-              child,
+              content,
               const Positioned(right: 16, bottom: 16, child: _SakhiButton()),
             ],
           );

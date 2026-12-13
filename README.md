@@ -134,15 +134,15 @@ implemented without those source records. The Portfolio UI displays
 unavailable/synchronization states rather than sample balances or fabricated
 charts until those inputs are available.
 
-Default API address is `http://localhost:8081`. Override it for the target
+Default API address is `http://localhost:3000`. Override it for the target
 environment:
 
 ```bash
 # Android emulator talking to a backend on the host machine
-flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8081
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000
 
 # iOS simulator or local web development
-flutter run --dart-define=API_BASE_URL=http://localhost:8081
+flutter run --dart-define=API_BASE_URL=http://localhost:3000
 ```
 
 Physical devices need a reachable host/LAN address and an HTTPS endpoint for

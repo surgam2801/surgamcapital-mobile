@@ -19,7 +19,12 @@ MOBILE_REPO="surgam2801/surgamcapital-mobile"
 WEB_REPO="surgam2801/surgamcapital-web"
 FB="npx -y firebase-tools@latest"
 
-command -v node >/dev/null || { echo "Install Node.js first (https://nodejs.org)."; exit 1; }
+# Node may be installed somewhere Terminal doesn't look by default.
+for d in "$HOME/development/node/bin" /opt/homebrew/bin /usr/local/bin; do
+  [ -x "$d/node" ] && case ":$PATH:" in *":$d:"*) ;; *) PATH="$d:$PATH" ;; esac
+done
+export PATH
+command -v node >/dev/null || { echo "Node.js not found. On a Mac run: brew install node   (or get it from https://nodejs.org), then re-run."; exit 1; }
 command -v gh >/dev/null || { echo "Install the GitHub CLI first (brew install gh), then: gh auth login"; exit 1; }
 
 echo "== Signing in to Firebase (a browser window opens if needed)"

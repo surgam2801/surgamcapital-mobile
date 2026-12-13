@@ -28,6 +28,7 @@ import 'package:surgam_capital/features/onboarding/data/onboarding_providers.dar
 import 'package:surgam_capital/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:surgam_capital/features/portfolio/data/demo_portfolio_repository.dart';
 import 'package:surgam_capital/features/portfolio/presentation/demo_portfolio_screen.dart';
+import 'package:surgam_capital/features/portfolio/presentation/server_records.dart';
 
 Widget testApp({TokenStorage? tokenStorage}) {
   return ProviderScope(
@@ -1154,6 +1155,9 @@ void main() {
         onboardingRepositoryProvider.overrideWithValue(
           MockOnboardingRepository(),
         ),
+        serverRecordsProvider(
+          ServerRecordKind.sips,
+        ).overrideWith((ref) async => <ServerRecord>[]),
       ],
     );
     addTearDown(container.dispose);
@@ -1186,11 +1190,7 @@ void main() {
     await tester.ensureVisible(find.text('My SIPs'));
     await tester.tap(find.text('My SIPs'));
     await tester.pumpAndSettle();
-    expect(find.text('SIP status'), findsOneWidget);
-    expect(
-      find.text('No synchronized records in any section.'),
-      findsOneWidget,
-    );
+    expect(find.text('No SIPs yet.'), findsOneWidget);
   }, skip: portfolioDemoMode);
 
   testWidgets(

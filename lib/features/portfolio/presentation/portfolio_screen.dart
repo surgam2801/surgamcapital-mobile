@@ -8,9 +8,11 @@ import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/app_financial_widgets.dart';
 import '../../../core/widgets/app_shell.dart';
+import '../../authentication/data/authentication_providers.dart';
 import '../../goals/presentation/your_goals_section.dart';
 import '../data/demo_portfolio_repository.dart';
 import 'demo_portfolio_screen.dart';
+import 'server_records.dart';
 
 class PortfolioScreen extends StatefulWidget {
   const PortfolioScreen({super.key});
@@ -129,27 +131,34 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                         _ => 'Confirmed investment activity.',
                       },
                     ),
-                    _PortfolioShortcut(
-                      icon: _section == 'SIPs'
-                          ? Icons.autorenew_rounded
-                          : _section == 'Orders'
-                          ? Icons.receipt_long_outlined
-                          : Icons.swap_horiz_rounded,
-                      title: switch (_section) {
-                        'SIPs' => 'No synchronized SIP records',
-                        'Orders' => 'No order records available',
-                        _ => 'No confirmed transactions available',
-                      },
-                      subtitle:
-                          'Portfolio records are unavailable until verified data is synchronized.',
-                      onTap: () => context.push(
-                        _section == 'SIPs'
-                            ? AppRoutes.portfolioSips
+                    if (authMode != 'mock' && _section != 'Transactions')
+                      ServerRecordsList(
+                        kind: _section == 'SIPs'
+                            ? ServerRecordKind.sips
+                            : ServerRecordKind.orders,
+                      )
+                    else
+                      _PortfolioShortcut(
+                        icon: _section == 'SIPs'
+                            ? Icons.autorenew_rounded
                             : _section == 'Orders'
-                            ? AppRoutes.portfolioOrders
-                            : AppRoutes.portfolioTransactions,
+                            ? Icons.receipt_long_outlined
+                            : Icons.swap_horiz_rounded,
+                        title: switch (_section) {
+                          'SIPs' => 'No synchronized SIP records',
+                          'Orders' => 'No order records available',
+                          _ => 'No confirmed transactions available',
+                        },
+                        subtitle:
+                            'Portfolio records are unavailable until verified data is synchronized.',
+                        onTap: () => context.push(
+                          _section == 'SIPs'
+                              ? AppRoutes.portfolioSips
+                              : _section == 'Orders'
+                              ? AppRoutes.portfolioOrders
+                              : AppRoutes.portfolioTransactions,
+                        ),
                       ),
-                    ),
                   ],
                   if (_section == 'Overview')
                     SizedBox(height: isMobile ? 11 : 14),
@@ -248,6 +257,24 @@ class PortfolioFeatureScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     if (portfolioDemoMode) {
       return DemoPortfolioFeatureScreen(title: title, schemeId: schemeId);
+    }
+    final records = switch (title) {
+      'My SIPs' => ServerRecordKind.sips,
+      'Order history' => ServerRecordKind.orders,
+      _ => null,
+    };
+    if (authMode != 'mock' && records != null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(title), actions: const [AppAuthActions()]),
+        body: AppAdaptiveBody(
+          selectedTab: AppTab.portfolio,
+          contentMaxWidth: 720,
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [ServerRecordsList(kind: records)],
+          ),
+        ),
+      );
     }
     return Scaffold(
       appBar: AppBar(title: Text(title), actions: const [AppAuthActions()]),

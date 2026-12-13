@@ -30,19 +30,47 @@ command -v gh >/dev/null || { echo "Install the GitHub CLI first (brew install g
 echo "== Signing in to Firebase (a browser window opens if needed)"
 $FB login
 
-PROJECT="${1:-}"
-if [ -z "$PROJECT" ]; then
-  $FB projects:list
-  printf "Firebase project ID to use: "
-  read -r PROJECT
-fi
-
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
+# Runs a Firebase CLI command with --json into file $1; on failure prints the CLI's own error and stops.
+fbjson() {
+  local out="$1"; shift
+  if ! $FB "$@" --json > "$out" 2> "$tmp/err.txt"; then :; fi
+  node -e '
+    const fs = require("fs");
+    let r; try { r = JSON.parse(fs.readFileSync(process.argv[1], "utf8")); } catch { r = null; }
+    if (!r || r.status !== "success") {
+      console.error("\nFirebase CLI error in: firebase " + process.argv.slice(3).join(" "));
+      console.error((r && (r.error || JSON.stringify(r))) || fs.readFileSync(process.argv[2], "utf8") || "no output");
+      process.exit(1);
+    }
+  ' "$out" "$tmp/err.txt" "$@" || exit 1
+}
+
+# The project ID (not its display name): from the argument, the only project, or a choice.
+PROJECT="${1:-}"
+if [ -z "$PROJECT" ]; then
+  fbjson "$tmp/projects.json" projects:list
+  node -e '
+    const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).result || [];
+    r.forEach((p) => console.log(`  ${p.projectId}  (${p.displayName})`));
+  ' "$tmp/projects.json"
+  PROJECT="$(node -e '
+    const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).result || [];
+    if (r.length === 1) process.stdout.write(r[0].projectId);
+  ' "$tmp/projects.json")"
+  if [ -n "$PROJECT" ]; then
+    echo "Using project ID: $PROJECT"
+  else
+    printf "Firebase project ID to use (left column above): "
+    read -r PROJECT
+  fi
+fi
+
 # Prints the app ID of the existing app whose JSON mentions $2 on platform $1, or nothing.
 find_app() {
-  $FB apps:list "$1" --project "$PROJECT" --json > "$tmp/list.json"
+  fbjson "$tmp/list.json" apps:list "$1" --project "$PROJECT"
   node -e '
     const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).result || [];
     const hit = r.find((a) => JSON.stringify(a).includes(process.argv[2]));
@@ -52,7 +80,7 @@ find_app() {
 
 create_app() { # platform, display name, extra flags...
   local platform="$1" name="$2"; shift 2
-  $FB apps:create "$platform" "$name" "$@" --project "$PROJECT" --json > "$tmp/create.json"
+  fbjson "$tmp/create.json" apps:create "$platform" "$name" "$@" --project "$PROJECT"
   node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).result.appId)' "$tmp/create.json"
 }
 
@@ -79,9 +107,9 @@ else
 fi
 
 echo "== Reading app settings"
-$FB apps:sdkconfig ANDROID "$ANDROID_ID" --project "$PROJECT" --json > "$tmp/android.json"
-$FB apps:sdkconfig IOS "$IOS_ID" --project "$PROJECT" --json > "$tmp/ios.json"
-$FB apps:sdkconfig WEB "$WEB_ID" --project "$PROJECT" --json > "$tmp/web.json"
+fbjson "$tmp/android.json" apps:sdkconfig ANDROID "$ANDROID_ID" --project "$PROJECT"
+fbjson "$tmp/ios.json" apps:sdkconfig IOS "$IOS_ID" --project "$PROJECT"
+fbjson "$tmp/web.json" apps:sdkconfig WEB "$WEB_ID" --project "$PROJECT"
 
 node - "$tmp" > "$tmp/config.json" <<'JS'
 const fs = require("fs");

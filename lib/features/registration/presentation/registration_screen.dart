@@ -12,6 +12,7 @@ import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../../../core/firebase/firebase_bootstrap.dart';
+import '../../../core/firebase/firebase_config.dart';
 import '../../authentication/application/auth_state.dart';
 import '../../authentication/data/authentication_providers.dart';
 import '../../authentication/presentation/google_sign_in_button.dart';
@@ -90,11 +91,12 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const AppPageHeader(
+                AppPageHeader(
                   eyebrow: 'New account',
                   title: 'Create your investor account',
-                  subtitle:
-                      'We will send an OTP to your mobile number to verify it.',
+                  subtitle: FirebaseConfig.authEnabled
+                      ? 'Sign up with your email and a password.'
+                      : 'We will send an OTP to your mobile number to verify it.',
                 ),
                 TextFormField(
                   key: const ValueKey('signup-username'),
@@ -180,7 +182,11 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                         style: TextStyle(fontWeight: FontWeight.w700),
                       ),
                       SizedBox(height: isMobile ? 10 : 12),
-                      Text('1. Verify your mobile number with an OTP'),
+                      Text(
+                        FirebaseConfig.authEnabled
+                            ? '1. Tell us a little about yourself'
+                            : '1. Verify your mobile number with an OTP',
+                      ),
                       SizedBox(height: isMobile ? 5 : 6),
                       Text('2. Complete KYC with your PAN and Aadhaar'),
                       SizedBox(height: isMobile ? 5 : 6),

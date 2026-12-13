@@ -64,6 +64,12 @@ class _GoogleSignInButtonState extends ConsumerState<GoogleSignInButton> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 12),
+        Text(
+          'or',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: AppColors.secondaryText),
+        ),
+        const SizedBox(height: 12),
         OutlinedButton.icon(
           key: const Key('google-sign-in'),
           onPressed: _loading ? null : () => _signIn(repo),

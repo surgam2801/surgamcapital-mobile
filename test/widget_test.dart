@@ -1178,6 +1178,7 @@ void main() {
       ('profile-bank-accounts', 'Bank accounts'),
       ('profile-mandates', 'Mandates'),
       ('profile-nominees', 'Nominees'),
+      ('profile-risk-profile', 'Client risk profile'),
     ]) {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
       await tester.tap(find.byKey(ValueKey(key)));
@@ -1196,6 +1197,7 @@ void main() {
     AppRoutes.bankAccounts,
     AppRoutes.mandates,
     AppRoutes.nominees,
+    AppRoutes.riskProfile,
     AppRoutes.advisorChat,
   ]) {
     testWidgets('$route needs sign-in', (tester) async {
@@ -1352,6 +1354,78 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('nominee-save')));
     await tester.pumpAndSettle();
     expect(profile.choice.optedOut, isTrue);
+  });
+
+  testWidgets('risk questionnaire needs every answer, then shows the profile', (
+    tester,
+  ) async {
+    // The sample client in the risk-profile sheet.
+    const answers = {
+      'age': 1,
+      'incomeStability': 4,
+      'dependants': 3,
+      'emergencyFund': 1,
+      'emiShare': 4,
+      'netWorthShare': 2,
+      'experience': 1,
+      'marketFall': 3,
+      'tradeOff': 2,
+      'lossPeriod': 1,
+      'objective': 1,
+      'swings': 1,
+    };
+    Future<void> tap(String key) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+    }
+
+    final profile = FakeProfileRepository();
+    await _openApp(tester, AppRoutes.riskProfile, profile: profile);
+    for (final MapEntry(key: id, value: score) in answers.entries) {
+      if (id != 'lossPeriod') await tap('risk-$id-$score');
+    }
+    await tap('risk-save');
+    expect(profile.savedRiskAnswers, isEmpty);
+    expect(find.text('Choose an answer'), findsOneWidget);
+
+    await tap('risk-lossPeriod-1');
+    await tap('risk-save');
+    expect(profile.savedRiskAnswers, [answers]);
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('risk-tier'))).data,
+      'Conservative',
+    );
+    expect(find.text('Moderate'), findsOneWidget);
+    expect(find.text('2027-12-16'), findsOneWidget);
+    expect(find.text('International trip'), findsOneWidget);
+    expect(find.text('5 years left'), findsOneWidget);
+    expect(find.text('Retiree'), findsOneWidget);
+    expect(find.text('1 year left'), findsOneWidget);
+    expect(find.text('Short-term goal'), findsOneWidget);
+
+    // Answering again can be abandoned.
+    await tap('risk-retake');
+    expect(find.text('How old are you?'), findsOneWidget);
+    await tester.ensureVisible(find.text('Keep my current profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Keep my current profile'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('risk-tier')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('an expired risk profile asks for new answers', (tester) async {
+    final profile = FakeProfileRepository()
+      ..savedRiskProfile = FakeProfileRepository.sampleRiskProfile(
+        expired: true,
+      );
+    await _openApp(tester, AppRoutes.riskProfile, profile: profile);
+    expect(
+      find.textContaining('This profile is more than 12 months old'),
+      findsOneWidget,
+    );
   });
 
   for (final signedIn in [true, false]) {

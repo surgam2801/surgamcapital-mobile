@@ -99,6 +99,13 @@ class _InvestorDashboardScreenState
                   ),
                   for (final (key, icon, title, subtitle, route) in [
                     (
+                      'profile-risk-profile',
+                      Icons.speed_outlined,
+                      context.l10n.riskProfile,
+                      context.l10n.riskProfileLinkNote,
+                      AppRoutes.riskProfile,
+                    ),
+                    (
                       'profile-bank-accounts',
                       Icons.account_balance_outlined,
                       context.l10n.bankAccounts,

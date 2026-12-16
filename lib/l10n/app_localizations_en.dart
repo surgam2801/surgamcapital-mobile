@@ -987,4 +987,278 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pageEmpty => 'This page has no content yet.';
+
+  @override
+  String get riskProfile => 'Client risk profile';
+
+  @override
+  String get riskProfileLinkNote =>
+      'How much risk suits you, and a model portfolio for each goal';
+
+  @override
+  String get riskProfileIntro =>
+      'Answer 12 questions about your finances and how you feel about losses. There are no right or wrong answers.';
+
+  @override
+  String get riskCapacitySection => 'Your finances';
+
+  @override
+  String get riskToleranceSection => 'Your comfort with risk';
+
+  @override
+  String get riskAge => 'How old are you?';
+
+  @override
+  String get riskAge1 => '60 or older';
+
+  @override
+  String get riskAge2 => '45–59';
+
+  @override
+  String get riskAge3 => '35–44';
+
+  @override
+  String get riskAge4 => 'Under 35';
+
+  @override
+  String get riskIncome => 'How steady is your income?';
+
+  @override
+  String get riskIncome1 => 'Irregular, or I am retired';
+
+  @override
+  String get riskIncome2 => 'It varies';
+
+  @override
+  String get riskIncome3 => 'Stable salary';
+
+  @override
+  String get riskIncome4 => 'Very stable and growing';
+
+  @override
+  String get riskDependants => 'How many people depend on your income?';
+
+  @override
+  String get riskDependants1 => '4 or more';
+
+  @override
+  String get riskDependants2 => '3';
+
+  @override
+  String get riskDependants3 => '1–2';
+
+  @override
+  String get riskDependants4 => 'None';
+
+  @override
+  String get riskEmergency =>
+      'How many months of expenses could your emergency savings cover?';
+
+  @override
+  String get riskEmergency1 => 'I have no emergency savings';
+
+  @override
+  String get riskEmergency2 => 'Under 3 months';
+
+  @override
+  String get riskEmergency3 => '3–6 months';
+
+  @override
+  String get riskEmergency4 => 'More than 6 months';
+
+  @override
+  String get riskEmi => 'How much of your income goes to EMIs?';
+
+  @override
+  String get riskNetWorth => 'How much of your net worth will you invest here?';
+
+  @override
+  String get riskOver50 => 'Over 50%';
+
+  @override
+  String get riskUnder10 => 'Under 10%';
+
+  @override
+  String get riskExperience =>
+      'How long have you invested in mutual funds or shares?';
+
+  @override
+  String get riskExperience1 => 'I have not invested yet';
+
+  @override
+  String get riskExperience2 => 'Under 2 years';
+
+  @override
+  String get riskExperience3 => '2–5 years';
+
+  @override
+  String get riskExperience4 => 'Over 5 years';
+
+  @override
+  String get riskFall =>
+      'If your portfolio fell 20% in a month, what would you do?';
+
+  @override
+  String get riskFall1 => 'Sell everything';
+
+  @override
+  String get riskFall2 => 'Sell some';
+
+  @override
+  String get riskFall3 => 'Hold';
+
+  @override
+  String get riskFall4 => 'Invest more';
+
+  @override
+  String get riskTradeOff => 'Which would you choose?';
+
+  @override
+  String get riskTradeOff1 => 'Protect my capital';
+
+  @override
+  String get riskTradeOff2 => 'Mostly stability';
+
+  @override
+  String get riskTradeOff3 => 'A balance of stability and growth';
+
+  @override
+  String get riskTradeOff4 => 'Maximum growth';
+
+  @override
+  String get riskLossPeriod =>
+      'What is the longest you could wait for a loss to recover?';
+
+  @override
+  String get riskLossPeriod1 => 'Under 6 months';
+
+  @override
+  String get riskLossPeriod2 => '6–12 months';
+
+  @override
+  String get riskLossPeriod3 => '1–3 years';
+
+  @override
+  String get riskLossPeriod4 => 'Over 3 years';
+
+  @override
+  String get riskObjective => 'What is your main objective?';
+
+  @override
+  String get riskObjective1 => 'Regular income';
+
+  @override
+  String get riskObjective2 => 'Beat inflation';
+
+  @override
+  String get riskObjective3 => 'Long-term growth';
+
+  @override
+  String get riskObjective4 => 'Aggressive wealth building';
+
+  @override
+  String get riskSwings =>
+      'How comfortable are you with returns that rise and fall each year?';
+
+  @override
+  String get riskSwings1 => 'Very low comfort';
+
+  @override
+  String get riskSwings2 => 'Low comfort';
+
+  @override
+  String get riskSwings3 => 'Medium comfort';
+
+  @override
+  String get riskSwings4 => 'High comfort';
+
+  @override
+  String get riskAnswerRequired => 'Choose an answer';
+
+  @override
+  String get riskAnswerAll => 'Answer every question to see your profile.';
+
+  @override
+  String get riskSeeProfile => 'See my profile';
+
+  @override
+  String get riskRetake => 'Answer again';
+
+  @override
+  String get riskKeepProfile => 'Keep my current profile';
+
+  @override
+  String get riskResult => 'Your risk profile';
+
+  @override
+  String get riskResultNote => 'This is the lower of the two results below.';
+
+  @override
+  String get riskCapacity => 'Risk capacity';
+
+  @override
+  String get riskCapacityNote => 'The loss your finances can bear';
+
+  @override
+  String get riskTolerance => 'Risk tolerance';
+
+  @override
+  String get riskToleranceNote => 'The loss you are comfortable with';
+
+  @override
+  String get riskValidUntil => 'Valid until';
+
+  @override
+  String get riskExpired =>
+      'This profile is more than 12 months old. Answer the questions again to update it.';
+
+  @override
+  String get riskConservative => 'Conservative';
+
+  @override
+  String get riskModerate => 'Moderate';
+
+  @override
+  String get riskModeratelyAggressive => 'Moderately aggressive';
+
+  @override
+  String get riskAggressive => 'Aggressive';
+
+  @override
+  String get riskModelPortfolios => 'Model portfolio for each goal';
+
+  @override
+  String get riskModelPortfoliosNote =>
+      'Money you need in under 3 years always goes to the short-term goal portfolio.';
+
+  @override
+  String get riskNoGoals => 'Add a goal to see which model portfolio fits it.';
+
+  @override
+  String get riskPortfolioShortTerm => 'Short-term goal';
+
+  @override
+  String get riskPortfolioRetiree => 'Retiree';
+
+  @override
+  String get riskPortfolioGrowthLite => 'Growth-lite';
+
+  @override
+  String get riskPortfolioGrowth => 'Growth';
+
+  @override
+  String riskYearsLeft(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years years left',
+      one: '1 year left',
+      zero: 'Due now',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get riskApprovalNote =>
+      'Your advisor needs to approve this profile before recommending funds. Each fund’s riskometer should be at or below your profile.';
 }

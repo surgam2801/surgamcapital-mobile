@@ -6,9 +6,10 @@ import '../../../core/utils/formatters.dart';
 import '../../authentication/application/auth_state.dart';
 import '../../authentication/data/authentication_providers.dart';
 import '../domain/investor_profile.dart';
+import '../domain/risk_profile.dart';
 
 /// The investor's profile and the details needed before investing: bank
-/// accounts, SIP mandates and nominees.
+/// accounts, SIP mandates, nominees and risk profile.
 abstract interface class ProfileRepository {
   Future<InvestorProfile> profile();
 
@@ -36,6 +37,12 @@ abstract interface class ProfileRepository {
 
   /// Replaces the saved nominees; an empty list opts out.
   Future<NomineeChoice> saveNominees(List<Nominee> nominees);
+
+  /// Null until the questionnaire has been answered.
+  Future<RiskProfile?> riskProfile();
+
+  /// Saves a new profile from the answers: question name to a score of 1-4.
+  Future<void> saveRiskProfile(Map<String, int> answers);
 }
 
 final profileRepositoryProvider = Provider<ProfileRepository>(
@@ -78,6 +85,10 @@ final mandatesProvider = FutureProvider.autoDispose<List<Mandate>>(
 
 final nomineesProvider = FutureProvider.autoDispose<NomineeChoice>(
   (ref) => _repository(ref).nominees(),
+);
+
+final riskProfileProvider = FutureProvider.autoDispose<RiskProfile?>(
+  (ref) => _repository(ref).riskProfile(),
 );
 
 class ApiProfileRepository implements ProfileRepository {
@@ -183,4 +194,17 @@ class ApiProfileRepository implements ProfileRepository {
           fallback: _saveFailed,
         ),
       );
+
+  @override
+  Future<RiskProfile?> riskProfile() async {
+    final data = await _get<Map<String, dynamic>>('/risk-profile');
+    final profile = data['profile'] as Map<String, dynamic>?;
+    return profile == null ? null : RiskProfile.fromJson(profile);
+  }
+
+  @override
+  Future<void> saveRiskProfile(Map<String, int> answers) => apiData<Object?>(
+    () => _dio.post<dynamic>('$_path/risk-profile', data: {'answers': answers}),
+    fallback: _saveFailed,
+  );
 }

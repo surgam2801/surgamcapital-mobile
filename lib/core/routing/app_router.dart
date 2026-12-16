@@ -37,6 +37,7 @@ import '../../features/profile/presentation/bank_accounts_screen.dart';
 import '../../features/profile/presentation/language_screen.dart';
 import '../../features/profile/presentation/mandates_screen.dart';
 import '../../features/profile/presentation/nominees_screen.dart';
+import '../../features/profile/presentation/risk_profile_screen.dart';
 import '../../features/registration/presentation/registration_screen.dart';
 import '../../features/profile/presentation/investor_dashboard_screen.dart';
 import 'app_routes.dart';
@@ -54,6 +55,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           path == AppRoutes.bankAccounts ||
           path == AppRoutes.mandates ||
           path == AppRoutes.nominees ||
+          path == AppRoutes.riskProfile ||
           path == AppRoutes.advisorChat ||
           path == AppRoutes.watchlist ||
           path.startsWith(AppRoutes.portfolio);
@@ -144,6 +146,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.nominees,
         name: 'nominees',
         builder: (_, _) => const NomineesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.riskProfile,
+        name: 'risk-profile',
+        builder: (_, _) => const RiskProfileScreen(),
       ),
       GoRoute(
         path: AppRoutes.portfolio,

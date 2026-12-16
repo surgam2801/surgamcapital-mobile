@@ -25,6 +25,7 @@ import 'package:surgam_capital/features/portfolio/domain/portfolio.dart';
 import 'package:surgam_capital/features/profile/data/content_repository.dart';
 import 'package:surgam_capital/features/profile/data/profile_repository.dart';
 import 'package:surgam_capital/features/profile/domain/investor_profile.dart';
+import 'package:surgam_capital/features/profile/domain/risk_profile.dart';
 
 /// Replaces every API repository, so widget tests never use the network.
 List<Override> testOverrides({
@@ -201,6 +202,39 @@ class FakeProfileRepository implements ProfileRepository {
   @override
   Future<NomineeChoice> saveNominees(List<Nominee> nominees) async =>
       choice = NomineeChoice(optedOut: nominees.isEmpty, nominees: nominees);
+
+  RiskProfile? savedRiskProfile;
+  final savedRiskAnswers = <Map<String, int>>[];
+
+  @override
+  Future<RiskProfile?> riskProfile() => _load(savedRiskProfile);
+
+  /// Always gives the sample client's result; the API does the scoring.
+  @override
+  Future<void> saveRiskProfile(Map<String, int> answers) async {
+    savedRiskAnswers.add({...answers});
+    savedRiskProfile = sampleRiskProfile();
+  }
+
+  static RiskProfile sampleRiskProfile({bool expired = false}) => RiskProfile(
+    tier: RiskTier.conservative,
+    capacity: RiskTier.moderate,
+    tolerance: RiskTier.conservative,
+    validUntil: DateTime(2027, 12, 16),
+    expired: expired,
+    goals: const [
+      GoalPortfolio(
+        goalName: 'International trip',
+        years: 5,
+        portfolio: ModelPortfolio.retiree,
+      ),
+      GoalPortfolio(
+        goalName: 'New car',
+        years: 1,
+        portfolio: ModelPortfolio.shortTermGoal,
+      ),
+    ],
+  );
 }
 
 /// Empty unless created [FakePortfolioRepository.withRecords].

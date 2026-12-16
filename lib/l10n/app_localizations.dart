@@ -1857,6 +1857,516 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This page has no content yet.'**
   String get pageEmpty;
+
+  /// No description provided for @riskProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Client risk profile'**
+  String get riskProfile;
+
+  /// No description provided for @riskProfileLinkNote.
+  ///
+  /// In en, this message translates to:
+  /// **'How much risk suits you, and a model portfolio for each goal'**
+  String get riskProfileLinkNote;
+
+  /// No description provided for @riskProfileIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer 12 questions about your finances and how you feel about losses. There are no right or wrong answers.'**
+  String get riskProfileIntro;
+
+  /// No description provided for @riskCapacitySection.
+  ///
+  /// In en, this message translates to:
+  /// **'Your finances'**
+  String get riskCapacitySection;
+
+  /// No description provided for @riskToleranceSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Your comfort with risk'**
+  String get riskToleranceSection;
+
+  /// No description provided for @riskAge.
+  ///
+  /// In en, this message translates to:
+  /// **'How old are you?'**
+  String get riskAge;
+
+  /// No description provided for @riskAge1.
+  ///
+  /// In en, this message translates to:
+  /// **'60 or older'**
+  String get riskAge1;
+
+  /// No description provided for @riskAge2.
+  ///
+  /// In en, this message translates to:
+  /// **'45–59'**
+  String get riskAge2;
+
+  /// No description provided for @riskAge3.
+  ///
+  /// In en, this message translates to:
+  /// **'35–44'**
+  String get riskAge3;
+
+  /// No description provided for @riskAge4.
+  ///
+  /// In en, this message translates to:
+  /// **'Under 35'**
+  String get riskAge4;
+
+  /// No description provided for @riskIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'How steady is your income?'**
+  String get riskIncome;
+
+  /// No description provided for @riskIncome1.
+  ///
+  /// In en, this message translates to:
+  /// **'Irregular, or I am retired'**
+  String get riskIncome1;
+
+  /// No description provided for @riskIncome2.
+  ///
+  /// In en, this message translates to:
+  /// **'It varies'**
+  String get riskIncome2;
+
+  /// No description provided for @riskIncome3.
+  ///
+  /// In en, this message translates to:
+  /// **'Stable salary'**
+  String get riskIncome3;
+
+  /// No description provided for @riskIncome4.
+  ///
+  /// In en, this message translates to:
+  /// **'Very stable and growing'**
+  String get riskIncome4;
+
+  /// No description provided for @riskDependants.
+  ///
+  /// In en, this message translates to:
+  /// **'How many people depend on your income?'**
+  String get riskDependants;
+
+  /// No description provided for @riskDependants1.
+  ///
+  /// In en, this message translates to:
+  /// **'4 or more'**
+  String get riskDependants1;
+
+  /// No description provided for @riskDependants2.
+  ///
+  /// In en, this message translates to:
+  /// **'3'**
+  String get riskDependants2;
+
+  /// No description provided for @riskDependants3.
+  ///
+  /// In en, this message translates to:
+  /// **'1–2'**
+  String get riskDependants3;
+
+  /// No description provided for @riskDependants4.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get riskDependants4;
+
+  /// No description provided for @riskEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'How many months of expenses could your emergency savings cover?'**
+  String get riskEmergency;
+
+  /// No description provided for @riskEmergency1.
+  ///
+  /// In en, this message translates to:
+  /// **'I have no emergency savings'**
+  String get riskEmergency1;
+
+  /// No description provided for @riskEmergency2.
+  ///
+  /// In en, this message translates to:
+  /// **'Under 3 months'**
+  String get riskEmergency2;
+
+  /// No description provided for @riskEmergency3.
+  ///
+  /// In en, this message translates to:
+  /// **'3–6 months'**
+  String get riskEmergency3;
+
+  /// No description provided for @riskEmergency4.
+  ///
+  /// In en, this message translates to:
+  /// **'More than 6 months'**
+  String get riskEmergency4;
+
+  /// No description provided for @riskEmi.
+  ///
+  /// In en, this message translates to:
+  /// **'How much of your income goes to EMIs?'**
+  String get riskEmi;
+
+  /// No description provided for @riskNetWorth.
+  ///
+  /// In en, this message translates to:
+  /// **'How much of your net worth will you invest here?'**
+  String get riskNetWorth;
+
+  /// No description provided for @riskOver50.
+  ///
+  /// In en, this message translates to:
+  /// **'Over 50%'**
+  String get riskOver50;
+
+  /// No description provided for @riskUnder10.
+  ///
+  /// In en, this message translates to:
+  /// **'Under 10%'**
+  String get riskUnder10;
+
+  /// No description provided for @riskExperience.
+  ///
+  /// In en, this message translates to:
+  /// **'How long have you invested in mutual funds or shares?'**
+  String get riskExperience;
+
+  /// No description provided for @riskExperience1.
+  ///
+  /// In en, this message translates to:
+  /// **'I have not invested yet'**
+  String get riskExperience1;
+
+  /// No description provided for @riskExperience2.
+  ///
+  /// In en, this message translates to:
+  /// **'Under 2 years'**
+  String get riskExperience2;
+
+  /// No description provided for @riskExperience3.
+  ///
+  /// In en, this message translates to:
+  /// **'2–5 years'**
+  String get riskExperience3;
+
+  /// No description provided for @riskExperience4.
+  ///
+  /// In en, this message translates to:
+  /// **'Over 5 years'**
+  String get riskExperience4;
+
+  /// No description provided for @riskFall.
+  ///
+  /// In en, this message translates to:
+  /// **'If your portfolio fell 20% in a month, what would you do?'**
+  String get riskFall;
+
+  /// No description provided for @riskFall1.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell everything'**
+  String get riskFall1;
+
+  /// No description provided for @riskFall2.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell some'**
+  String get riskFall2;
+
+  /// No description provided for @riskFall3.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold'**
+  String get riskFall3;
+
+  /// No description provided for @riskFall4.
+  ///
+  /// In en, this message translates to:
+  /// **'Invest more'**
+  String get riskFall4;
+
+  /// No description provided for @riskTradeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Which would you choose?'**
+  String get riskTradeOff;
+
+  /// No description provided for @riskTradeOff1.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect my capital'**
+  String get riskTradeOff1;
+
+  /// No description provided for @riskTradeOff2.
+  ///
+  /// In en, this message translates to:
+  /// **'Mostly stability'**
+  String get riskTradeOff2;
+
+  /// No description provided for @riskTradeOff3.
+  ///
+  /// In en, this message translates to:
+  /// **'A balance of stability and growth'**
+  String get riskTradeOff3;
+
+  /// No description provided for @riskTradeOff4.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum growth'**
+  String get riskTradeOff4;
+
+  /// No description provided for @riskLossPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'What is the longest you could wait for a loss to recover?'**
+  String get riskLossPeriod;
+
+  /// No description provided for @riskLossPeriod1.
+  ///
+  /// In en, this message translates to:
+  /// **'Under 6 months'**
+  String get riskLossPeriod1;
+
+  /// No description provided for @riskLossPeriod2.
+  ///
+  /// In en, this message translates to:
+  /// **'6–12 months'**
+  String get riskLossPeriod2;
+
+  /// No description provided for @riskLossPeriod3.
+  ///
+  /// In en, this message translates to:
+  /// **'1–3 years'**
+  String get riskLossPeriod3;
+
+  /// No description provided for @riskLossPeriod4.
+  ///
+  /// In en, this message translates to:
+  /// **'Over 3 years'**
+  String get riskLossPeriod4;
+
+  /// No description provided for @riskObjective.
+  ///
+  /// In en, this message translates to:
+  /// **'What is your main objective?'**
+  String get riskObjective;
+
+  /// No description provided for @riskObjective1.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular income'**
+  String get riskObjective1;
+
+  /// No description provided for @riskObjective2.
+  ///
+  /// In en, this message translates to:
+  /// **'Beat inflation'**
+  String get riskObjective2;
+
+  /// No description provided for @riskObjective3.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-term growth'**
+  String get riskObjective3;
+
+  /// No description provided for @riskObjective4.
+  ///
+  /// In en, this message translates to:
+  /// **'Aggressive wealth building'**
+  String get riskObjective4;
+
+  /// No description provided for @riskSwings.
+  ///
+  /// In en, this message translates to:
+  /// **'How comfortable are you with returns that rise and fall each year?'**
+  String get riskSwings;
+
+  /// No description provided for @riskSwings1.
+  ///
+  /// In en, this message translates to:
+  /// **'Very low comfort'**
+  String get riskSwings1;
+
+  /// No description provided for @riskSwings2.
+  ///
+  /// In en, this message translates to:
+  /// **'Low comfort'**
+  String get riskSwings2;
+
+  /// No description provided for @riskSwings3.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium comfort'**
+  String get riskSwings3;
+
+  /// No description provided for @riskSwings4.
+  ///
+  /// In en, this message translates to:
+  /// **'High comfort'**
+  String get riskSwings4;
+
+  /// No description provided for @riskAnswerRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an answer'**
+  String get riskAnswerRequired;
+
+  /// No description provided for @riskAnswerAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer every question to see your profile.'**
+  String get riskAnswerAll;
+
+  /// No description provided for @riskSeeProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'See my profile'**
+  String get riskSeeProfile;
+
+  /// No description provided for @riskRetake.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer again'**
+  String get riskRetake;
+
+  /// No description provided for @riskKeepProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my current profile'**
+  String get riskKeepProfile;
+
+  /// No description provided for @riskResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Your risk profile'**
+  String get riskResult;
+
+  /// No description provided for @riskResultNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the lower of the two results below.'**
+  String get riskResultNote;
+
+  /// No description provided for @riskCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Risk capacity'**
+  String get riskCapacity;
+
+  /// No description provided for @riskCapacityNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The loss your finances can bear'**
+  String get riskCapacityNote;
+
+  /// No description provided for @riskTolerance.
+  ///
+  /// In en, this message translates to:
+  /// **'Risk tolerance'**
+  String get riskTolerance;
+
+  /// No description provided for @riskToleranceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The loss you are comfortable with'**
+  String get riskToleranceNote;
+
+  /// No description provided for @riskValidUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until'**
+  String get riskValidUntil;
+
+  /// No description provided for @riskExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This profile is more than 12 months old. Answer the questions again to update it.'**
+  String get riskExpired;
+
+  /// No description provided for @riskConservative.
+  ///
+  /// In en, this message translates to:
+  /// **'Conservative'**
+  String get riskConservative;
+
+  /// No description provided for @riskModerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate'**
+  String get riskModerate;
+
+  /// No description provided for @riskModeratelyAggressive.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderately aggressive'**
+  String get riskModeratelyAggressive;
+
+  /// No description provided for @riskAggressive.
+  ///
+  /// In en, this message translates to:
+  /// **'Aggressive'**
+  String get riskAggressive;
+
+  /// No description provided for @riskModelPortfolios.
+  ///
+  /// In en, this message translates to:
+  /// **'Model portfolio for each goal'**
+  String get riskModelPortfolios;
+
+  /// No description provided for @riskModelPortfoliosNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Money you need in under 3 years always goes to the short-term goal portfolio.'**
+  String get riskModelPortfoliosNote;
+
+  /// No description provided for @riskNoGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a goal to see which model portfolio fits it.'**
+  String get riskNoGoals;
+
+  /// No description provided for @riskPortfolioShortTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Short-term goal'**
+  String get riskPortfolioShortTerm;
+
+  /// No description provided for @riskPortfolioRetiree.
+  ///
+  /// In en, this message translates to:
+  /// **'Retiree'**
+  String get riskPortfolioRetiree;
+
+  /// No description provided for @riskPortfolioGrowthLite.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth-lite'**
+  String get riskPortfolioGrowthLite;
+
+  /// No description provided for @riskPortfolioGrowth.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth'**
+  String get riskPortfolioGrowth;
+
+  /// No description provided for @riskYearsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{years, plural, =0{Due now} =1{1 year left} other{{years} years left}}'**
+  String riskYearsLeft(int years);
+
+  /// No description provided for @riskApprovalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your advisor needs to approve this profile before recommending funds. Each fund’s riskometer should be at or below your profile.'**
+  String get riskApprovalNote;
 }
 
 class _AppLocalizationsDelegate

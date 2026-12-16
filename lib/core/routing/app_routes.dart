@@ -12,6 +12,7 @@ class AppRoutes {
   static const bankAccounts = '/investor/bank-accounts';
   static const mandates = '/investor/mandates';
   static const nominees = '/investor/nominees';
+  static const riskProfile = '/investor/risk-profile';
   static const schemeDiscovery = '/investor/funds';
   static const schemeDetail = '/investor/funds';
   static const portfolio = '/investor/portfolio';

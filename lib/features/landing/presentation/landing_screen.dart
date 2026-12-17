@@ -9,51 +9,27 @@ import '../../../core/widgets/app_async_view.dart';
 import '../../../core/widgets/app_brand.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/app_shell.dart';
-import '../../../core/theme/app_tokens.dart';
-import '../../../core/widgets/pressable.dart';
-import '../../education/data/mock_education_repository.dart';
-import '../../education/domain/article.dart';
+import '../../../l10n/l10n.dart';
+import '../../education/data/education_providers.dart';
 
-class LandingScreen extends ConsumerStatefulWidget {
+class LandingScreen extends ConsumerWidget {
   const LandingScreen({super.key});
 
   @override
-  ConsumerState<LandingScreen> createState() => _LandingScreenState();
-}
-
-class _LandingScreenState extends ConsumerState<LandingScreen> {
-  late Future<List<EducationArticle>> _articles;
-
-  @override
-  void initState() {
-    super.initState();
-    _articles = ref.read(educationRepositoryProvider).getArticles();
-  }
-
-  void _retryArticles() => setState(
-    () => _articles = ref.read(educationRepositoryProvider).getArticles(),
-  );
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final isMobile = AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width);
-    final featureCardHeight = isMobile ? 104.0 : 120.0;
+    final featureCardHeight = isMobile ? 108.0 : 120.0;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const AppBrand(compact: true),
-        actions: [
-          IconButton(
-            tooltip: 'Language',
-            onPressed: () => context.push(AppRoutes.language),
-            icon: const Icon(Icons.translate),
-          ),
-          const AppAuthActions(
+        actions: const [
+          AppAuthActions(
             signInKey: ValueKey('landing-sign-in'),
             signUpKey: ValueKey('landing-sign-up'),
             showButtonsOnMobile: true,
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: 8),
         ],
       ),
       body: AppAdaptiveBody(
@@ -68,23 +44,15 @@ class _LandingScreenState extends ConsumerState<LandingScreen> {
                   _HeroSection(),
                   _Section(
                     title: 'Learn before you invest',
-                    child: FutureBuilder<List<EducationArticle>>(
-                      future: _articles,
-                      builder: (context, snapshot) {
-                        if (snapshot.connectionState ==
-                            ConnectionState.waiting) {
-                          return const Center(
-                            child: Padding(
-                              padding: EdgeInsets.all(24),
-                              child: CircularProgressIndicator(),
-                            ),
+                    child: AppAsyncView(
+                      value: ref.watch(articlesProvider),
+                      onRetry: () => ref.invalidate(articlesProvider),
+                      builder: (articles) {
+                        if (articles.isEmpty) {
+                          return AppMessageState(
+                            message: context.l10n.noArticles,
                           );
                         }
-                        if (snapshot.hasError) {
-                          return _ArticlesRetryLine(onRetry: _retryArticles);
-                        }
-                        final articles =
-                            snapshot.data ?? const <EducationArticle>[];
                         return SizedBox(
                           key: const ValueKey('landing-article-carousel'),
                           height: featureCardHeight,
@@ -99,77 +67,59 @@ class _LandingScreenState extends ConsumerState<LandingScreen> {
                               return SizedBox(
                                 width: isMobile ? 250 : 300,
                                 height: featureCardHeight,
-                                child: Pressable(
-                                  child: Card(
-                                    margin: EdgeInsets.zero,
-                                    clipBehavior: Clip.antiAlias,
-                                    child: InkWell(
-                                      onTap: () => context.push(
-                                        '/education/${article.slug}',
-                                      ),
-                                      child: ConstrainedBox(
-                                        constraints: const BoxConstraints(
-                                          minHeight: 48,
+                                child: Card(
+                                  margin: EdgeInsets.zero,
+                                  child: Padding(
+                                    padding: EdgeInsets.all(isMobile ? 8 : 10),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Icon(
+                                          article.icon,
+                                          color: AppColors.blue,
+                                          size: isMobile ? 20 : 22,
                                         ),
-                                        child: Padding(
-                                          padding: EdgeInsets.all(
-                                            isMobile ? 8 : 10,
-                                          ),
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Icon(
-                                                article.icon,
-                                                color: AppColors.blue,
-                                                size: isMobile ? 20 : 22,
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          article.title,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelLarge
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w700,
                                               ),
-                                              const SizedBox(height: 2),
-                                              Text(
-                                                article.title,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .labelLarge
-                                                    ?.copyWith(
-                                                      fontWeight:
-                                                          FontWeight.w700,
-                                                    ),
-                                              ),
-                                              const SizedBox(height: 2),
-                                              Text(
-                                                article.summary,
-                                                maxLines: 2,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .bodySmall
-                                                    ?.copyWith(
-                                                      color: AppColors
-                                                          .secondaryText,
-                                                      height: 1.15,
-                                                    ),
-                                              ),
-                                              ExcludeSemantics(
-                                                child: Text(
-                                                  'Read more',
-                                                  style: Theme.of(context)
-                                                      .textTheme
-                                                      .labelLarge
-                                                      ?.copyWith(
-                                                        color: AppColors.blue,
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                        fontSize: 13,
-                                                        height: 1.15,
-                                                      ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
                                         ),
-                                      ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          article.summary,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall
+                                              ?.copyWith(
+                                                color: AppColors.secondaryText,
+                                                height: 1.15,
+                                              ),
+                                        ),
+                                        TextButton(
+                                          style: TextButton.styleFrom(
+                                            minimumSize: const Size(0, 16),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 6,
+                                            ),
+                                            tapTargetSize: MaterialTapTargetSize
+                                                .shrinkWrap,
+                                          ),
+                                          onPressed: () => context.push(
+                                            '/education/${article.slug}',
+                                          ),
+                                          child: const Text('Read more'),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ),
@@ -188,28 +138,34 @@ class _LandingScreenState extends ConsumerState<LandingScreen> {
                       child: ListView.separated(
                         key: const ValueKey('landing-why-list'),
                         scrollDirection: Axis.horizontal,
-                        itemCount: 3,
+                        itemCount: 4,
                         separatorBuilder: (_, _) =>
                             SizedBox(width: isMobile ? 8 : 12),
                         itemBuilder: (context, index) {
                           const cards = [
                             _InfoCard(
-                              icon: Icons.fact_check_outlined,
-                              title: 'Scheme data from AMFI',
+                              icon: Icons.person_outline,
+                              title: 'Investor-focused',
                               body:
-                                  'Scheme names, categories and NAV dates come from AMFI records.',
+                                  'Clear paths designed around investor understanding.',
+                            ),
+                            _InfoCard(
+                              icon: Icons.visibility_outlined,
+                              title: 'Transparent information',
+                              body:
+                                  'Educational content that distinguishes guidance from execution.',
+                            ),
+                            _InfoCard(
+                              icon: Icons.devices_outlined,
+                              title: 'Simple digital experience',
+                              body:
+                                  'A focused interface for learning and account access.',
                             ),
                             _InfoCard(
                               icon: Icons.menu_book_outlined,
-                              title:
-                                  'Plain-language articles for first-time investors',
-                              body: 'Short reads on SIPs, risk and costs.',
-                            ),
-                            _InfoCard(
-                              icon: Icons.calculate_outlined,
-                              title: 'Calculators for SIP and goals',
+                              title: 'Educational resources',
                               body:
-                                  'Estimate a monthly SIP or a goal amount before you invest.',
+                                  'Plain-language articles for first-time mutual fund investors.',
                             ),
                           ];
                           return Align(
@@ -249,7 +205,7 @@ class _HeroSection extends StatelessWidget {
       padding: EdgeInsets.all(isMobile ? 20 : 36),
       decoration: BoxDecoration(
         color: AppColors.hero,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -259,7 +215,7 @@ class _HeroSection extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                'Mutual funds, researched in one app',
+                'Invest with Clarity.\nGrow with Confidence.',
                 style:
                     (isMobile
                             ? Theme.of(context).textTheme.headlineSmall
@@ -275,7 +231,7 @@ class _HeroSection extends StatelessWidget {
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 550),
                 child: Text(
-                  "Compare schemes on NAV, expense ratio and risk. Learn the basics, then start KYC when you're ready.",
+                  'Explore mutual funds, understand your options and take informed steps towards your financial goals with Surgam Capital.',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: AppColors.heroMuted,
                     height: isMobile ? 1.4 : 1.6,
@@ -315,7 +271,7 @@ class _HeroSection extends StatelessWidget {
                               ),
                               child: const FittedBox(
                                 fit: BoxFit.scaleDown,
-                                child: Text('Browse funds'),
+                                child: Text('Explore funds'),
                               ),
                             ),
                           ),
@@ -384,7 +340,7 @@ class _HeroSection extends StatelessWidget {
                             ),
                             SizedBox(height: 8),
                             Text(
-                              'NAV, costs and risk for each scheme.',
+                              'Clear information for every step.',
                               style: Theme.of(context).textTheme.bodyMedium
                                   ?.copyWith(color: AppColors.heroMuted),
                             ),
@@ -449,7 +405,7 @@ class _InfoCard extends StatelessWidget {
       margin: EdgeInsets.zero,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderRadius: BorderRadius.circular(12),
         side: BorderSide(color: AppColors.border),
       ),
       child: Padding(
@@ -465,7 +421,7 @@ class _InfoCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     title,
-                    maxLines: 2,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
@@ -477,7 +433,7 @@ class _InfoCard extends StatelessWidget {
             SizedBox(height: isMobile ? 4 : 6),
             Text(
               body,
-              maxLines: 1,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: AppColors.secondaryText,
@@ -510,15 +466,6 @@ class _RiskFooter extends StatelessWidget {
           const Text(
             'Mutual fund investments are subject to market risks. Read all scheme-related documents carefully before investing.',
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
-          ),
-          SizedBox(height: isMobile ? 8 : 10),
-          // TODO(owner): replace with the registered distributor name, ARN and
-          // AMFI registration details once confirmed. Do not invent numbers.
-          Text(
-            'Mutual fund distributor details will be shown here.',
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: AppColors.heroMuted),
           ),
           SizedBox(height: isMobile ? 12 : 16),
           Wrap(
@@ -562,25 +509,4 @@ class _FooterLink extends StatelessWidget {
       child: Text(label),
     );
   }
-}
-
-class _ArticlesRetryLine extends StatelessWidget {
-  const _ArticlesRetryLine({required this.onRetry});
-
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Expanded(
-        child: Text(
-          "Couldn't load articles.",
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: AppColors.secondaryText),
-        ),
-      ),
-      TextButton(onPressed: onRetry, child: const Text('Retry')),
-    ],
-  );
 }

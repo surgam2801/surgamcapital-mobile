@@ -6,14 +6,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/app_tokens.dart';
 import '../../../core/routing/app_routes.dart';
-import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_action_tile.dart';
-import '../../../core/widgets/app_haptics.dart';
-import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../../../core/widgets/app_financial_widgets.dart';
 import '../data/mutual_fund_providers.dart';
@@ -21,29 +16,8 @@ import '../domain/fund_browse_categories.dart';
 import '../domain/mutual_fund_scheme.dart';
 import 'featured_mutual_funds_section.dart';
 import 'mutual_fund_scheme_card_summary.dart';
-import 'watchlist_heart.dart';
 
 const _exploreScale = 1.3;
-
-const _riskFilterValues = [
-  'LOW',
-  'LOW_TO_MODERATE',
-  'MODERATE',
-  'MODERATELY_HIGH',
-  'HIGH',
-  'VERY_HIGH',
-];
-
-String _riskFilterLabel(String code) =>
-    MutualFundScheme.sebiRiskLabelFor(code) ?? code.replaceAll('_', ' ');
-
-/// Shared motion for every bottom sheet on this screen.
-AnimationStyle _sheetAnimation(BuildContext context) => AnimationStyle(
-  duration: AppMotion.fadeOf(context, AppMotion.sheetIn),
-  reverseDuration: AppMotion.fadeOf(context, AppMotion.sheetOut),
-  curve: AppMotion.easeOut,
-  reverseCurve: AppMotion.exit,
-);
 
 class SchemeDiscoveryScreen extends ConsumerStatefulWidget {
   const SchemeDiscoveryScreen({
@@ -76,7 +50,6 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
   double? _minExpenseRatio;
   double? _maxExpenseRatio;
   String? _error;
-  String? _sampleNavDate;
   int _page = 0;
   String _sort = 'schemeName';
   String _sortDirection = 'ASC';
@@ -133,85 +106,23 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
           );
     });
     _results!.then(
-      (page) {
+      (_) {
         if (mounted) {
-          setState(() {
-            _loading = false;
-            _sampleNavDate = _latestNavDate(page.items) ?? _sampleNavDate;
-          });
+          setState(() => _loading = false);
         }
       },
       onError: (Object error) {
         if (mounted) {
           setState(() {
-            _error = friendlyError(
-              error,
-              "Couldn't load funds. Check your connection and retry.",
-            );
+            _error = error is AppException
+                ? error.message
+                : 'Unable to load schemes.';
             _loading = false;
           });
         }
       },
     );
   }
-
-  /// Newest NAV date among [schemes], formatted for people, or null.
-  static String? _latestNavDate(List<MutualFundScheme> schemes) {
-    DateTime? latest;
-    for (final scheme in schemes) {
-      final date = DateTime.tryParse(scheme.latestNavDate ?? '');
-      if (date != null && (latest == null || date.isAfter(latest))) {
-        latest = date;
-      }
-    }
-    return latest == null ? null : formatDate(latest);
-  }
-
-  /// Resets the search box and every filter, then reloads the list.
-  void _clearSearchAndFilters() {
-    _debounce?.cancel();
-    setState(() {
-      _search.clear();
-      _selectedAmcs.clear();
-      _risk = null;
-      _planType = null;
-      _optionType = null;
-      _minExpenseRatio = null;
-      _maxExpenseRatio = null;
-      _page = 0;
-    });
-    if (_subCategory != null) {
-      _load();
-    } else {
-      setState(() {
-        _results = null;
-        _error = null;
-        _loading = false;
-      });
-    }
-  }
-
-  Widget _sourceNote(bool isMobile, {required double top}) => Padding(
-    padding: EdgeInsets.fromLTRB(
-      isMobile ? 16 : 20,
-      top,
-      isMobile ? 16 : 20,
-      0,
-    ),
-    child: Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1050),
-        child: AppSourceNote(
-          key: const ValueKey('explore-source-note'),
-          source: 'Sample data',
-          caption: _sampleNavDate == null
-              ? 'from AMFI. Not live.'
-              : 'from AMFI, NAV as of $_sampleNavDate. Not live.',
-          compact: true,
-        ),
-      ),
-    ),
-  );
 
   void _scheduleSearch(String _) {
     _debounce?.cancel();
@@ -286,7 +197,27 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
 
   Widget _browseCategoriesView(bool isMobile) => Column(
     children: [
-      if (isAmfiSampleMode) _sourceNote(isMobile, top: isMobile ? 6 : 8),
+      if (isAmfiSampleMode)
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            isMobile ? 16 : 20,
+            isMobile ? 6 : 8,
+            isMobile ? 16 : 20,
+            0,
+          ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1050),
+              child: const AppSourceNote(
+                key: ValueKey('explore-source-note'),
+                source: 'AMFI captured sample',
+                caption:
+                    'Stats are mock; AMFI examples are dated, not live or complete.',
+                compact: true,
+              ),
+            ),
+          ),
+        ),
       _searchBar(isMobile),
       _browseNavigation(isMobile),
       Expanded(
@@ -337,7 +268,27 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
     List<MutualFundScheme> comparison,
   ) => Column(
     children: [
-      if (isAmfiSampleMode) _sourceNote(isMobile, top: 6),
+      if (isAmfiSampleMode)
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            isMobile ? 16 : 20,
+            6,
+            isMobile ? 16 : 20,
+            0,
+          ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1050),
+              child: const AppSourceNote(
+                key: ValueKey('explore-source-note'),
+                source: 'AMFI captured sample',
+                caption:
+                    'Stats are mock; AMFI examples are dated, not live or complete.',
+                compact: true,
+              ),
+            ),
+          ),
+        ),
       _searchBar(isMobile),
       _browseNavigation(isMobile),
       SizedBox(
@@ -417,7 +368,7 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
                 }),
               if (_risk != null)
                 _appliedFilterChip(
-                  'Risk: ${_riskFilterLabel(_risk!)}',
+                  'Risk: ${_risk!.replaceAll('_', ' ')}',
                   () => setState(() {
                     _risk = null;
                     _load();
@@ -613,48 +564,29 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
   }
 
   Widget _schemeList() {
-    return AnimatedSwitcher(
-      duration: AppMotion.fadeOf(context, AppMotion.medium),
-      switchInCurve: AppMotion.easeOut,
-      switchOutCurve: AppMotion.exit,
-      child: _schemeListContent(),
-    );
-  }
-
-  Widget _schemeListContent() {
     final isMobile = AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width);
-    const loading = Center(
-      key: ValueKey('scheme-list-loading'),
-      child: CircularProgressIndicator(),
-    );
-    if (_loading && _results == null) return loading;
+    if (_loading && _results == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
     if (_error != null) {
-      return KeyedSubtree(
-        key: const ValueKey('scheme-list-error'),
-        child: _messageState(_error!, action: 'Retry', onPressed: _load),
-      );
+      return _messageState(_error!, action: 'Retry', onPressed: _load);
     }
     return FutureBuilder<SchemePage>(
-      key: const ValueKey('scheme-list-content'),
       future: _results,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return loading;
+          return const Center(child: CircularProgressIndicator());
         }
         if (snapshot.hasError) {
           return _messageState(
-            _error ??
-                friendlyError(
-                  snapshot.error!,
-                  "Couldn't load funds. Check your connection and retry.",
-                ),
+            _error ?? 'Unable to load schemes.',
             action: 'Retry',
             onPressed: _load,
           );
         }
         final result = snapshot.data;
         if (result == null || result.items.isEmpty) {
-          return _emptyResults();
+          return _messageState('No schemes match these filters.');
         }
         return Column(
           children: [
@@ -702,17 +634,6 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
       },
     );
   }
-
-  Widget _emptyResults() => SingleChildScrollView(
-    child: Center(
-      child: AppEmptyState(
-        icon: Icons.search_off_rounded,
-        title: 'No funds match your search or filters.',
-        actionLabel: 'Clear filters',
-        onAction: _clearSearchAndFilters,
-      ),
-    ),
-  );
 
   Widget _filterChip({required String label, required VoidCallback onTap}) =>
       Padding(
@@ -819,19 +740,11 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
       final selected = await showModalBottomSheet<Set<String>>(
         context: context,
         isScrollControlled: true,
-        useSafeArea: true,
         showDragHandle: true,
-        sheetAnimationStyle: _sheetAnimation(context),
         builder: (context) => StatefulBuilder(
-          builder: (context, setSheetState) => DraggableScrollableSheet(
-            expand: false,
-            initialChildSize: .6,
-            minChildSize: .4,
-            maxChildSize: .92,
-            snap: true,
-            snapSizes: const [.6, .92],
-            builder: (context, scrollController) => SafeArea(
-              top: false,
+          builder: (context, setSheetState) => SafeArea(
+            child: SizedBox(
+              height: MediaQuery.sizeOf(context).height * .75,
               child: Column(
                 children: [
                   Padding(
@@ -853,7 +766,6 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
                   ),
                   Expanded(
                     child: ListView(
-                      controller: scrollController,
                       children: [
                         for (final amc in amcs)
                           CheckboxListTile(
@@ -904,16 +816,9 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
       }
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              friendlyError(
-                error,
-                "Couldn't load fund houses. Check your connection and retry.",
-              ),
-            ),
-          ),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.toString())));
       }
     }
   }
@@ -932,9 +837,7 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
     final action = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      useSafeArea: true,
       showDragHandle: true,
-      sheetAnimationStyle: _sheetAnimation(context),
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) => SafeArea(
           child: Padding(
@@ -967,10 +870,16 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
                           value: '',
                           child: Text('Any risk level'),
                         ),
-                        for (final value in _riskFilterValues)
+                        for (final value in const [
+                          'LOW',
+                          'MODERATE',
+                          'MODERATELY_HIGH',
+                          'HIGH',
+                          'VERY_HIGH',
+                        ])
                           DropdownMenuItem(
                             value: value,
-                            child: Text(_riskFilterLabel(value)),
+                            child: Text(value.replaceAll('_', ' ')),
                           ),
                       ],
                       onChanged: (value) =>
@@ -1132,11 +1041,7 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
     VoidCallback? onPressed,
   }) {
     final children = <Widget>[
-      Icon(
-        action == null ? Icons.search_off : Icons.cloud_off_rounded,
-        size: 40,
-        color: AppColors.secondaryText,
-      ),
+      Icon(Icons.search_off, size: 40, color: AppColors.secondaryText),
       const SizedBox(height: 8),
       Text(message, textAlign: TextAlign.center),
     ];
@@ -1161,125 +1066,99 @@ class _SchemeDiscoveryScreenState extends ConsumerState<SchemeDiscoveryScreen> {
   }
 }
 
-class _SchemeCard extends ConsumerStatefulWidget {
+class _SchemeCard extends ConsumerWidget {
   const _SchemeCard({required this.scheme});
   final MutualFundScheme scheme;
 
   @override
-  ConsumerState<_SchemeCard> createState() => _SchemeCardState();
-}
-
-class _SchemeCardState extends ConsumerState<_SchemeCard> {
-  bool _watchlisted = false;
-  bool _saving = false;
-
-  MutualFundScheme get scheme => widget.scheme;
-
-  /// Flips the heart at once, then reverts if the server says no.
-  Future<void> _toggleWatchlist() async {
-    if (_saving) return;
-    final adding = !_watchlisted;
-    AppHaptics.toggle();
-    setState(() {
-      _watchlisted = adding;
-      _saving = true;
-    });
-    final repository = ref.read(mutualFundRepositoryProvider);
-    try {
-      if (adding) {
-        await repository.addToWatchlist(scheme.id);
-      } else {
-        await repository.removeFromWatchlist(scheme.id);
-      }
-    } catch (error) {
-      if (!mounted) return;
-      setState(() => _watchlisted = !adding);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            friendlyError(
-              error,
-              adding
-                  ? "Couldn't add to watchlist. Please try again."
-                  : "Couldn't remove from watchlist. Please try again.",
-            ),
-          ),
-        ),
-      );
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final selected = ref
         .watch(comparisonSelectionProvider)
         .any((item) => item.id == scheme.id);
-    return Pressable(
-      child: Card(
-        key: ValueKey('scheme-row-${scheme.id}'),
-        margin: const EdgeInsets.symmetric(vertical: 3),
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-        ),
-        child: InkWell(
-          onTap: () => context.push('${AppRoutes.schemeDetail}/${scheme.id}'),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 4, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (scheme.mockData) const _DemoTag(),
-                MutualFundSchemeCardSummary(
-                  scheme: scheme,
-                  trailingMetricAction: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (!isAmfiSampleMode)
-                        IconButton(
-                          key: ValueKey('scheme-watchlist-${scheme.id}'),
-                          tooltip: _watchlisted
-                              ? 'Remove from watchlist'
-                              : 'Add to watchlist',
-                          onPressed: _toggleWatchlist,
-                          icon: WatchlistHeart(active: _watchlisted),
+    return Card(
+      key: ValueKey('scheme-row-${scheme.id}'),
+      margin: const EdgeInsets.symmetric(vertical: 3),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => context.push('${AppRoutes.schemeDetail}/${scheme.id}'),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (scheme.mockData) const _DemoTag(),
+              MutualFundSchemeCardSummary(
+                scheme: scheme,
+                trailingMetricAction: IconButton(
+                  key: ValueKey('scheme-compare-${scheme.id}'),
+                  constraints: const BoxConstraints.tightFor(
+                    width: 32,
+                    height: 32,
+                  ),
+                  padding: EdgeInsets.zero,
+                  visualDensity: VisualDensity.standard,
+                  tooltip: selected ? 'Remove from comparison' : 'Compare',
+                  onPressed: () {
+                    final selection = ref.read(comparisonSelectionProvider);
+                    if (!selected && selection.length >= 4) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Compare up to four schemes.'),
                         ),
-                      IconButton(
-                        key: ValueKey('scheme-compare-${scheme.id}'),
-                        tooltip: selected
-                            ? 'Remove from comparison'
-                            : 'Compare',
-                        onPressed: () {
-                          final selection = ref.read(
-                            comparisonSelectionProvider,
-                          );
-                          if (!selected && selection.length >= 4) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Compare up to four schemes.'),
-                              ),
-                            );
-                            return;
-                          }
-                          AppHaptics.select();
-                          ref
-                              .read(comparisonSelectionProvider.notifier)
-                              .toggle(scheme);
-                        },
-                        icon: Icon(
-                          selected
-                              ? Icons.check_circle_rounded
-                              : Icons.add_circle_outline_rounded,
-                          size: 20,
-                        ),
-                      ),
-                    ],
+                      );
+                      return;
+                    }
+                    ref
+                        .read(comparisonSelectionProvider.notifier)
+                        .toggle(scheme);
+                  },
+                  icon: Icon(
+                    selected
+                        ? Icons.check_circle_rounded
+                        : Icons.add_circle_outline_rounded,
+                    size: 18,
                   ),
                 ),
+              ),
+              if (!isAmfiSampleMode) ...[
+                const SizedBox(height: 2),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    IconButton(
+                      constraints: const BoxConstraints.tightFor(
+                        width: 32,
+                        height: 32,
+                      ),
+                      padding: EdgeInsets.zero,
+                      visualDensity: VisualDensity.standard,
+                      tooltip: 'Add to watchlist',
+                      onPressed: () async {
+                        try {
+                          await ref
+                              .read(mutualFundRepositoryProvider)
+                              .addToWatchlist(scheme.id);
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Added to watchlist'),
+                              ),
+                            );
+                          }
+                        } catch (error) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(error.toString())),
+                            );
+                          }
+                        }
+                      },
+                      icon: const Icon(Icons.bookmark_add_outlined, size: 18),
+                    ),
+                  ],
+                ),
               ],
-            ),
+            ],
           ),
         ),
       ),
@@ -1311,7 +1190,7 @@ class _DemoBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const MaterialBanner(
     content: Text(
-      'Illustrative sample schemes only. These are not real schemes or market data.',
+      'Illustrative sample schemes only — these are not real schemes or market data.',
     ),
     leading: Icon(Icons.science_outlined),
     actions: [SizedBox.shrink()],

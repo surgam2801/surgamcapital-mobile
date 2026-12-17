@@ -1,14 +1,20 @@
 import '../../../core/network/api_data.dart';
 import '../../authentication/data/authentication_repository.dart';
+import '../domain/exchange_setup.dart';
 import '../domain/invest_order.dart';
 import 'invest_repository.dart';
 
 /// For AUTH_MODE=mock and tests only; any OTP is accepted.
 class MockInvestRepository implements InvestRepository {
+  MockInvestRepository({this.exchange = const ExchangeSetup()});
+
+  /// What the pretend exchange needs and allows.
+  final ExchangeSetup exchange;
   final _orders = <PlacedOrder>[];
 
   @override
-  Future<InvestSetup> setup() async => const InvestSetup(
+  Future<InvestSetup> setup() async => InvestSetup(
+    exchange: exchange,
     sipMandates: [
       PaymentOption(
         id: 'mandate:1',

@@ -97,6 +97,7 @@ class _InvestScreenState extends ConsumerState<InvestScreen> {
             : ListView(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                 children: [
+                  if (setup.value!.exchange.needsProfile) _profileNote(),
                   if (goals.isNotEmpty) _goalRow(goal, goals),
                   _fundsCard(setup.value!),
                   const SizedBox(height: 12),
@@ -108,6 +109,31 @@ class _InvestScreenState extends ConsumerState<InvestScreen> {
       ),
     );
   }
+
+  /// Whether the exchange applies a yearly increase; read when the order is built.
+  bool get _stepUpAllowed =>
+      ref.read(investSetupProvider).value?.exchange.sip.stepUp ?? true;
+
+  /// Shown when the exchange needs About you and it is not filled in yet.
+  Widget _profileNote() => Card(
+    key: const ValueKey('invest-profile-needed'),
+    margin: const EdgeInsets.only(bottom: 12),
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(context.l10n.aboutYouNeededToInvest),
+          const SizedBox(height: 8),
+          OutlinedButton(
+            key: const ValueKey('invest-complete-about-you'),
+            onPressed: () => _openSetupPage(AppRoutes.aboutYou),
+            child: Text(context.l10n.completeAboutYou),
+          ),
+        ],
+      ),
+    ),
+  );
 
   String _withPeriod(String amount) =>
       _isSip ? context.l10n.perMonth(amount) : amount;
@@ -201,14 +227,15 @@ class _InvestScreenState extends ConsumerState<InvestScreen> {
                 ),
               ),
             ),
-            _row(
-              title: context.l10n.raiseSip,
-              subtitle: context.l10n.raiseSipNote,
-              trailing: Switch(
-                value: _stepUp,
-                onChanged: (value) => setState(() => _stepUp = value),
+            if (setup.exchange.sip.stepUp)
+              _row(
+                title: context.l10n.raiseSip,
+                subtitle: context.l10n.raiseSipNote,
+                trailing: Switch(
+                  value: _stepUp,
+                  onChanged: (value) => setState(() => _stepUp = value),
+                ),
               ),
-            ),
           ],
           ..._paymentRows(setup),
           _row(
@@ -297,7 +324,11 @@ class _InvestScreenState extends ConsumerState<InvestScreen> {
         children: [
           ElevatedButton(
             key: const ValueKey('invest-confirm'),
-            onPressed: setup == null || _placing || _payment(setup) == null
+            onPressed:
+                setup == null ||
+                    setup.exchange.needsProfile ||
+                    _placing ||
+                    _payment(setup) == null
                 ? null
                 : () => _confirm(_payment(setup)!),
             child: Text(
@@ -418,7 +449,7 @@ class _InvestScreenState extends ConsumerState<InvestScreen> {
       request: _request,
       paymentMethodId: payment.id,
       sipDay: _isSip ? _sipDay : null,
-      annualStepUpPercent: _isSip && _stepUp ? 10 : 0,
+      annualStepUpPercent: _isSip && _stepUp && _stepUpAllowed ? 10 : 0,
     );
     setState(() => _placing = true);
     final order = await confirmOrder(

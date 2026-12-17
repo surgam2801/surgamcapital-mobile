@@ -405,5 +405,8 @@
   "saveDetails": "माहिती जतन करा",
   "nomineePan": "नामनिर्देशित व्यक्तीचा PAN (ऐच्छिक)",
   "nomineePanError": "योग्य PAN लिहा, उदा. ABCDE1234F.",
-  "nomineePanOnFile": "PAN नोंदवलेला आहे: {pan}. ठेवण्यासाठी रिकामे सोडा."
+  "nomineePanOnFile": "PAN नोंदवलेला आहे: {pan}. ठेवण्यासाठी रिकामे सोडा.",
+  "aboutYouNeededToInvest": "गुंतवणूक करण्यापूर्वी तुमच्याबद्दल थोडी माहिती द्या. यास एक मिनिट लागतो.",
+  "completeAboutYou": "तुमच्याबद्दलची माहिती पूर्ण करा",
+  "confirmWithFundHouse": "फंड हाऊसकडे पुष्टी करा"
 }

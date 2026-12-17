@@ -1351,4 +1351,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String nomineePanOnFile(String pan) {
     return 'PAN on file: $pan. Leave blank to keep it.';
   }
+
+  @override
+  String get aboutYouNeededToInvest =>
+      'Tell us a little more about you before you invest. It takes a minute.';
+
+  @override
+  String get completeAboutYou => 'Complete About you';
+
+  @override
+  String get confirmWithFundHouse => 'Confirm with the fund house';
 }

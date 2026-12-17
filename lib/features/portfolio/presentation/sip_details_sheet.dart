@@ -162,12 +162,16 @@ class _SipDetailsState extends ConsumerState<_SipDetails> {
     final l10n = context.l10n;
     return [
       if (sip.status == SipStatus.active)
-        OutlinedButton(
-          key: const ValueKey('sip-pause'),
-          onPressed: _busy ? null : () => setState(() => _pausing = true),
-          child: Text(l10n.pauseSip),
-        )
-      else
+        // The app pauses by a number of instalments; an exchange that cannot do that has no pause here.
+        if (sip.capabilities.pauseByCount)
+          OutlinedButton(
+            key: const ValueKey('sip-pause'),
+            onPressed: _busy ? null : () => setState(() => _pausing = true),
+            child: Text(l10n.pauseSip),
+          )
+        else
+          const SizedBox.shrink()
+      else if (sip.capabilities.resume)
         PrimaryButton(
           key: const ValueKey('sip-resume'),
           label: l10n.resumeSip,

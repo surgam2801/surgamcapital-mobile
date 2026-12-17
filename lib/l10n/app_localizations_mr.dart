@@ -1351,4 +1351,14 @@ class AppLocalizationsMr extends AppLocalizations {
   String nomineePanOnFile(String pan) {
     return 'PAN नोंदवलेला आहे: $pan. ठेवण्यासाठी रिकामे सोडा.';
   }
+
+  @override
+  String get aboutYouNeededToInvest =>
+      'गुंतवणूक करण्यापूर्वी तुमच्याबद्दल थोडी माहिती द्या. यास एक मिनिट लागतो.';
+
+  @override
+  String get completeAboutYou => 'तुमच्याबद्दलची माहिती पूर्ण करा';
+
+  @override
+  String get confirmWithFundHouse => 'फंड हाऊसकडे पुष्टी करा';
 }

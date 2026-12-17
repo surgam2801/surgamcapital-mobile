@@ -1,5 +1,6 @@
 import '../../../core/network/api_data.dart';
 import '../../../core/utils/formatters.dart';
+import 'exchange_setup.dart';
 
 enum InvestMode { sip, lumpsum }
 
@@ -101,6 +102,7 @@ class InvestSetup {
     required this.advisorArn,
     this.minimumSip = 500,
     this.minimumLumpsum = 1000,
+    this.exchange = const ExchangeSetup(),
   });
 
   factory InvestSetup.fromJson(Map<String, dynamic> json) {
@@ -115,6 +117,7 @@ class InvestSetup {
       advisorArn: json['advisorArn'] as String,
       minimumSip: jsonDouble(minimums['SIP']) ?? 500,
       minimumLumpsum: jsonDouble(minimums['LUMPSUM']) ?? 1000,
+      exchange: ExchangeSetup.fromJson(json['exchange']),
     );
   }
 
@@ -128,6 +131,7 @@ class InvestSetup {
   final String advisorArn;
   final double minimumSip;
   final double minimumLumpsum;
+  final ExchangeSetup exchange;
 }
 
 /// An order ready to confirm. The same [toJson] goes to the OTP request and
@@ -237,6 +241,7 @@ class OrderLine {
     this.allottedUnits,
     this.allottedNav,
     this.allottedOn,
+    this.authUrl,
   });
 
   factory OrderLine.fromJson(Map<String, dynamic> json) => OrderLine(
@@ -247,6 +252,7 @@ class OrderLine {
     allottedUnits: jsonDouble(json['allottedUnits']),
     allottedNav: jsonDouble(json['allottedNav']),
     allottedOn: jsonDate(json['allottedOn']),
+    authUrl: json['authUrl'] as String?,
   );
 
   final String schemeName;
@@ -258,6 +264,9 @@ class OrderLine {
   final double? allottedUnits;
   final double? allottedNav;
   final DateTime? allottedOn;
+
+  /// Page where the investor confirms this order with the fund house, while it waits.
+  final String? authUrl;
 }
 
 /// An order as the API reports it.

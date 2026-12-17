@@ -12,6 +12,7 @@ import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/app_financial_widgets.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../../../l10n/l10n.dart';
+import '../../invest/data/invest_repository.dart';
 import '../../onboarding/presentation/onboarding_screen.dart';
 import '../data/profile_repository.dart';
 import '../domain/investor_profile.dart';
@@ -171,10 +172,29 @@ class _AddMandateSheetState extends ConsumerState<_AddMandateSheet> {
       (widget.accounts.where((account) => account.isPrimary).firstOrNull ??
               widget.accounts.first)
           .id;
-  MandateType _type = MandateType.upiAutopay;
+  late MandateType _type;
   bool _busy = false;
   String? _amountError;
   String? _error;
+
+  /// Mandate types the exchange can register; both until the setup is known.
+  Set<String> get _allowed => {
+    ...?ref.read(investSetupProvider).value?.exchange.mandateTypes,
+  };
+
+  bool _offers(MandateType type) {
+    final allowed = _allowed;
+    return allowed.isEmpty ||
+        allowed.contains(type == MandateType.enach ? 'ENACH' : 'UPI_AUTOPAY');
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _type = _offers(MandateType.upiAutopay)
+        ? MandateType.upiAutopay
+        : MandateType.enach;
+  }
 
   @override
   void dispose() {
@@ -242,15 +262,16 @@ class _AddMandateSheetState extends ConsumerState<_AddMandateSheet> {
                   (MandateType.upiAutopay, 'UPI AutoPay'),
                   (MandateType.enach, 'eNACH'),
                 ])
-                  AppPillTab(
-                    key: ValueKey('mandate-type-${type.name}'),
-                    label: label,
-                    selected: type == _type,
-                    onTap: () => setState(() {
-                      _type = type;
-                      _amountError = null;
-                    }),
-                  ),
+                  if (_offers(type))
+                    AppPillTab(
+                      key: ValueKey('mandate-type-${type.name}'),
+                      label: label,
+                      selected: type == _type,
+                      onTap: () => setState(() {
+                        _type = type;
+                        _amountError = null;
+                      }),
+                    ),
               ],
             ),
             const SizedBox(height: 8),

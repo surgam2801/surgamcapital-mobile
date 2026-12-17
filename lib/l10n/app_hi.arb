@@ -405,5 +405,8 @@
   "saveDetails": "जानकारी सहेजें",
   "nomineePan": "नामित व्यक्ति का PAN (वैकल्पिक)",
   "nomineePanError": "सही PAN लिखें, जैसे ABCDE1234F।",
-  "nomineePanOnFile": "PAN दर्ज है: {pan}। रखने के लिए खाली छोड़ें।"
+  "nomineePanOnFile": "PAN दर्ज है: {pan}। रखने के लिए खाली छोड़ें।",
+  "aboutYouNeededToInvest": "निवेश करने से पहले अपने बारे में थोड़ी जानकारी दें। इसमें एक मिनट लगता है।",
+  "completeAboutYou": "अपने बारे में जानकारी पूरी करें",
+  "confirmWithFundHouse": "फंड हाउस से पुष्टि करें"
 }

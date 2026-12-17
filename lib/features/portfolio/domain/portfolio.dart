@@ -1,4 +1,5 @@
 import '../../../core/network/api_data.dart';
+import '../../invest/domain/exchange_setup.dart';
 
 /// Value, cost and gain of a set of holdings.
 class PortfolioTotals {
@@ -303,6 +304,7 @@ class Sip {
     this.pausedUntil,
     this.mandateStatus,
     this.instalments = const [],
+    this.capabilities = const SipCapabilities(),
   });
 
   factory Sip.fromJson(Map<String, dynamic> json) => Sip(
@@ -320,6 +322,7 @@ class Sip {
     instalments: jsonObjects(
       json['instalments'],
     ).map(SipInstalment.fromJson).toList(),
+    capabilities: SipCapabilities.fromJson(json['capabilities']),
   );
 
   final String id;
@@ -336,6 +339,9 @@ class Sip {
 
   /// Only with the details of one SIP.
   final List<SipInstalment> instalments;
+
+  /// What the exchange lets the investor do with this SIP.
+  final SipCapabilities capabilities;
 }
 
 class SipInstalment {

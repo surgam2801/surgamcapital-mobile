@@ -2535,6 +2535,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PAN on file: {pan}. Leave blank to keep it.'**
   String nomineePanOnFile(String pan);
+
+  /// No description provided for @aboutYouNeededToInvest.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us a little more about you before you invest. It takes a minute.'**
+  String get aboutYouNeededToInvest;
+
+  /// No description provided for @completeAboutYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete About you'**
+  String get completeAboutYou;
+
+  /// No description provided for @confirmWithFundHouse.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm with the fund house'**
+  String get confirmWithFundHouse;
 }
 
 class _AppLocalizationsDelegate

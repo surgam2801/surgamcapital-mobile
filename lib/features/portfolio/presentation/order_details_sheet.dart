@@ -154,6 +154,19 @@ class _OrderDetailsState extends ConsumerState<_OrderDetails> {
           ),
           if (line.reason != null)
             Text(line.reason!, style: TextStyle(color: AppColors.error)),
+          if (line.authUrl != null)
+            TextButton(
+              key: const ValueKey('order-confirm-fund-house'),
+              onPressed: () async {
+                final opened = await ref.read(linkOpenerProvider)(
+                  line.authUrl!,
+                );
+                if (!opened && mounted) {
+                  showMessage(context, l10n.linkNotOpened);
+                }
+              },
+              child: Text(l10n.confirmWithFundHouse),
+            ),
         ],
       ),
     );

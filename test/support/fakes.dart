@@ -15,6 +15,7 @@ import 'package:surgam_capital/features/fund_scoring/data/fund_review.dart';
 import 'package:surgam_capital/features/goals/data/goal_repository.dart';
 import 'package:surgam_capital/features/invest/data/invest_repository.dart';
 import 'package:surgam_capital/features/invest/data/mock_invest_repository.dart';
+import 'package:surgam_capital/features/invest/domain/exchange_setup.dart';
 import 'package:surgam_capital/features/mutual_funds/data/amfi_sample_mutual_fund_repository.dart';
 import 'package:surgam_capital/features/mutual_funds/data/mutual_fund_providers.dart';
 import 'package:surgam_capital/features/mutual_funds/data/mutual_fund_repository.dart';
@@ -269,6 +270,9 @@ class FakePortfolioRepository implements PortfolioRepository {
 
   final bool _filled;
 
+  /// What the pretend exchange allows for SIPs.
+  SipCapabilities sipCapabilities = const SipCapabilities();
+
   /// When set, every load fails with this message.
   String? failure;
 
@@ -409,7 +413,20 @@ class FakePortfolioRepository implements PortfolioRepository {
   }
 
   @override
-  Future<Sip> sip(String id) => _load(_sip);
+  Future<Sip> sip(String id) => _load(_withCapabilities(_sip));
+
+  Sip _withCapabilities(Sip s) => Sip(
+    id: s.id,
+    schemeName: s.schemeName,
+    amount: s.amount,
+    sipDay: s.sipDay,
+    status: s.status,
+    annualStepUpPercent: s.annualStepUpPercent,
+    paidInstalments: s.paidInstalments,
+    startDate: s.startDate,
+    nextInstalment: s.nextInstalment,
+    capabilities: sipCapabilities,
+  );
 
   Future<Sip> _change(SipStatus status) async => _sip = Sip(
     id: _sip.id,

@@ -18,6 +18,7 @@ import 'package:surgam_capital/features/authentication/data/token_storage.dart';
 import 'package:surgam_capital/features/fund_scoring/data/fund_review.dart';
 import 'package:surgam_capital/features/invest/data/invest_repository.dart';
 import 'package:surgam_capital/features/invest/data/mock_invest_repository.dart';
+import 'package:surgam_capital/features/invest/domain/exchange_setup.dart';
 import 'package:surgam_capital/features/invest/domain/invest_order.dart';
 import 'package:surgam_capital/features/mutual_funds/data/amfi_sample_mutual_fund_repository.dart';
 import 'package:surgam_capital/features/mutual_funds/domain/mutual_fund_scheme.dart';
@@ -1140,6 +1141,90 @@ void main() {
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
     await signIn();
+  });
+
+  const bseLike = ExchangeSetup(
+    profileRequired: true,
+    profileComplete: false,
+    payAfterOrder: true,
+    sip: SipCapabilities(stepUp: false, pauseUntilDate: false, resume: false),
+    mandateTypes: ['ENACH'],
+  );
+
+  test('reads what the exchange allows, and allows everything when unsaid', () {
+    final setup = ExchangeSetup.fromJson({
+      'profileRequired': true,
+      'profileComplete': false,
+      'payAfterOrder': true,
+      'sip': {'stepUp': false, 'pauseByCount': true, 'resume': false},
+      'mandateTypes': ['ENACH'],
+    });
+    expect(setup.needsProfile, isTrue);
+    expect(setup.sip.stepUp, isFalse);
+    expect(setup.sip.resume, isFalse);
+    expect(setup.sip.pauseByCount, isTrue);
+    expect(setup.mandateTypes, ['ENACH']);
+    // An older API sends none of this.
+    final plain = ExchangeSetup.fromJson(null);
+    expect(plain.needsProfile, isFalse);
+    expect(plain.sip.resume, isTrue);
+    expect(
+      OrderLine.fromJson({
+        'schemeName': 'F',
+        'authUrl': 'https://example.test/c',
+      }).authUrl,
+      'https://example.test/c',
+    );
+  });
+
+  testWidgets('an exchange that needs About you blocks investing until done', (
+    tester,
+  ) async {
+    final container = await _openApp(
+      tester,
+      AppRoutes.dashboard,
+      invest: MockInvestRepository(exchange: bseLike),
+    );
+    unawaited(
+      container
+          .read(appRouterProvider)
+          .push(
+            AppRoutes.invest,
+            extra: InvestRequest.single(
+              mode: InvestMode.sip,
+              schemeId: '119769',
+              schemeName: 'Kotak Contra Fund',
+              assetClass: 'Equity',
+              amount: 5000,
+            ),
+          ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('invest-profile-needed')), findsOneWidget);
+    expect(find.text('Complete About you'), findsOneWidget);
+    // This exchange cannot raise a SIP every year, so the choice is not offered.
+    expect(find.text('Raise SIP 10% every year'), findsNothing);
+    final confirm = tester.widget<ElevatedButton>(
+      find.byKey(const ValueKey('invest-confirm')),
+    );
+    expect(confirm.onPressed, isNull);
+  });
+
+  testWidgets('a SIP offers only what the exchange allows', (tester) async {
+    final portfolio = FakePortfolioRepository.withRecords()
+      ..sipCapabilities = bseLike.sip;
+    await _openApp(tester, AppRoutes.portfolioSips, portfolio: portfolio);
+    await tester.tap(find.byKey(const ValueKey('sip-sip-1')));
+    await tester.pumpAndSettle();
+    // Pause by instalments is allowed here; pausing then shows no way to resume early.
+    expect(find.byKey(const ValueKey('sip-pause')), findsOneWidget);
+    await tester.tap(find.text('Pause SIP'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('sip-pause-confirm')));
+    await tester.tap(find.byKey(const ValueKey('sip-pause-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('sip-resume')), findsNothing);
+    expect(find.byKey(const ValueKey('sip-stop')), findsOneWidget);
   });
 
   testWidgets('a running SIP can be paused', (tester) async {

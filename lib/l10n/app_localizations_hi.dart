@@ -1349,4 +1349,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String nomineePanOnFile(String pan) {
     return 'PAN दर्ज है: $pan। रखने के लिए खाली छोड़ें।';
   }
+
+  @override
+  String get aboutYouNeededToInvest =>
+      'निवेश करने से पहले अपने बारे में थोड़ी जानकारी दें। इसमें एक मिनट लगता है।';
+
+  @override
+  String get completeAboutYou => 'अपने बारे में जानकारी पूरी करें';
+
+  @override
+  String get confirmWithFundHouse => 'फंड हाउस से पुष्टि करें';
 }

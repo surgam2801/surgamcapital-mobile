@@ -691,5 +691,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "aboutYouNeededToInvest": "Tell us a little more about you before you invest. It takes a minute.",
+  "completeAboutYou": "Complete About you",
+  "confirmWithFundHouse": "Confirm with the fund house"
 }

@@ -11,6 +11,7 @@ import 'package:surgam_capital/features/authentication/data/token_storage.dart';
 import 'package:surgam_capital/features/education/data/education_providers.dart';
 import 'package:surgam_capital/features/education/data/education_repository.dart';
 import 'package:surgam_capital/features/education/data/mock_education_repository.dart';
+import 'package:surgam_capital/features/fund_scoring/data/fund_review.dart';
 import 'package:surgam_capital/features/goals/data/goal_repository.dart';
 import 'package:surgam_capital/features/invest/data/invest_repository.dart';
 import 'package:surgam_capital/features/invest/data/mock_invest_repository.dart';
@@ -40,6 +41,7 @@ List<Override> testOverrides({
   ContentRepository? content,
   PortfolioRepository? portfolio,
   ProfileRepository? profile,
+  FundReview? fundReview,
   Future<Uint8List?> Function()? selfie,
 }) => [
   tokenStorageProvider.overrideWithValue(tokenStorage ?? FakeTokenStorage()),
@@ -69,6 +71,7 @@ List<Override> testOverrides({
   profileRepositoryProvider.overrideWithValue(
     profile ?? FakeProfileRepository(),
   ),
+  fundReviewProvider.overrideWith((ref) async => fundReview),
   if (selfie != null) selfieCaptureProvider.overrideWithValue(selfie),
 ];
 

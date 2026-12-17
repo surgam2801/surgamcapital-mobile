@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,6 +16,7 @@ import '../../features/authentication/data/authentication_repository.dart';
 import '../../features/authentication/data/token_storage.dart';
 import '../../features/education/presentation/article_detail_screen.dart';
 import '../../features/education/presentation/education_listing_screen.dart';
+import '../../features/fund_scoring/presentation/fund_scoring_screen.dart';
 import '../../features/goals/presentation/goal_detail_screen.dart';
 import '../../features/invest/domain/invest_order.dart';
 import '../../features/invest/presentation/invest_screen.dart';
@@ -56,6 +58,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           path == AppRoutes.mandates ||
           path == AppRoutes.nominees ||
           path == AppRoutes.riskProfile ||
+          path == AppRoutes.fundScoring ||
           path == AppRoutes.advisorChat ||
           path == AppRoutes.watchlist ||
           path.startsWith(AppRoutes.portfolio);
@@ -152,6 +155,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: 'risk-profile',
         builder: (_, _) => const RiskProfileScreen(),
       ),
+      if (!kReleaseMode)
+        GoRoute(
+          path: AppRoutes.fundScoring,
+          name: 'fund-scoring',
+          builder: (_, _) => const FundScoringScreen(),
+        ),
       GoRoute(
         path: AppRoutes.portfolio,
         name: 'investor-portfolio',

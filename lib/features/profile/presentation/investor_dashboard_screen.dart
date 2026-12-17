@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -152,6 +153,18 @@ class _InvestorDashboardScreenState
                     onTap: () => context.push(AppRoutes.appearance),
                   ),
                   const SizedBox(height: 8),
+                  // Temporary place for a staff tool. Never in release builds:
+                  // investors must not see scores nobody has signed off.
+                  if (!kReleaseMode) ...[
+                    AppLinkCard(
+                      key: const ValueKey('profile-fund-scoring'),
+                      icon: Icons.leaderboard_outlined,
+                      title: 'Fund scoring',
+                      subtitle: 'Scores and shelf of the latest fund review',
+                      onTap: () => context.push(AppRoutes.fundScoring),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
                   for (final (icon, title, subtitle, route) in const [
                     (
                       Icons.bookmark_border_rounded,

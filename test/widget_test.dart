@@ -15,6 +15,7 @@ import 'package:surgam_capital/features/assistant/data/assistant_repository.dart
 import 'package:surgam_capital/l10n/l10n.dart';
 import 'package:surgam_capital/features/authentication/application/auth_state.dart';
 import 'package:surgam_capital/features/authentication/data/token_storage.dart';
+import 'package:surgam_capital/features/fund_scoring/data/fund_review.dart';
 import 'package:surgam_capital/features/invest/data/invest_repository.dart';
 import 'package:surgam_capital/features/invest/data/mock_invest_repository.dart';
 import 'package:surgam_capital/features/invest/domain/invest_order.dart';
@@ -1179,6 +1180,7 @@ void main() {
       ('profile-mandates', 'Mandates'),
       ('profile-nominees', 'Nominees'),
       ('profile-risk-profile', 'Client risk profile'),
+      ('profile-fund-scoring', 'Fund scoring'),
     ]) {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
       await tester.tap(find.byKey(ValueKey(key)));
@@ -1198,6 +1200,7 @@ void main() {
     AppRoutes.mandates,
     AppRoutes.nominees,
     AppRoutes.riskProfile,
+    AppRoutes.fundScoring,
     AppRoutes.advisorChat,
   ]) {
     testWidgets('$route needs sign-in', (tester) async {
@@ -1413,6 +1416,116 @@ void main() {
     await tester.tap(find.text('Keep my current profile'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('risk-tier')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('fund scoring says how to start when nothing is scored', (
+    tester,
+  ) async {
+    await _openApp(tester, AppRoutes.fundScoring);
+    expect(
+      find.textContaining('No funds have been scored yet'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('fund scoring shows the shelf, failures and factors', (
+    tester,
+  ) async {
+    await _openApp(
+      tester,
+      AppRoutes.fundScoring,
+      fundReview: FundReview.fromJson({
+        'id': 4,
+        'sourceName': 'funds.csv',
+        'status': 'DRAFT',
+        'scoredAt': '2026-12-17T06:00:00.000Z',
+        'approvedBy': null,
+        'validTo': null,
+        'concerns': ['Large Cap: 1 fund on the shelf.'],
+        'categories': [
+          {
+            'category': 'Large Cap',
+            'funds': [
+              {
+                'name': 'Sample Large Cap Fund A',
+                'score': 88.33,
+                'rank': 1,
+                'onShelf': true,
+                'failures': <String>[],
+                'missing': <String>[],
+                'coverage': 100,
+                'factors': [
+                  {
+                    'name': 'TER',
+                    'weight': 10,
+                    'value': 1.65,
+                    'percentile': 66.67,
+                  },
+                ],
+              },
+              {
+                'name': 'Sample Large Cap Fund C',
+                'score': 71.7,
+                'rank': null,
+                'onShelf': false,
+                'failures': ['manager tenure under 2 years'],
+                'missing': ['Sortino'],
+                'coverage': 85,
+                'factors': [
+                  {
+                    'name': 'Sortino',
+                    'weight': 15,
+                    'value': null,
+                    'percentile': null,
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            'category': 'Liquid',
+            'funds': [
+              {
+                'name': 'Sample Liquid Fund',
+                'score': null,
+                'rank': null,
+                'onShelf': false,
+                'failures': <String>[],
+                'missing': ['credit quality'],
+                'coverage': 35,
+                'factors': <Map<String, Object?>>[],
+              },
+            ],
+          },
+        ],
+      }),
+    );
+    expect(find.text('Draft'), findsOneWidget);
+    expect(find.text('Large Cap: 1 fund on the shelf.'), findsOneWidget);
+    expect(find.text('88.3'), findsOneWidget);
+    expect(find.text('On the shelf · rank 1'), findsOneWidget);
+    expect(
+      find.text(
+        'Fails: manager tenure under 2 years\nNo data: Sortino\n'
+        'Provisional: 85% of the score has data',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('TER (10%)'), findsNothing);
+    await tester.tap(find.text('Sample Large Cap Fund A'));
+    await tester.pumpAndSettle();
+    expect(find.text('TER (10%)'), findsOneWidget);
+    expect(find.text('66.7 (1.65)'), findsOneWidget);
+
+    // One category at a time: a live review has hundreds of funds.
+    expect(find.text('Sample Liquid Fund'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('fund-scoring-category')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Liquid (1)').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Sample Large Cap Fund A'), findsNothing);
+    expect(find.text('No data: credit quality'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -2095,6 +2208,7 @@ Future<ProviderContainer> _openApp(
   FakeProfileRepository? profile,
   InvestRepository? invest,
   AssistantRepository? assistant,
+  FundReview? fundReview,
 }) async {
   tester.view.physicalSize = const Size(412, 915);
   tester.view.devicePixelRatio = 1;
@@ -2110,6 +2224,7 @@ Future<ProviderContainer> _openApp(
       profile: profile,
       invest: invest,
       assistant: assistant,
+      fundReview: fundReview,
     ),
   );
   addTearDown(container.dispose);

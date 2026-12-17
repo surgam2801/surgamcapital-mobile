@@ -4,10 +4,14 @@ import 'package:go_router/go_router.dart';
 
 import '../routing/app_routes.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_motion.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_tokens.dart';
 import '../../l10n/l10n.dart';
 import '../../features/authentication/application/auth_state.dart';
 import 'app_brand.dart';
+import 'app_haptics.dart';
+import 'pressable.dart';
 
 class AppShell extends StatelessWidget {
   const AppShell({
@@ -55,9 +59,13 @@ class AppAdaptiveBody extends ConsumerWidget {
     required this.child,
     this.selectedTab,
     this.bottomAction,
+    this.contentMaxWidth,
   });
 
   final Widget child;
+
+  /// Caps and centres the content on wide screens (tablets, iPads, desktop).
+  final double? contentMaxWidth;
 
   /// Highlighted destination; null when the screen is not a tab.
   final AppTab? selectedTab;
@@ -95,19 +103,20 @@ class AppAdaptiveBody extends ConsumerWidget {
     ),
     AppTab.explore: NavigationDestination(
       key: ValueKey('app-nav-explore'),
-      icon: Icon(Icons.search_rounded),
+      icon: Icon(Icons.explore_outlined),
+      selectedIcon: Icon(Icons.explore_rounded),
       label: 'Explore',
     ),
     AppTab.portfolio: NavigationDestination(
       key: ValueKey('app-nav-portfolio'),
-      icon: Icon(Icons.business_center_outlined),
-      selectedIcon: Icon(Icons.business_center_rounded),
+      icon: Icon(Icons.pie_chart_outline_rounded),
+      selectedIcon: Icon(Icons.pie_chart_rounded),
       label: 'Portfolio',
     ),
     AppTab.goals: NavigationDestination(
       key: ValueKey('app-nav-goals'),
-      icon: Icon(Icons.calculate_outlined),
-      selectedIcon: Icon(Icons.calculate_rounded),
+      icon: Icon(Icons.flag_outlined),
+      selectedIcon: Icon(Icons.flag_rounded),
       label: 'Goals',
     ),
     AppTab.learn: NavigationDestination(
@@ -149,15 +158,26 @@ class AppAdaptiveBody extends ConsumerWidget {
     final railIndex = index < 0 ? null : index;
 
     void navigate(int index) {
-      if (index != railIndex) context.go(_routes[tabs[index]]!);
+      if (index == railIndex) return;
+      AppHaptics.select();
+      context.go(_routes[tabs[index]]!);
     }
 
     // Sakhi floats above the bottom bar on the main (tab) pages.
-    final body = selectedTab == null
+    final content = contentMaxWidth == null
         ? child
+        : Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: contentMaxWidth!),
+              child: child,
+            ),
+          );
+    final body = selectedTab == null
+        ? content
         : Stack(
             children: [
-              child,
+              content,
               const Positioned(right: 16, bottom: 16, child: _SakhiButton()),
             ],
           );
@@ -432,7 +452,7 @@ class AppProgressSteps extends StatelessWidget {
           for (var step = 1; step <= labels.length; step++) ...[
             InkWell(
               key: ValueKey('progress-step-$step'),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               onTap: onStepTap != null && step <= reached && !completed
                   ? () => onStepTap!(step)
                   : null,
@@ -440,18 +460,37 @@ class AppProgressSteps extends StatelessWidget {
                 width: 76,
                 child: Column(
                   children: [
-                    CircleAvatar(
-                      radius: 13,
-                      backgroundColor: step <= reached || completed
-                          ? AppColors.blue
-                          : AppColors.track,
-                      foregroundColor: step <= reached || completed
-                          ? AppColors.onBlue
-                          : AppColors.secondaryText,
-                      child:
-                          (step < reached || completed) && step != currentStep
-                          ? const Icon(Icons.check, size: 17)
-                          : Text('$step'),
+                    AnimatedContainer(
+                      duration: AppMotion.of(context, AppMotion.fast),
+                      curve: AppMotion.easeOut,
+                      width: 26,
+                      height: 26,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: step <= reached || completed
+                            ? AppColors.blue
+                            : AppColors.track,
+                      ),
+                      child: IconTheme.merge(
+                        data: IconThemeData(
+                          color: step <= reached || completed
+                              ? AppColors.onBlue
+                              : AppColors.secondaryText,
+                        ),
+                        child:
+                            (step < reached || completed) && step != currentStep
+                            ? const Icon(Icons.check, size: 17)
+                            : Text(
+                                '$step',
+                                style: Theme.of(context).textTheme.labelLarge
+                                    ?.copyWith(
+                                      color: step <= reached || completed
+                                          ? AppColors.onBlue
+                                          : AppColors.secondaryText,
+                                    ),
+                              ),
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -473,7 +512,9 @@ class AppProgressSteps extends StatelessWidget {
               ),
             ),
             if (step != labels.length)
-              Container(
+              AnimatedContainer(
+                duration: AppMotion.of(context, AppMotion.fast),
+                curve: AppMotion.easeOut,
                 width: 12,
                 height: 1,
                 margin: const EdgeInsets.only(top: 13),
@@ -505,41 +546,72 @@ class AppPillTab extends StatelessWidget {
   final String? semanticLabel;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    enabled: onTap != null,
-    selected: selected,
-    label: semanticLabel ?? label,
-    child: Material(
-      color: selected
-          ? AppColors.blue
-          : onTap == null
-          ? AppColors.background
-          : AppColors.surface,
-      shape: StadiumBorder(
-        side: BorderSide(color: selected ? AppColors.blue : AppColors.border),
-      ),
-      child: InkWell(
-        customBorder: const StadiumBorder(),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: ExcludeSemantics(
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: selected
-                    ? AppColors.onBlue
-                    : onTap == null
-                    ? AppColors.secondaryText
-                    : AppColors.primaryText,
+  Widget build(BuildContext context) {
+    final background = selected
+        ? AppColors.blue
+        : onTap == null
+        ? AppColors.background
+        : AppColors.surface;
+    final foreground = selected
+        ? AppColors.onBlue
+        : onTap == null
+        ? AppColors.secondaryText
+        : AppColors.primaryText;
+    final duration = AppMotion.of(context, AppMotion.fast);
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      selected: selected,
+      label: semanticLabel ?? label,
+      child: Pressable(
+        child: TweenAnimationBuilder<Color?>(
+          tween: ColorTween(end: background),
+          duration: duration,
+          curve: AppMotion.easeOut,
+          builder: (context, color, child) => Material(
+            color: color,
+            shape: StadiumBorder(
+              side: BorderSide(
+                color: selected ? AppColors.blue : AppColors.border,
+              ),
+            ),
+            child: child,
+          ),
+          child: InkWell(
+            customBorder: const StadiumBorder(),
+            onTap: onTap == null
+                ? null
+                : () {
+                    AppHaptics.select();
+                    onTap!();
+                  },
+            child: ConstrainedBox(
+              // Rows with less room (a fixed-height strip) clamp this.
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
+                child: Center(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: ExcludeSemantics(
+                    child: AnimatedDefaultTextStyle(
+                      duration: duration,
+                      curve: AppMotion.easeOut,
+                      style:
+                          (Theme.of(context).textTheme.labelLarge ??
+                                  const TextStyle())
+                              .copyWith(color: foreground),
+                      child: Text(label),
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// Compact tappable row in a card: icon, title, short description, chevron.
@@ -558,26 +630,29 @@ class AppLinkCard extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Card(
-    child: ListTile(
-      onTap: onTap,
-      leading: Icon(icon, color: AppColors.blue),
-      title: Text(title, style: Theme.of(context).textTheme.titleSmall),
-      subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
-      trailing: const Icon(Icons.chevron_right_rounded),
+  Widget build(BuildContext context) => Pressable(
+    child: Card(
+      child: ListTile(
+        onTap: onTap,
+        leading: Icon(icon, color: AppColors.blue),
+        title: Text(title, style: Theme.of(context).textTheme.titleSmall),
+        subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
+        trailing: const Icon(Icons.chevron_right_rounded),
+      ),
     ),
   );
 }
 
-/// Floating "Sakhi" button shown above the bottom bar on main pages.
-/// Saffron-to-coral gradient used for Sakhi's button and avatar.
+/// Saffron gradient for Sakhi's avatar. Kept const for const decorations;
+/// it matches the light palette. Prefer [AppColors.assistantGradient], which
+/// follows the active theme.
 const sakhiGradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [Color(0xFFFFB020), Color(0xFFFF6A3D)],
+  colors: [Color(0xFFFFC24D), Color(0xFFFF8A4C)],
 );
 
-/// Sakhi's floating button: a saffron-to-coral chat bubble whose tail
+/// Sakhi's floating button: a saffron chat bubble with dark ink, whose tail
 /// points to the corner it sits in.
 class _SakhiButton extends StatelessWidget {
   const _SakhiButton();
@@ -590,52 +665,71 @@ class _SakhiButton extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) => Tooltip(
-    message: context.l10n.sakhiTooltip,
-    child: DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: sakhiGradient,
-        borderRadius: _shape,
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x73FF6A3D),
-            blurRadius: 18,
-            offset: Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          key: const ValueKey('sakhi-button'),
-          borderRadius: _shape,
-          onTap: () => context.push(AppRoutes.assistant),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 9, 14, 9),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.chat_bubble_outline_rounded,
-                  color: Colors.white,
-                  size: 20,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  context.l10n.sakhiName,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                  ),
+  Widget build(BuildContext context) {
+    final colors = AppColors.assistantGradient;
+    final ink = AppColors.onAssistant;
+    return Semantics(
+      button: true,
+      label: 'Ask Sakhi, your help assistant',
+      excludeSemantics: true,
+      child: Tooltip(
+        message: context.l10n.sakhiTooltip,
+        excludeFromSemantics: true,
+        child: Pressable(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: colors,
+              ),
+              borderRadius: _shape,
+              boxShadow: [
+                BoxShadow(
+                  color: colors.last.withValues(alpha: .2),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
                 ),
               ],
+            ),
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                key: const ValueKey('sakhi-button'),
+                borderRadius: _shape,
+                onTap: () => context.push(AppRoutes.assistant),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 12, 16, 12),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.chat_bubble_outline_rounded,
+                          color: ink,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          context.l10n.sakhiName,
+                          style: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(
+                                color: ink,
+                                fontWeight: FontWeight.w700,
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// Two-way switch: English and the investor's preferred language
@@ -648,40 +742,68 @@ class AppLanguageToggle extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final language = ref.watch(languageProvider);
-    return Container(
-      padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(
-        border: Border.all(color: AppColors.border),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final code in ['en', language.preferred])
-            InkWell(
-              key: ValueKey('language-toggle-$code'),
-              customBorder: const StadiumBorder(),
-              onTap: () => ref.read(languageProvider.notifier).select(code),
-              child: Container(
-                constraints: const BoxConstraints(minWidth: 36),
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: code == language.current ? AppColors.blue : null,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Text(
-                  _short[code] ?? code.toUpperCase(),
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: code == language.current
-                        ? AppColors.onBlue
-                        : AppColors.primaryText,
+    return Semantics(
+      label: 'Language',
+      container: true,
+      child: Container(
+        padding: const EdgeInsets.all(2),
+        decoration: BoxDecoration(
+          border: Border.all(color: AppColors.border),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final code in ['en', language.preferred])
+              Semantics(
+                button: true,
+                selected: code == language.current,
+                child: InkWell(
+                  key: ValueKey('language-toggle-$code'),
+                  customBorder: const StadiumBorder(),
+                  onTap: () {
+                    if (code != language.current) AppHaptics.select();
+                    ref.read(languageProvider.notifier).select(code);
+                  },
+                  child: ConstrainedBox(
+                    // 48 pt hit area around a compact visual pill.
+                    constraints: const BoxConstraints(
+                      minWidth: 44,
+                      minHeight: 48,
+                    ),
+                    child: Center(
+                      widthFactor: 1,
+                      child: AnimatedContainer(
+                        duration: AppMotion.of(context, AppMotion.fast),
+                        curve: AppMotion.easeOut,
+                        constraints: const BoxConstraints(minWidth: 36),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpace.sm,
+                          vertical: AppSpace.xs,
+                        ),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: code == language.current
+                              ? AppColors.blue
+                              : AppColors.blue.withValues(alpha: 0),
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
+                        ),
+                        child: Text(
+                          _short[code] ?? code.toUpperCase(),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: code == language.current
+                                ? AppColors.onBlue
+                                : AppColors.primaryText,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

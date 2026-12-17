@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/app_financial_widgets.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../data/mutual_fund_providers.dart';
 import '../domain/mutual_fund_scheme.dart';
@@ -17,7 +19,8 @@ class WatchlistScreen extends ConsumerStatefulWidget {
 }
 
 class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
-  late Future<List<MutualFundScheme>> _watchlist;
+  List<MutualFundScheme>? _items;
+  String? _error;
 
   @override
   void initState() {
@@ -25,8 +28,90 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
     _reload();
   }
 
-  void _reload() {
-    _watchlist = ref.read(mutualFundRepositoryProvider).watchlist();
+  Future<void> _reload() async {
+    setState(() {
+      _items = null;
+      _error = null;
+    });
+    try {
+      final items = await ref.read(mutualFundRepositoryProvider).watchlist();
+      if (mounted) setState(() => _items = List.of(items));
+    } catch (error) {
+      if (mounted) {
+        setState(
+          () => _error = friendlyError(
+            error,
+            "Couldn't load your watchlist. Check your connection and retry.",
+          ),
+        );
+      }
+    }
+  }
+
+  /// Removes the row at once and offers Undo; puts it back if the server
+  /// refuses.
+  Future<void> _remove(MutualFundScheme scheme) async {
+    final items = _items;
+    if (items == null) return;
+    final index = items.indexWhere((item) => item.id == scheme.id);
+    if (index < 0) return;
+    setState(() => items.removeAt(index));
+    final messenger = ScaffoldMessenger.of(context);
+    final repository = ref.read(mutualFundRepositoryProvider);
+    try {
+      await repository.removeFromWatchlist(scheme.id);
+      if (!mounted) return;
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: const Text('Removed from watchlist'),
+            action: SnackBarAction(
+              label: 'Undo',
+              onPressed: () => _restore(scheme, index),
+            ),
+          ),
+        );
+    } catch (error) {
+      if (!mounted) return;
+      _reinsert(scheme, index);
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            friendlyError(
+              error,
+              "Couldn't remove from watchlist. Please try again.",
+            ),
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> _restore(MutualFundScheme scheme, int index) async {
+    _reinsert(scheme, index);
+    try {
+      await ref.read(mutualFundRepositoryProvider).addToWatchlist(scheme.id);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _items?.removeWhere((item) => item.id == scheme.id));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            friendlyError(
+              error,
+              "Couldn't add to watchlist. Please try again.",
+            ),
+          ),
+        ),
+      );
+    }
+  }
+
+  void _reinsert(MutualFundScheme scheme, int index) {
+    final items = _items;
+    if (items == null || items.any((item) => item.id == scheme.id)) return;
+    setState(() => items.insert(index.clamp(0, items.length), scheme));
   }
 
   @override
@@ -35,79 +120,62 @@ class _WatchlistScreenState extends ConsumerState<WatchlistScreen> {
       title: const Text('My watchlist'),
       actions: const [AppAuthActions()],
     ),
-    body: AppAdaptiveBody(
-      child: FutureBuilder<List<MutualFundScheme>>(
-        future: _watchlist,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snapshot.hasError) {
-            final message = snapshot.error is AppException
-                ? (snapshot.error! as AppException).message
-                : 'Unable to load your watchlist.';
-            return _state(
-              message,
-              action: 'Retry',
-              onPressed: () => setState(_reload),
-            );
-          }
-          final items = snapshot.data ?? const [];
-          if (items.isEmpty) {
-            return _state(
-              'Your watchlist is empty. Save schemes to keep them handy for research.',
-              action: 'Explore schemes',
-              onPressed: () => context.go(AppRoutes.schemeDiscovery),
-            );
-          }
-          return ListView(
-            padding: const EdgeInsets.all(12),
-            children: [
-              if (items.any((scheme) => scheme.mockData))
-                Card(
-                  color: AppColors.warningSurface,
-                  child: Padding(
-                    padding: EdgeInsets.all(12),
-                    child: Text(
-                      'Illustrative sample values only — not actual schemes or market performance.',
-                    ),
-                  ),
-                ),
-              for (final scheme in items)
-                Card(
-                  child: ListTile(
-                    title: Text(scheme.schemeName),
-                    subtitle: Text(
-                      '${scheme.amcName} · ${scheme.category} · NAV ${scheme.latestNav?.toStringAsFixed(4) ?? '—'}',
-                    ),
-                    onTap: () =>
-                        context.push('${AppRoutes.schemeDetail}/${scheme.id}'),
-                    trailing: IconButton(
-                      tooltip: 'Remove from watchlist',
-                      icon: const Icon(Icons.bookmark_remove_outlined),
-                      onPressed: () async {
-                        try {
-                          await ref
-                              .read(mutualFundRepositoryProvider)
-                              .removeFromWatchlist(scheme.id);
-                          if (context.mounted) setState(_reload);
-                        } catch (error) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(error.toString())),
-                            );
-                          }
-                        }
-                      },
-                    ),
-                  ),
-                ),
-            ],
-          );
-        },
-      ),
-    ),
+    body: AppAdaptiveBody(contentMaxWidth: 720, child: _body()),
   );
+
+  Widget _body() {
+    if (_error != null) {
+      return _state(_error!, action: 'Retry', onPressed: _reload);
+    }
+    final items = _items;
+    if (items == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (items.isEmpty) {
+      return Center(
+        child: AppEmptyState(
+          icon: Icons.favorite_border_rounded,
+          title: 'Your watchlist is empty',
+          body: 'Save funds here to come back to them while you research.',
+          actionLabel: 'Browse funds',
+          onAction: () => context.go(AppRoutes.schemeDiscovery),
+        ),
+      );
+    }
+    return ListView(
+      padding: const EdgeInsets.all(12),
+      children: [
+        if (items.any((scheme) => scheme.mockData))
+          Card(
+            color: AppColors.warningSurface,
+            child: const Padding(
+              padding: EdgeInsets.all(12),
+              child: Text(
+                'Illustrative sample values only. These are not actual schemes or market performance.',
+              ),
+            ),
+          ),
+        for (final scheme in items)
+          Card(
+            key: ValueKey('watchlist-${scheme.id}'),
+            child: ListTile(
+              title: Text(scheme.schemeName),
+              subtitle: Text(
+                '${scheme.amcName} · ${scheme.category} · NAV '
+                '${scheme.latestNav == null ? '—' : formatNav(scheme.latestNav!)}',
+              ),
+              onTap: () =>
+                  context.push('${AppRoutes.schemeDetail}/${scheme.id}'),
+              trailing: IconButton(
+                tooltip: 'Remove from watchlist',
+                icon: const Icon(Icons.favorite_rounded),
+                onPressed: () => _remove(scheme),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 
   Widget _state(String message, {String? action, VoidCallback? onPressed}) =>
       Center(

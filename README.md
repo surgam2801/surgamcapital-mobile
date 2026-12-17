@@ -98,9 +98,7 @@ a verified bank account; both are set up from the investor home, with nominees.
 Every order is confirmed with an OTP. The funds for a goal show only after the
 advisor has set its plan.
 
-## API address
-
-The default API address is `http://localhost:3000`. Override it for the target
+Default API address is `http://localhost:3000`. Override it for the target
 environment:
 
 ```bash

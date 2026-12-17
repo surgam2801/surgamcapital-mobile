@@ -43,7 +43,24 @@ import '../../features/profile/presentation/risk_profile_screen.dart';
 import '../../features/registration/presentation/registration_screen.dart';
 import '../../features/profile/presentation/investor_dashboard_screen.dart';
 import 'app_routes.dart';
+import '../theme/app_motion.dart';
 import '../widgets/app_shell.dart';
+
+/// Tab destinations swap with a short cross-fade instead of a push, so the
+/// bottom bar feels like switching, not navigating. Pushed routes keep the
+/// platform transition (and the iOS back swipe).
+Page<void> _tabPage(GoRouterState state, Widget child) =>
+    CustomTransitionPage<void>(
+      key: state.pageKey,
+      name: state.name,
+      child: child,
+      transitionDuration: AppMotion.fast,
+      reverseTransitionDuration: AppMotion.fast,
+      transitionsBuilder: (context, animation, _, child) => FadeTransition(
+        opacity: CurvedAnimation(parent: animation, curve: AppMotion.easeOut),
+        child: child,
+      ),
+    );
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
@@ -61,6 +78,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           path == AppRoutes.fundScoring ||
           path == AppRoutes.advisorChat ||
           path == AppRoutes.watchlist ||
+          path == AppRoutes.invest ||
           path.startsWith(AppRoutes.portfolio);
       if (!isLanding && !isProtected) return null;
 
@@ -75,7 +93,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.landing,
         name: 'landing',
-        builder: (_, _) => const LandingScreen(),
+        pageBuilder: (_, state) => _tabPage(state, const LandingScreen()),
       ),
       GoRoute(
         path: AppRoutes.login,
@@ -123,12 +141,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.dashboard,
         name: 'investor-dashboard',
-        builder: (_, _) => const InvestorDashboardScreen(),
+        pageBuilder: (_, state) =>
+            _tabPage(state, const InvestorDashboardScreen()),
       ),
       GoRoute(
         path: AppRoutes.explore,
         name: 'explore',
-        builder: (_, _) => const ExploreHubScreen(),
+        pageBuilder: (_, state) => _tabPage(state, const ExploreHubScreen()),
       ),
       GoRoute(
         path: AppRoutes.onboarding,
@@ -164,7 +183,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.portfolio,
         name: 'investor-portfolio',
-        builder: (_, _) => const PortfolioScreen(),
+        pageBuilder: (_, state) => _tabPage(state, const PortfolioScreen()),
       ),
       GoRoute(
         path: '${AppRoutes.portfolioHolding}/:holdingId',
@@ -214,7 +233,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.calculators,
         name: 'calculators',
-        builder: (_, _) => const CalculatorLandingScreen(),
+        pageBuilder: (_, state) =>
+            _tabPage(state, const CalculatorLandingScreen()),
       ),
       GoRoute(
         path: '${AppRoutes.calculator}/:calculatorId',
@@ -271,7 +291,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.education,
         name: 'education',
-        builder: (_, _) => const EducationListingScreen(),
+        pageBuilder: (_, state) =>
+            _tabPage(state, const EducationListingScreen()),
       ),
       GoRoute(
         path: AppRoutes.article,
@@ -282,25 +303,39 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.about,
         name: 'about',
-        builder: (_, _) => const InfoScreen(slug: 'about', title: 'About Us'),
+        builder: (_, _) => const InfoScreen(
+          title: 'About Us',
+          // TODO(owner): replace with the approved company description.
+          content:
+              'Surgam Capital helps investors learn about mutual funds and invest in them online.',
+        ),
       ),
       GoRoute(
         path: AppRoutes.contact,
         name: 'contact',
-        builder: (_, _) =>
-            const InfoScreen(slug: 'contact', title: 'Contact Us'),
+        builder: (_, _) => const InfoScreen(
+          title: 'Contact Us',
+          // TODO(owner): add the support email, phone and office address.
+          content: 'Contact details will appear here.',
+        ),
       ),
       GoRoute(
         path: AppRoutes.privacy,
         name: 'privacy',
-        builder: (_, _) =>
-            const InfoScreen(slug: 'privacy', title: 'Privacy Policy'),
+        builder: (_, _) => const InfoScreen(
+          title: 'Privacy Policy',
+          // TODO(owner): replace with the reviewed privacy policy.
+          content: 'The privacy policy will appear here.',
+        ),
       ),
       GoRoute(
         path: AppRoutes.terms,
         name: 'terms',
-        builder: (_, _) =>
-            const InfoScreen(slug: 'terms', title: 'Terms and Conditions'),
+        builder: (_, _) => const InfoScreen(
+          title: 'Terms and Conditions',
+          // TODO(owner): replace with the reviewed terms of use.
+          content: 'The terms of use will appear here.',
+        ),
       ),
       GoRoute(
         path: AppRoutes.risk,
@@ -321,11 +356,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('The requested page could not be found.'),
+                const Text("We couldn't find that page."),
                 const SizedBox(height: 12),
                 ElevatedButton(
                   onPressed: () => context.go(AppRoutes.landing),
-                  child: const Text('Back to home'),
+                  child: const Text('Go to home'),
                 ),
               ],
             ),

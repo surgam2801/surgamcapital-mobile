@@ -7,10 +7,15 @@ import '../../../core/errors/app_exception.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_tokens.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/app_shell.dart';
+import '../../../core/firebase/firebase_bootstrap.dart';
+import '../../../core/firebase/firebase_config.dart';
+import '../../authentication/application/auth_state.dart';
 import '../../authentication/data/authentication_providers.dart';
+import '../../authentication/presentation/google_sign_in_button.dart';
 
 class RegistrationScreen extends ConsumerStatefulWidget {
   const RegistrationScreen({super.key});
@@ -26,6 +31,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
   final _email = TextEditingController();
   final _mobile = TextEditingController();
   bool _loading = false;
+  bool _obscure = true;
   String? _error;
 
   @override
@@ -53,6 +59,13 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
             mobileNumber: '+91${Validators.digitsOnly(_mobile.text)}',
           );
       if (!mounted) return;
+      if (challenge.expiresInSeconds == 0) {
+        // Account created and signed in without an OTP step.
+        ref.read(authenticatedProvider.notifier).authenticated();
+        logEvent('sign_up');
+        context.go(AppRoutes.onboarding);
+        return;
+      }
       context.push(AppRoutes.registrationOtp, extra: challenge);
     } on AppException catch (error) {
       if (mounted) setState(() => _error = error.message);
@@ -74,106 +87,132 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
         constraints: const BoxConstraints(maxWidth: 620),
         child: Form(
           key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const AppPageHeader(
-                eyebrow: 'Secure account access',
-                title: 'Create your investor account',
-                subtitle:
-                    'We will send an OTP to your mobile number to verify it.',
-              ),
-              TextFormField(
-                key: const ValueKey('signup-username'),
-                controller: _username,
-                decoration: const InputDecoration(labelText: 'Username'),
-                validator: Validators.requiredUsername,
-              ),
-              SizedBox(height: isMobile ? 10 : 12),
-              TextFormField(
-                key: const ValueKey('signup-email'),
-                controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(labelText: 'Email'),
-                validator: (value) =>
-                    value != null &&
-                        RegExp(
-                          r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-                        ).hasMatch(value.trim())
-                    ? null
-                    : 'Enter a valid email address',
-              ),
-              SizedBox(height: isMobile ? 10 : 12),
-              TextFormField(
-                key: const ValueKey('signup-mobile'),
-                controller: _mobile,
-                keyboardType: TextInputType.phone,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(10),
-                ],
-                decoration: const InputDecoration(
-                  labelText: 'Mobile number',
-                  prefixText: '+91 ',
-                  hintText: '9876543210',
+          child: AutofillGroup(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AppPageHeader(
+                  eyebrow: 'New account',
+                  title: 'Create your investor account',
+                  subtitle: FirebaseConfig.authEnabled
+                      ? 'Sign up with your email and a password.'
+                      : 'We will send an OTP to your mobile number to verify it.',
                 ),
-                validator: Validators.indianMobile,
-              ),
-              SizedBox(height: isMobile ? 10 : 12),
-              TextFormField(
-                key: const ValueKey('signup-password'),
-                controller: _password,
-                obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: 'Password',
-                  helperText: 'Use at least 12 characters.',
+                TextFormField(
+                  key: const ValueKey('signup-username'),
+                  controller: _username,
+                  autofillHints: const [AutofillHints.newUsername],
+                  textInputAction: TextInputAction.next,
+                  decoration: const InputDecoration(labelText: 'Username'),
+                  validator: Validators.requiredUsername,
                 ),
-                validator: (value) => value != null && value.length >= 12
-                    ? null
-                    : 'Password must be at least 12 characters',
-              ),
-              SizedBox(height: isMobile ? 12 : 16),
-              Container(
-                width: double.infinity,
-                padding: EdgeInsets.all(isMobile ? 16 : 20),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'What happens next',
-                      style: TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                    SizedBox(height: isMobile ? 10 : 12),
-                    Text('1. Verify your mobile number with an OTP'),
-                    SizedBox(height: isMobile ? 5 : 6),
-                    Text('2. Complete KYC with your PAN and Aadhaar'),
-                    SizedBox(height: isMobile ? 5 : 6),
-                    Text('3. Explore funds and start investing'),
-                  ],
-                ),
-              ),
-              SizedBox(height: isMobile ? 18 : 24),
-              if (_error != null) ...[
                 SizedBox(height: isMobile ? 10 : 12),
-                Text(_error!, style: TextStyle(color: AppColors.error)),
+                TextFormField(
+                  key: const ValueKey('signup-email'),
+                  controller: _email,
+                  keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
+                  textInputAction: TextInputAction.next,
+                  decoration: const InputDecoration(labelText: 'Email'),
+                  validator: (value) =>
+                      value != null &&
+                          RegExp(
+                            r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                          ).hasMatch(value.trim())
+                      ? null
+                      : 'Enter a valid email address',
+                ),
+                SizedBox(height: isMobile ? 10 : 12),
+                TextFormField(
+                  key: const ValueKey('signup-mobile'),
+                  controller: _mobile,
+                  keyboardType: TextInputType.phone,
+                  autofillHints: const [AutofillHints.telephoneNumberNational],
+                  textInputAction: TextInputAction.next,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(10),
+                  ],
+                  decoration: const InputDecoration(
+                    labelText: 'Mobile number',
+                    prefixText: '+91 ',
+                    hintText: '9876543210',
+                  ),
+                  validator: Validators.indianMobile,
+                ),
+                SizedBox(height: isMobile ? 10 : 12),
+                TextFormField(
+                  key: const ValueKey('signup-password'),
+                  controller: _password,
+                  obscureText: _obscure,
+                  autofillHints: const [AutofillHints.newPassword],
+                  onFieldSubmitted: (_) => _register(),
+                  decoration: InputDecoration(
+                    labelText: 'Password',
+                    helperText: 'Use at least 12 characters.',
+                    suffixIcon: IconButton(
+                      key: const ValueKey('signup-password-toggle'),
+                      tooltip: _obscure ? 'Show password' : 'Hide password',
+                      onPressed: () => setState(() => _obscure = !_obscure),
+                      icon: Icon(
+                        _obscure
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                      ),
+                    ),
+                  ),
+                  validator: (value) => value != null && value.length >= 12
+                      ? null
+                      : 'Password must be at least 12 characters',
+                ),
+                SizedBox(height: isMobile ? 12 : 16),
+                Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.all(isMobile ? 16 : 20),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'What happens next',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      SizedBox(height: isMobile ? 10 : 12),
+                      Text(
+                        FirebaseConfig.authEnabled
+                            ? '1. Tell us a little about yourself'
+                            : '1. Verify your mobile number with an OTP',
+                      ),
+                      SizedBox(height: isMobile ? 5 : 6),
+                      Text('2. Complete KYC with your PAN and Aadhaar'),
+                      SizedBox(height: isMobile ? 5 : 6),
+                      Text('3. Explore funds and start investing'),
+                    ],
+                  ),
+                ),
+                SizedBox(height: isMobile ? 18 : 24),
+                if (_error != null) ...[
+                  SizedBox(height: isMobile ? 10 : 12),
+                  Text(_error!, style: TextStyle(color: AppColors.error)),
+                ],
+                SizedBox(height: isMobile ? 12 : 16),
+                PrimaryButton(
+                  label: 'Create account',
+                  loading: _loading,
+                  onPressed: _register,
+                ),
+                const GoogleSignInButton(),
+                SizedBox(height: isMobile ? 10 : 12),
+                TextButton(
+                  onPressed: () => context.go(AppRoutes.login),
+                  child: const Text('Back to sign in'),
+                ),
               ],
-              SizedBox(height: isMobile ? 12 : 16),
-              PrimaryButton(
-                label: 'Create account',
-                loading: _loading,
-                onPressed: _register,
-              ),
-              SizedBox(height: isMobile ? 10 : 12),
-              TextButton(
-                onPressed: () => context.go(AppRoutes.login),
-                child: const Text('Back to sign in'),
-              ),
-            ],
+            ),
           ),
         ),
       ),

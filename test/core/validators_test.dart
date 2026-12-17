@@ -6,6 +6,14 @@ void main() {
     expect(Validators.requiredUsername(''), 'Username cannot be empty');
   });
 
+  test('reset identifier validation names what to enter', () {
+    expect(
+      Validators.requiredIdentifier(' '),
+      'Enter your username or registered mobile/email',
+    );
+    expect(Validators.requiredIdentifier('9876543210'), isNull);
+  });
+
   test('password validation rejects empty values', () {
     expect(Validators.requiredPassword(''), 'Password cannot be empty');
   });

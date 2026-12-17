@@ -38,3 +38,8 @@ class AppException implements Exception {
   @override
   String toString() => message;
 }
+
+/// Returns [AppException.message] when [error] is an [AppException], else
+/// [fallback]. Never shows raw exception text to the user.
+String friendlyError(Object error, String fallback) =>
+    error is AppException ? error.message : fallback;

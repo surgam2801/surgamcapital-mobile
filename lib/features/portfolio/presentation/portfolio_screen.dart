@@ -5,24 +5,15 @@ import 'package:go_router/go_router.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/external_links.dart';
-import '../../../core/utils/formatters.dart';
-import '../../../core/widgets/app_async_view.dart';
+import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/app_financial_widgets.dart';
 import '../../../core/widgets/app_shell.dart';
-import '../../../l10n/l10n.dart';
+import '../../authentication/data/authentication_providers.dart';
 import '../../goals/presentation/your_goals_section.dart';
-import '../../invest/data/invest_repository.dart';
-import '../../invest/domain/invest_order.dart';
-import '../../profile/data/profile_repository.dart';
-import '../../profile/domain/investor_profile.dart';
-import '../application/portfolio_refresh.dart';
-import '../data/portfolio_repository.dart';
-import '../domain/portfolio.dart';
-import 'order_details_sheet.dart';
-import 'portfolio_widgets.dart';
-import 'redeem_sheet.dart';
-import 'tax_report_sheet.dart';
+import '../data/demo_portfolio_repository.dart';
+import 'demo_portfolio_screen.dart';
+import 'server_records.dart';
 
 /// The investor's portfolio: value and returns, goals, asset mix, holdings,
 /// orders in progress and advisor.
@@ -54,14 +45,252 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
       ),
       body: AppAdaptiveBody(
         selectedTab: AppTab.portfolio,
-        child: RefreshIndicator(
-          onRefresh: () async {
-            refreshPortfolio(ref);
-            ref.invalidate(investorProfileProvider);
-            await ref
-                .read(portfolioSummaryProvider(_member).future)
-                .then<void>((_) {}, onError: (_) {});
-          },
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(isMobile ? 16 : 20),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1120),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const AppPageHeader(
+                    eyebrow: 'Investor home',
+                    title: 'Investor profile',
+                    subtitle:
+                        'Your name and advisor details will appear when profile data is connected.',
+                  ),
+                  const _PortfolioSummary(),
+                  SizedBox(height: isMobile ? 16 : 20),
+                  const YourGoalsSection(),
+                  SizedBox(height: isMobile ? 10 : 12),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (final section in const [
+                          'Overview',
+                          'Holdings',
+                          'SIPs',
+                          'Orders',
+                          'Transactions',
+                          'Allocation',
+                        ]) ...[
+                          AppPillTab(
+                            label: section,
+                            selected: _section == section,
+                            onTap: () => setState(() => _section = section),
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: isMobile ? 11 : 14),
+                  if (_section == 'Overview') ...[
+                    const AppSectionHeading(
+                      title: 'Portfolio performance',
+                      subtitle:
+                          'Dated cash flows and valuations are required for returns.',
+                    ),
+                    const _UnavailablePanel(
+                      icon: Icons.show_chart_rounded,
+                      title: 'Performance history is not available yet',
+                      description:
+                          'No confirmed portfolio cash flows or holding valuations are synchronized, so there is no chart or return figure to display.',
+                      child: _PerformanceRanges(),
+                    ),
+                    SizedBox(height: isMobile ? 11 : 14),
+                    const AppSectionHeading(
+                      title: 'Portfolio status',
+                      subtitle: 'No verified investor holdings are available.',
+                    ),
+                    const _UnavailablePanel(
+                      icon: Icons.inventory_2_outlined,
+                      title: 'No synchronized holdings',
+                      description:
+                          'Only confirmed allotments and applicable current NAVs can be shown here.',
+                    ),
+                  ] else if (_section == 'Holdings') ...[
+                    const AppSectionHeading(title: 'My holdings'),
+                    const _UnavailablePanel(
+                      icon: Icons.inventory_2_outlined,
+                      title: 'No synchronized holdings',
+                      description:
+                          'Holdings require confirmed folio/allotment records, adjusted units and current applicable NAVs.',
+                    ),
+                  ] else if (_section == 'Allocation') ...[
+                    const AppSectionHeading(title: 'Portfolio allocation'),
+                    const _UnavailablePanel(
+                      icon: Icons.donut_large_rounded,
+                      title:
+                          'Allocation will appear when holdings are synchronized',
+                      description:
+                          'Equity, debt, hybrid and other values and percentages are currently unavailable.',
+                    ),
+                  ] else ...[
+                    AppSectionHeading(
+                      title: switch (_section) {
+                        'SIPs' => 'My SIPs',
+                        'Orders' => 'Order history',
+                        _ => 'Transactions',
+                      },
+                      subtitle: switch (_section) {
+                        'SIPs' => 'Recurring schedules and instalments.',
+                        'Orders' =>
+                          'Order acknowledgements are not allotments.',
+                        _ => 'Confirmed investment activity.',
+                      },
+                    ),
+                    if (authMode != 'mock' && _section != 'Transactions')
+                      ServerRecordsList(
+                        kind: _section == 'SIPs'
+                            ? ServerRecordKind.sips
+                            : ServerRecordKind.orders,
+                      )
+                    else
+                      _PortfolioShortcut(
+                        icon: _section == 'SIPs'
+                            ? Icons.autorenew_rounded
+                            : _section == 'Orders'
+                            ? Icons.receipt_long_outlined
+                            : Icons.swap_horiz_rounded,
+                        title: switch (_section) {
+                          'SIPs' => 'No synchronized SIP records',
+                          'Orders' => 'No order records available',
+                          _ => 'No confirmed transactions available',
+                        },
+                        subtitle:
+                            'Portfolio records are unavailable until verified data is synchronized.',
+                        onTap: () => context.push(
+                          _section == 'SIPs'
+                              ? AppRoutes.portfolioSips
+                              : _section == 'Orders'
+                              ? AppRoutes.portfolioOrders
+                              : AppRoutes.portfolioTransactions,
+                        ),
+                      ),
+                  ],
+                  if (_section == 'Overview')
+                    SizedBox(height: isMobile ? 11 : 14),
+                  if (_section == 'Overview')
+                    AppSectionHeading(
+                      title: 'Quick access',
+                      subtitle: 'Portfolio activity and recurring plans.',
+                    ),
+                  if (_section == 'Overview')
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final columns = constraints.maxWidth >= 1000
+                            ? 4
+                            : constraints.maxWidth >= 440
+                            ? 2
+                            : 1;
+                        return GridView.count(
+                          crossAxisCount: columns,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          mainAxisSpacing: 12,
+                          crossAxisSpacing: 12,
+                          childAspectRatio: columns == 1 ? 2.2 : 1.65,
+                          children: [
+                            _PortfolioShortcut(
+                              icon: Icons.autorenew_rounded,
+                              title: 'My SIPs',
+                              subtitle: 'Schedules and instalments',
+                              onTap: () =>
+                                  context.push(AppRoutes.portfolioSips),
+                            ),
+                            _PortfolioShortcut(
+                              icon: Icons.swap_horiz_rounded,
+                              title: 'Transactions',
+                              subtitle: 'Confirmed activity',
+                              onTap: () =>
+                                  context.push(AppRoutes.portfolioTransactions),
+                            ),
+                            _PortfolioShortcut(
+                              icon: Icons.receipt_long_outlined,
+                              title: 'Order history',
+                              subtitle: 'Order lifecycle status',
+                              onTap: () =>
+                                  context.push(AppRoutes.portfolioOrders),
+                            ),
+                            _PortfolioShortcut(
+                              icon: Icons.donut_large_rounded,
+                              title: 'Allocation',
+                              subtitle: 'Category breakdown',
+                              onTap: () =>
+                                  context.push(AppRoutes.portfolioAllocation),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  SizedBox(height: isMobile ? 10 : 12),
+                  const AppSourceNote(
+                    source: 'Data status',
+                    caption:
+                        'Portfolio APIs and BSE/RTA allotment synchronization are not configured in this application yet.',
+                    tone: AppStatusTone.warning,
+                  ),
+                  SizedBox(height: isMobile ? 10 : 12),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class PortfolioFeatureScreen extends StatelessWidget {
+  const PortfolioFeatureScreen({
+    super.key,
+    required this.title,
+    required this.description,
+    required this.icon,
+    required this.contextLabel,
+    this.sections = const [],
+    this.fields = const [],
+    this.schemeId,
+  });
+
+  final String title;
+  final String description;
+  final IconData icon;
+  final String contextLabel;
+  final List<String> sections;
+  final List<String> fields;
+  final String? schemeId;
+
+  @override
+  Widget build(BuildContext context) {
+    if (portfolioDemoMode) {
+      return DemoPortfolioFeatureScreen(title: title, schemeId: schemeId);
+    }
+    final records = switch (title) {
+      'My SIPs' => ServerRecordKind.sips,
+      'Order history' => ServerRecordKind.orders,
+      _ => null,
+    };
+    if (authMode != 'mock' && records != null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(title), actions: const [AppAuthActions()]),
+        body: AppAdaptiveBody(
+          selectedTab: AppTab.portfolio,
+          contentMaxWidth: 720,
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [ServerRecordsList(kind: records)],
+          ),
+        ),
+      );
+    }
+    return Scaffold(
+      appBar: AppBar(title: Text(title), actions: const [AppAuthActions()]),
+      body: AppAdaptiveBody(
+        selectedTab: AppTab.portfolio,
+        child: Center(
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.all(_isMobile ? 16 : 20),
@@ -100,9 +329,59 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
     );
   }
 
-  Widget _header() => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: Row(
+  String get _sectionTitle => switch (title) {
+    'My SIPs' => 'SIP status',
+    'Transaction history' => 'Transaction types',
+    'Order history' => 'Order status',
+    'Portfolio allocation' => 'Allocation categories',
+    _ => 'Sections',
+  };
+}
+
+class _PortfolioSummary extends StatelessWidget {
+  const _PortfolioSummary();
+
+  static const _metrics = [
+    (
+      'Current value',
+      'Requires confirmed units × latest NAV',
+      Icons.account_balance_wallet_outlined,
+    ),
+    (
+      'Total invested',
+      'Requires reconciled transaction history',
+      Icons.savings_outlined,
+    ),
+    (
+      'Total returns',
+      'Current value less current cost basis',
+      Icons.trending_up_rounded,
+    ),
+    (
+      'Absolute return',
+      'Unavailable until cost basis is verified',
+      Icons.percent_rounded,
+    ),
+    (
+      'Portfolio XIRR',
+      'Requires dated investor cash flows',
+      Icons.show_chart_rounded,
+    ),
+    ('Last updated', 'No portfolio sync has completed', Icons.sync_outlined),
+  ];
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: EdgeInsets.all(
+      AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width) ? 16 : 20,
+    ),
+    decoration: BoxDecoration(
+      color: AppColors.hero,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      border: Border.all(color: Colors.white.withValues(alpha: .1)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
           child: Column(
@@ -143,18 +422,51 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
     padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 16)),
   );
 
-  /// Asks which holding to redeem from, then how much.
-  Future<void> _chooseHolding() async {
-    final holding = await showModalBottomSheet<Holding>(
-      context: context,
-      isScrollControlled: true,
-      builder: (sheetContext) => SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(sheetContext).height * .7,
-          ),
-          child: Consumer(
-            builder: (context, ref, _) => SingleChildScrollView(
+class _UnavailablePanel extends StatelessWidget {
+  const _UnavailablePanel({
+    required this.icon,
+    required this.title,
+    required this.description,
+    this.child,
+  });
+
+  final IconData icon;
+  final String title;
+  final String description;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: EdgeInsets.all(
+      AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width) ? 14 : 18,
+    ),
+    decoration: BoxDecoration(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      border: Border.all(color: AppColors.border),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: AppColors.surfaceRaised,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+              child: Icon(icon, color: AppColors.blue),
+            ),
+            SizedBox(
+              width: AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width)
+                  ? 8
+                  : 12,
+            ),
+            Expanded(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -231,347 +543,52 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
     ];
   }
 
-  /// Suggests a rebalance when equity is 5 or more points above the target.
-  List<Widget> _rebalanceBanner(Allocation allocation) {
-    final target = allocation.targetPct?['Equity'];
-    if (target == null) return const [];
-    final equity = allocation.items
-        .where((item) => item.name == 'Equity')
-        .fold<double>(0, (sum, item) => sum + item.pct);
-    final gap = (equity - target).round();
-    if (gap < 5) return const [];
-    return [
-      const SizedBox(height: 12),
-      Container(
-        key: const ValueKey('portfolio-rebalance'),
-        padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
-        decoration: BoxDecoration(
-          color: AppColors.warning.withValues(alpha: .1),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text.rich(
-                TextSpan(
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Pressable(
+    child: Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.all(
+            AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width) ? 14 : 16,
+          ),
+          child: Row(
+            children: [
+              Icon(icon, color: AppColors.blue, size: 24),
+              SizedBox(
+                width: AppTheme.isMobileWidth(MediaQuery.sizeOf(context).width)
+                    ? 10
+                    : 12,
+              ),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    TextSpan(
-                      text: '${context.l10n.rebalanceSuggested} ',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    TextSpan(
-                      text: context.l10n.equityAboveTarget(gap, target.round()),
+                    Text(title, style: Theme.of(context).textTheme.titleSmall),
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(width: 8),
-            FilledButton(
-              style: _compactButton,
-              onPressed: () => context.push(AppRoutes.portfolioAllocation),
-              child: Text(context.l10n.review),
-            ),
-          ],
-        ),
-      ),
-    ];
-  }
-
-  Widget _holdingsSection() {
-    final l10n = context.l10n;
-    final orders =
-        ref.watch(ordersProvider((status: null, page: 0))).value?.items ??
-        const <PlacedOrder>[];
-    final open = [
-      for (final order in orders)
-        if (order.status == OrderStatus.pending ||
-            order.status == OrderStatus.processing)
-          order,
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AppSectionHeading(
-          title: l10n.holdings,
-          trailing: TextButton(
-            onPressed: () => context.push(AppRoutes.portfolioHoldings),
-            child: Text(l10n.seeAll),
-          ),
-        ),
-        AppAsyncView(
-          value: ref.watch(holdingsProvider(_holdingsQuery)),
-          onRetry: () => ref.invalidate(holdingsProvider),
-          builder: (holdings) => holdings.items.isEmpty && open.isEmpty
-              ? Card(
-                  child: AppMessageState(
-                    message: l10n.noHoldings,
-                    action: l10n.exploreFunds,
-                    onAction: () => context.go(AppRoutes.explore),
-                  ),
-                )
-              : AppRecordCard([
-                  for (final order in open)
-                    AppRecordRow(
-                      title: order.title,
-                      subtitle:
-                          '${orderTypeLabel(l10n, order.type)} · '
-                          '${order.reference}',
-                      amount: order.amountLabel,
-                      badge: orderStatusBadge(l10n, order.status),
-                      onTap: () => showOrderDetails(context, order.reference),
-                    ),
-                  for (final holding in holdings.items) HoldingRow(holding),
-                ]),
-        ),
-      ],
-    );
-  }
-
-  Widget _recordLinks() => Wrap(
-    spacing: 4,
-    children: [
-      for (final (label, route) in [
-        (context.l10n.holdings, AppRoutes.portfolioHoldings),
-        (context.l10n.sips, AppRoutes.portfolioSips),
-        (context.l10n.orders, AppRoutes.portfolioOrders),
-        (context.l10n.transactions, AppRoutes.portfolioTransactions),
-        (context.l10n.allocation, AppRoutes.portfolioAllocation),
-      ])
-        TextButton(onPressed: () => context.push(route), child: Text(label)),
-    ],
-  );
-
-  Widget _summaryPanel(PortfolioSummary summary) => Container(
-    key: const ValueKey('portfolio-summary-panel'),
-    padding: EdgeInsets.all(_isMobile ? 16 : 20),
-    decoration: BoxDecoration(
-      gradient: LinearGradient(
-        colors: AppColors.heroGradient,
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ),
-      borderRadius: BorderRadius.circular(20),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    context.l10n.currentValue,
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppColors.heroMuted,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      formatInr(summary.totals.currentValue),
-                      style: Theme.of(context).textTheme.headlineMedium
-                          ?.copyWith(
-                            color: Colors.white,
-                            height: 1.1,
-                            fontWeight: FontWeight.w800,
-                          ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            _returnToggle(summary),
-          ],
-        ),
-        SizedBox(height: _isMobile ? 12 : 16),
-        Row(
-          children: [
-            for (final (index, (label, value)) in [
-              (context.l10n.invested, summary.totals.invested),
-              (context.l10n.gain, summary.totals.gain),
-              (context.l10n.monthlySip, summary.monthlySip),
-            ].indexed) ...[
-              if (index > 0) const SizedBox(width: 8),
-              Expanded(child: _summaryMetric(label, formatInr(value))),
-            ],
-          ],
-        ),
-        SizedBox(height: _isMobile ? 8 : 10),
-        Text(
-          [
-            if (summary.asOf != null)
-              context.l10n.navAsOf(formatFullDate(summary.asOf)),
-            if (summary.xirr == null) context.l10n.xirrUnavailable,
-          ].join(' '),
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: AppColors.heroMuted),
-        ),
-      ],
-    ),
-  );
-
-  Widget _summaryMetric(String label, String value) => Container(
-    padding: EdgeInsets.all(_isMobile ? 8 : 10),
-    decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: .14),
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: Theme.of(
-            context,
-          ).textTheme.labelSmall?.copyWith(color: AppColors.heroMuted),
-        ),
-        SizedBox(height: _isMobile ? 3 : 4),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Text(
-            value,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-
-  Widget _returnToggle(PortfolioSummary summary) {
-    final l10n = context.l10n;
-    final label = _showXirr ? 'XIRR' : l10n.absoluteReturn;
-    final percent = _showXirr ? summary.xirr : summary.totals.absoluteReturn;
-    final value = percent == null ? '—' : '${percent.toStringAsFixed(1)}%';
-    return Tooltip(
-      message: l10n.switchReturn,
-      child: Material(
-        color: Colors.white.withValues(alpha: .2),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(99),
-          side: BorderSide(color: Colors.white.withValues(alpha: .35)),
-        ),
-        child: InkWell(
-          key: const ValueKey('portfolio-return-toggle'),
-          borderRadius: BorderRadius.circular(99),
-          mouseCursor: SystemMouseCursors.click,
-          onTap: () => setState(() => _showXirr = !_showXirr),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  '$label $value',
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                const Icon(
-                  Icons.swap_horiz_rounded,
-                  color: Colors.white,
-                  size: 16,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  List<Widget> _advisorCard() {
-    final advisor = ref.watch(investorProfileProvider).value?.advisor;
-    return advisor == null ? const [] : [_AdvisorCard(advisor)];
-  }
-}
-
-class _AdvisorCard extends ConsumerWidget {
-  const _AdvisorCard(this.advisor);
-
-  final Advisor advisor;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final phone = advisor.phone;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          children: [
-            CircleAvatar(
-              radius: 24,
-              backgroundColor: AppColors.surfaceRaised,
-              foregroundColor: AppColors.blue,
-              child: Text(
-                advisor.initials,
-                style: const TextStyle(fontWeight: FontWeight.w800),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.yourAdvisor(advisor.name),
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    l10n.nextReview(formatFullDate(advisor.nextReviewOn)),
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ],
-              ),
-            ),
-            if (phone != null) ...[
-              const SizedBox(width: 8),
-              IconButton.filled(
-                key: const ValueKey('advisor-call'),
-                tooltip: l10n.callAdvisor,
-                style: IconButton.styleFrom(
-                  backgroundColor: AppColors.blue,
-                  foregroundColor: AppColors.onBlue,
-                  shape: const CircleBorder(),
-                ),
-                onPressed: () async {
-                  final opened = await ref.read(linkOpenerProvider)(
-                    'tel:${phone.replaceAll(RegExp(r'[^0-9+]'), '')}',
-                  );
-                  if (!opened && context.mounted) showMessage(context, phone);
-                },
-                icon: const Icon(Icons.call_outlined),
+              Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 14,
+                color: AppColors.secondaryText,
               ),
             ],
-            const SizedBox(width: 8),
-            IconButton.outlined(
-              key: const ValueKey('advisor-message'),
-              tooltip: l10n.messageAdvisor,
-              style: IconButton.styleFrom(
-                foregroundColor: AppColors.blue,
-                side: BorderSide(color: AppColors.blue),
-                shape: const CircleBorder(),
-              ),
-              onPressed: () => context.push(AppRoutes.advisorChat),
-              icon: const Icon(Icons.chat_bubble_outline_rounded),
-            ),
-          ],
+          ),
         ),
       ),
     );

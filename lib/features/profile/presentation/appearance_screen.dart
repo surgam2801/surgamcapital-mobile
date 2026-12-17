@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/theme_choice.dart';
+import '../../../core/widgets/app_haptics.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../../../l10n/l10n.dart';
 
@@ -22,6 +23,7 @@ class AppearanceScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.appearanceTitle)),
       body: AppAdaptiveBody(
+        contentMaxWidth: 720,
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -33,23 +35,30 @@ class AppearanceScreen extends ConsumerWidget {
                   for (final (index, MapEntry(key: choice, value: (name, note)))
                       in options.entries.indexed) ...[
                     if (index > 0) const Divider(height: 1, indent: 16),
-                    ListTile(
-                      key: ValueKey('theme-${choice.name}'),
-                      onTap: () =>
-                          ref.read(themeProvider.notifier).select(choice),
-                      leading: _Swatch(choice.palette),
-                      title: Text(
-                        name,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      subtitle: Text(note),
-                      trailing: Icon(
-                        choice == selected
-                            ? Icons.radio_button_checked
-                            : Icons.radio_button_unchecked,
-                        color: choice == selected
-                            ? AppColors.blue
-                            : AppColors.secondaryText,
+                    _RadioRow(
+                      selected: choice == selected,
+                      child: ListTile(
+                        key: ValueKey('theme-${choice.name}'),
+                        onTap: () {
+                          if (choice != selected) AppHaptics.select();
+                          ref.read(themeProvider.notifier).select(choice);
+                        },
+                        leading: _Swatch(choice.palette),
+                        title: Text(
+                          name,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        subtitle: Text(note),
+                        trailing: ExcludeSemantics(
+                          child: Icon(
+                            choice == selected
+                                ? Icons.radio_button_checked
+                                : Icons.radio_button_unchecked,
+                            color: choice == selected
+                                ? AppColors.blue
+                                : AppColors.secondaryText,
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -86,6 +95,24 @@ class _Swatch extends StatelessWidget {
           colors: [palette.blue, palette.heroGradient.last],
         ),
       ),
+    ),
+  );
+}
+
+/// Announces a list row as one choice in a single-choice group.
+class _RadioRow extends StatelessWidget {
+  const _RadioRow({required this.selected, required this.child});
+
+  final bool selected;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Semantics(
+      inMutuallyExclusiveGroup: true,
+      checked: selected,
+      selected: selected,
+      child: child,
     ),
   );
 }

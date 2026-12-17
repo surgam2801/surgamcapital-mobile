@@ -142,6 +142,27 @@ class MutualFundScheme {
         : _titleCase(risk);
   }
 
+  /// SEBI riskometer wording ("Moderately high"), or null when unknown.
+  String? get sebiRiskLabel => sebiRiskLabelFor(riskometer);
+
+  /// Maps a riskometer code such as `MODERATELY_HIGH` or `Low to Moderate`
+  /// to SEBI wording, or null when it is missing or not recognised.
+  static String? sebiRiskLabelFor(String? riskometer) {
+    final key = (riskometer ?? '')
+        .toUpperCase()
+        .replaceAll(RegExp(r'[_\-\s]+'), ' ')
+        .trim();
+    return switch (key) {
+      'LOW' => 'Low',
+      'LOW TO MODERATE' || 'MODERATELY LOW' => 'Low to moderate',
+      'MODERATE' => 'Moderate',
+      'MODERATELY HIGH' => 'Moderately high',
+      'HIGH' => 'High',
+      'VERY HIGH' => 'Very high',
+      _ => null,
+    };
+  }
+
   /// Available return for [period] ("1Y", "3Y", ...) in percent, else null.
   double? returnFor(String period) {
     for (final metric in performance) {

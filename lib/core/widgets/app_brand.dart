@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_tokens.dart';
 
 class AppBrand extends StatelessWidget {
   const AppBrand({super.key, this.compact = false});
@@ -34,7 +35,7 @@ class AppBrand extends StatelessWidget {
               ? DecoratedBox(
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.all(6),

@@ -3,8 +3,8 @@ import 'package:flutter/foundation.dart';
 
 import '../../features/authentication/data/token_storage.dart';
 
-/// Backend origin, set with --dart-define=API_BASE_URL=...
-/// Use http://10.0.2.2:3000 from the Android emulator.
+/// Backend origin: the shared surgamcapital-api server (REST /api/v1), default port 3000.
+/// Set with --dart-define=API_BASE_URL=...
 const apiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
   defaultValue: 'http://localhost:3000',

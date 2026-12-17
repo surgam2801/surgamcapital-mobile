@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_buttons.dart';
@@ -46,6 +47,13 @@ Future<bool> ensureKycComplete(BuildContext context, WidgetRef ref) async {
   final (title, description) = kycStatusText(application.status);
   await showModalBottomSheet<void>(
     context: context,
+    useSafeArea: true,
+    sheetAnimationStyle: const AnimationStyle(
+      duration: AppMotion.sheetIn,
+      reverseDuration: AppMotion.sheetOut,
+      curve: AppMotion.easeOut,
+      reverseCurve: AppMotion.exit,
+    ),
     builder: (sheetContext) => Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
       child: Column(
@@ -89,6 +97,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   OnboardingApplication? _application;
   bool _consent = false;
   bool _loading = false;
+  bool _hideAadhaar = true;
 
   /// Step the investor switched to; null follows the application status.
   int? _viewStep;
@@ -97,7 +106,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   @override
   void initState() {
     super.initState();
-    _run(() => ref.read(kycApplicationProvider.future));
+    _run(
+      () => ref.read(kycApplicationProvider.future),
+      fallback: "We couldn't load your KYC status. Please try again.",
+    );
   }
 
   @override
@@ -110,7 +122,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   /// Runs one KYC call with a shared loading and error state, and refreshes
   /// the shared KYC status for other screens.
-  Future<void> _run(Future<OnboardingApplication> Function() call) async {
+  Future<void> _run(
+    Future<OnboardingApplication> Function() call, {
+    required String fallback,
+  }) async {
     setState(() {
       _loading = true;
       _error = null;
@@ -126,7 +141,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     } on AppException catch (error) {
       if (mounted) setState(() => _error = error.message);
     } catch (_) {
-      if (mounted) setState(() => _error = 'Something went wrong. Try again.');
+      if (mounted) setState(() => _error = fallback);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -146,6 +161,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             pan: _pan.text.trim(),
             aadhaarNumber: Validators.digitsOnly(_aadhaar.text),
           ),
+      fallback: "We couldn't check your PAN and Aadhaar. Please try again.",
     );
   }
 
@@ -155,6 +171,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       () => ref
           .read(onboardingRepositoryProvider)
           .verifyKycOtp(application: _application!, otp: _otp.text),
+      fallback: "We couldn't verify the OTP. Please try again.",
     );
   }
 
@@ -165,15 +182,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       () => ref
           .read(onboardingRepositoryProvider)
           .uploadSelfie(application: _application!, photo: photo),
+      fallback: "We couldn't upload your selfie. Please try again.",
     );
   }
 
   void _submit() => _run(
     () => ref.read(onboardingRepositoryProvider).submitKyc(_application!),
+    fallback: "We couldn't submit your KYC. Please try again.",
   );
 
-  void _refreshStatus() =>
-      _run(() => ref.read(onboardingRepositoryProvider).startOrResume());
+  void _refreshStatus() => _run(
+    () => ref.read(onboardingRepositoryProvider).startOrResume(),
+    fallback: "We couldn't refresh your KYC status. Please try again.",
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -372,13 +393,27 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         key: const ValueKey('kyc-aadhaar'),
         controller: _aadhaar,
         keyboardType: TextInputType.number,
+        obscureText: _hideAadhaar,
+        enableSuggestions: false,
+        autocorrect: false,
         inputFormatters: [
           FilteringTextInputFormatter.digitsOnly,
           LengthLimitingTextInputFormatter(12),
         ],
-        decoration: const InputDecoration(
+        decoration: InputDecoration(
           labelText: 'Aadhaar number',
           hintText: '12-digit Aadhaar number',
+          suffixIcon: IconButton(
+            tooltip: _hideAadhaar
+                ? 'Show Aadhaar number'
+                : 'Hide Aadhaar number',
+            onPressed: () => setState(() => _hideAadhaar = !_hideAadhaar),
+            icon: Icon(
+              _hideAadhaar
+                  ? Icons.visibility_outlined
+                  : Icons.visibility_off_outlined,
+            ),
+          ),
         ),
         validator: Validators.aadhaar,
       ),
@@ -412,6 +447,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         key: const ValueKey('kyc-otp'),
         controller: _otp,
         keyboardType: TextInputType.number,
+        autofillHints: const [AutofillHints.oneTimeCode],
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
         maxLength: 6,
         decoration: const InputDecoration(
           labelText: 'Six-digit OTP',

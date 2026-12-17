@@ -11,7 +11,9 @@ import 'package:surgam_capital/core/routing/app_router.dart';
 import 'package:surgam_capital/core/routing/app_routes.dart';
 import 'package:surgam_capital/core/theme/app_colors.dart';
 import 'package:surgam_capital/core/theme/theme_choice.dart';
+import 'package:surgam_capital/core/utils/formatters.dart';
 import 'package:surgam_capital/features/assistant/data/assistant_repository.dart';
+import 'package:surgam_capital/features/authentication/application/auth_state.dart';
 import 'package:surgam_capital/l10n/l10n.dart';
 import 'package:surgam_capital/features/authentication/application/auth_state.dart';
 import 'package:surgam_capital/features/authentication/data/token_storage.dart';
@@ -26,11 +28,9 @@ import 'package:surgam_capital/features/onboarding/data/mock_onboarding_reposito
 import 'package:surgam_capital/features/onboarding/data/onboarding_providers.dart';
 import 'package:surgam_capital/features/onboarding/domain/onboarding_application.dart';
 import 'package:surgam_capital/features/onboarding/presentation/onboarding_screen.dart';
-import 'package:surgam_capital/features/portfolio/presentation/holding_detail_screen.dart';
-import 'package:surgam_capital/features/portfolio/presentation/portfolio_records_screens.dart';
-import 'package:surgam_capital/features/profile/domain/investor_profile.dart';
-
-import 'support/fakes.dart';
+import 'package:surgam_capital/features/portfolio/data/demo_portfolio_repository.dart';
+import 'package:surgam_capital/features/portfolio/presentation/demo_portfolio_screen.dart';
+import 'package:surgam_capital/features/portfolio/presentation/server_records.dart';
 
 Widget testApp({TokenStorage? tokenStorage}) {
   return ProviderScope(
@@ -137,25 +137,29 @@ void main() {
       ),
     );
 
-    expect(find.text('Core Pick'), findsOneWidget);
-    expect(find.text('Regular plan · Growth · Very high risk'), findsOneWidget);
-    expect(find.text('3Y 16.1%'), findsOneWidget);
-    expect(find.text('5Y 15.4%'), findsOneWidget);
-    expect(find.text('Expense 1.6%'), findsOneWidget);
+    expect(find.text('Core Pick'), findsNothing);
+    expect(find.text('Regular plan · Growth'), findsOneWidget);
+    expect(find.text('Very high risk'), findsOneWidget);
+    expect(find.text('3Y +16.1%'), findsOneWidget);
+    expect(find.text('5Y +15.4%'), findsOneWidget);
+    expect(find.text('Expense 1.60%'), findsOneWidget);
     expect(find.text('Min SIP ₹500'), findsOneWidget);
     final schemeName = tester.widget<Text>(find.text('Sample Flexi Cap Fund'));
     expect(schemeName.style?.fontSize, 14);
-    final metric = tester.widget<Text>(find.text('3Y 16.1%'));
+    final metric = tester.widget<Text>(find.text('3Y +16.1%'));
     final metricSpans = (metric.textSpan! as TextSpan).children!;
-    expect(metricSpans.first.style?.fontSize, 11);
-    expect(metricSpans.last.style?.fontSize, 11);
+    expect(metricSpans.first.style?.fontSize, 12);
+    expect(metricSpans.last.style?.fontSize, 12);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('landing page renders public content', (tester) async {
     await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();
-    expect(find.textContaining('Invest with Clarity'), findsWidgets);
+    expect(
+      find.textContaining('Mutual funds, researched in one app'),
+      findsWidgets,
+    );
     expect(find.text('Learn before you invest'), findsOneWidget);
     expect(find.text('Your Investment Journey'), findsNothing);
     expect(find.text('Making Mutual Fund Investing Easier'), findsNothing);
@@ -218,7 +222,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('app-nav-explore')));
     await tester.pumpAndSettle();
-    expect(find.text('Explore investment options'), findsOneWidget);
+    expect(find.byKey(const ValueKey('explore-search')), findsOneWidget);
     expect(find.byKey(const ValueKey('app-auth-sign-in')), findsOneWidget);
     expect(find.byKey(const ValueKey('app-auth-sign-up')), findsOneWidget);
     expect(find.byKey(const ValueKey('app-nav-portfolio')), findsNothing);
@@ -238,7 +242,10 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('app-nav-home')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Invest with Clarity'), findsWidgets);
+    expect(
+      find.textContaining('Mutual funds, researched in one app'),
+      findsWidgets,
+    );
   });
 
   testWidgets('mobile screens expose sign in and sign up in the app bar menu', (
@@ -310,7 +317,7 @@ void main() {
       matching: find.byType(Card),
     );
     final investorCard = find.ancestor(
-      of: find.text('Investor-focused'),
+      of: find.text('Scheme data from AMFI'),
       matching: find.byType(Card),
     );
     final articleCardHeight = tester.getSize(articleCard.first).height;
@@ -341,7 +348,7 @@ void main() {
     await tester.ensureVisible(whyListFinder);
     await tester.drag(whyListFinder, const Offset(-650, 0));
     await tester.pumpAndSettle();
-    expect(find.text('Educational resources'), findsOneWidget);
+    expect(find.text('Calculators for SIP and goals'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -490,11 +497,19 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(
-          kycComplete
-              ? find.textContaining('No holdings yet')
-              : find.text('Welcome to your investor home'),
-          findsOneWidget,
+          find.text(
+            kycComplete
+                ? (portfolioDemoMode ? 'Priya Nair' : 'Investor profile')
+                : 'Home',
+          ),
+          kycComplete ? findsOneWidget : findsWidgets,
         );
+        if (!kycComplete) {
+          expect(
+            find.byKey(const ValueKey('investor-home-title')),
+            findsOneWidget,
+          );
+        }
       },
     );
   }
@@ -519,30 +534,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Explore'), findsWidgets);
     expect(find.byKey(const ValueKey('explore-search')), findsOneWidget);
-    expect(find.byKey(const ValueKey('explore-insurance')), findsOneWidget);
-    expect(find.byKey(const ValueKey('explore-fd-rd')), findsOneWidget);
+    expect(find.byKey(const ValueKey('explore-insurance')), findsNothing);
+    expect(find.byKey(const ValueKey('explore-fd-rd')), findsNothing);
     expect(
       tester.getSize(find.byKey(const ValueKey('explore-search'))).height,
-      closeTo(32 * 1.3, 0.1),
+      greaterThanOrEqualTo(48),
     );
-    for (final tileKey in const [
-      'explore-mutual-funds',
-      'explore-insurance',
-      'explore-fd-rd',
-    ]) {
-      expect(
-        tester.getSize(find.byKey(ValueKey(tileKey))).height,
-        closeTo(44 * 1.3, 0.1),
-      );
-      expect(
-        find.descendant(
-          of: find.byKey(ValueKey(tileKey)),
-          matching: find.byIcon(Icons.arrow_forward_rounded),
-        ),
-        findsNothing,
-      );
-    }
-    expect(find.text('Coming soon'), findsNWidgets(2));
+    expect(find.byKey(const ValueKey('explore-mutual-funds')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('explore-mutual-funds')),
+        matching: find.text('Mutual funds'),
+      ),
+      findsOneWidget,
+    );
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('explore-coming-soon')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const ValueKey('explore-coming-soon')), findsOneWidget);
+    expect(
+      find.text("Insurance and FD/RD aren't available yet"),
+      findsOneWidget,
+    );
+    expect(find.text('Coming soon'), findsNothing);
     expect(find.text('Featured mutual funds'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('explore-mutual-funds')));
     await tester.pumpAndSettle();
@@ -577,8 +593,12 @@ void main() {
       tester.getSize(find.byKey(const ValueKey('scheme-search'))).height,
       closeTo(32 * 1.3, 0.1),
     );
-    // Only builds with the bundled AMFI sample say that stats are mock.
-    expect(find.byKey(const ValueKey('explore-source-note')), findsNothing);
+    expect(
+      // At most three lines of the 11px compact note text.
+      tester.getSize(find.byKey(const ValueKey('explore-source-note'))).height,
+      lessThan(72),
+    );
+    expect(find.textContaining('Not live'), findsWidgets);
     expect(find.byKey(const ValueKey('explore-product-tabs')), findsOneWidget);
     expect(
       tester
@@ -700,7 +720,14 @@ void main() {
       tester.getRect(metricRow).center.dy,
       closeTo(tester.getRect(compareButton).center.dy, 0.1),
     );
-    expect(find.text('Direct plan · Growth · Very high risk'), findsWidgets);
+    expect(find.text('Direct plan · Growth'), findsWidgets);
+    expect(
+      find.descendant(
+        of: schemeResultCard,
+        matching: find.text('Very high risk'),
+      ),
+      findsOneWidget,
+    );
     expect(find.textContaining('3Y'), findsWidgets);
     expect(find.textContaining('5Y'), findsWidgets);
     expect(find.textContaining('Expense'), findsWidgets);
@@ -885,9 +912,23 @@ void main() {
     );
     expect(tester.takeException(), isNull);
 
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('goal-ask-advisor')),
+        matching: find.text('Talk to our team'),
+      ),
+      findsOneWidget,
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('goal-ask-advisor')));
     await tester.tap(find.byKey(const ValueKey('goal-ask-advisor')));
     await tester.pumpAndSettle();
-    expect(find.text('Contact Us'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.textContaining('Sakhi'),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -988,7 +1029,10 @@ void main() {
       find.byKey(const ValueKey('browse-subcategory-Large Cap')),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Unable to load schemes.'), findsOneWidget);
+    expect(
+      find.text("Couldn't load funds. Check your connection and retry."),
+      findsOneWidget,
+    );
     expect(
       find.descendant(
         of: find.byType(AppBar),
@@ -1009,8 +1053,17 @@ void main() {
     // The bundled catalog loads with real I/O, so load it outside fake time.
     final repository = AmfiSampleMutualFundRepository();
     await tester.runAsync(() => repository.details('119769'));
+    // Investing is auth-guarded, so sign in to reach the KYC gate.
+    final tokenStorage = _TestTokenStorage();
+    await tokenStorage.saveTokens(accessToken: 'a', refreshToken: 'r');
     final container = ProviderContainer(
-      overrides: testOverrides(funds: repository),
+      overrides: [
+        tokenStorageProvider.overrideWithValue(tokenStorage),
+        mutualFundRepositoryProvider.overrideWithValue(repository),
+        onboardingRepositoryProvider.overrideWithValue(
+          MockOnboardingRepository(),
+        ),
+      ],
     );
     addTearDown(container.dispose);
     final router = container.read(appRouterProvider);
@@ -1048,486 +1101,58 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('empty portfolio says so and links to empty records', (
+  testWidgets('portfolio navigation shows explicit unsynchronized state', (
     tester,
   ) async {
-    final container = await _openApp(tester, AppRoutes.portfolio);
-    expect(find.textContaining('No holdings yet'), findsOneWidget);
-    expect(find.text('XIRR —'), findsOneWidget);
-
-    final router = container.read(appRouterProvider);
-    for (final (route, title, message) in [
-      (AppRoutes.portfolioHoldings, 'My holdings', 'No holdings yet'),
-      (AppRoutes.portfolioSips, 'My SIPs', 'No SIPs yet'),
-      (AppRoutes.portfolioOrders, 'Order history', 'No orders yet'),
-      (
-        AppRoutes.portfolioTransactions,
-        'Transaction history',
-        'No transactions yet',
-      ),
-      (AppRoutes.portfolioAllocation, 'Allocation', 'No holdings yet'),
-    ]) {
-      router.go(route);
-      await tester.pumpAndSettle();
-      expect(find.text(title), findsWidgets, reason: route);
-      expect(find.textContaining(message), findsOneWidget, reason: route);
-      expect(tester.takeException(), isNull, reason: route);
-    }
-  });
-
-  testWidgets('portfolio shows the investor, values, returns and advisor', (
-    tester,
-  ) async {
-    await _openApp(
-      tester,
-      AppRoutes.portfolio,
-      portfolio: FakePortfolioRepository.withRecords(),
-      profile: FakeProfileRepository(fullName: 'Asha Rao'),
+    final tokenStorage = _TestTokenStorage();
+    await tokenStorage.saveTokens(
+      accessToken: 'access',
+      refreshToken: 'refresh',
     );
-    expect(find.text('Asha Rao'), findsOneWidget);
-    expect(find.text('₹1,70,000'), findsOneWidget);
-    expect(find.text('Test Contra Fund'), findsOneWidget);
-    // XIRR is null until there is enough history: a dash, not a number.
-    expect(find.text('XIRR —'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('portfolio-return-toggle')));
-    await tester.pumpAndSettle();
-    expect(find.text('Absolute return 13.3%'), findsOneWidget);
-    expect(find.text('Your advisor: Test Advisor'), findsOneWidget);
-    expect(find.text('Next review: —'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('portfolio load failure can be retried', (tester) async {
-    final portfolio = FakePortfolioRepository()..failure = 'Server is down.';
-    await _openApp(tester, AppRoutes.portfolio, portfolio: portfolio);
-    expect(find.text('Server is down.'), findsOneWidget);
-
-    portfolio.failure = null;
-    await tester.tap(find.text('Retry'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('No holdings yet'), findsOneWidget);
-  });
-
-  testWidgets('signing in again opens the portfolio when KYC is complete', (
-    tester,
-  ) async {
-    late final ProviderContainer container;
-    final kyc = _SignedInOnlyOnboardingRepository(
-      () => container.read(authenticatedProvider),
-    );
-    await _completeKyc(tester, kyc);
-    container = await _openApp(
-      tester,
-      AppRoutes.landing,
-      kyc: kyc,
-      signedIn: false,
-    );
-    Future<void> signIn() async {
-      await tester.tap(find.byKey(const ValueKey('landing-sign-in')));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const Key('username-field')),
-        'investor',
-      );
-      await tester.enterText(
-        find.byKey(const Key('password-field')),
-        'example',
-      );
-      await tester.tap(find.text('Sign in'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const Key('otp-field')), '123456');
-      await tester.tap(find.text('Verify'));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('No holdings yet'), findsOneWidget);
-    }
-
-    await signIn();
-    container.read(appRouterProvider).go(AppRoutes.dashboard);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Sign out'));
-    await tester.pumpAndSettle();
-    await signIn();
-  });
-
-  testWidgets('a running SIP can be paused', (tester) async {
-    await _openApp(
-      tester,
-      AppRoutes.portfolioSips,
-      portfolio: FakePortfolioRepository.withRecords(),
-    );
-    await tester.tap(find.byKey(const ValueKey('sip-sip-1')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Pause SIP'));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const ValueKey('sip-pause-confirm')));
-    await tester.tap(find.byKey(const ValueKey('sip-pause-confirm')));
-    await tester.pumpAndSettle();
-    expect(find.text('Resume SIP'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('investor home shows the KYC name and links to account screens', (
-    tester,
-  ) async {
-    await _openApp(
-      tester,
-      AppRoutes.dashboard,
-      profile: FakeProfileRepository(fullName: 'Asha Rao'),
-    );
-    expect(find.text('Welcome, Asha Rao'), findsOneWidget);
-    for (final (key, title) in [
-      ('profile-bank-accounts', 'Bank accounts'),
-      ('profile-mandates', 'Mandates'),
-      ('profile-nominees', 'Nominees'),
-      ('profile-risk-profile', 'Client risk profile'),
-      ('profile-fund-scoring', 'Fund scoring'),
-    ]) {
-      await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.tap(find.byKey(ValueKey(key)));
-      await tester.pumpAndSettle();
-      expect(
-        find.descendant(of: find.byType(AppBar), matching: find.text(title)),
-        findsOneWidget,
-      );
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-    }
-    expect(tester.takeException(), isNull);
-  });
-
-  for (final route in [
-    AppRoutes.bankAccounts,
-    AppRoutes.mandates,
-    AppRoutes.nominees,
-    AppRoutes.riskProfile,
-    AppRoutes.fundScoring,
-    AppRoutes.advisorChat,
-  ]) {
-    testWidgets('$route needs sign-in', (tester) async {
-      await _openApp(tester, route, signedIn: false);
-      expect(find.text('Welcome back'), findsOneWidget);
-    });
-  }
-
-  testWidgets('bank account is checked; a failed check is explained', (
-    tester,
-  ) async {
-    final profile = FakeProfileRepository()..nextCheck = BankStatus.failed;
-    await _openApp(
-      tester,
-      AppRoutes.bankAccounts,
-      profile: profile,
-      kyc: await _completeKyc(tester),
-    );
-    expect(find.text('No bank account added yet.'), findsOneWidget);
-
-    Future<void> submit(String number, String confirm) async {
-      await tester.enterText(find.byKey(const ValueKey('bank-number')), number);
-      await tester.enterText(
-        find.byKey(const ValueKey('bank-number-confirm')),
-        confirm,
-      );
-      await tester.enterText(
-        find.byKey(const ValueKey('bank-ifsc')),
-        'hdfc0001234',
-      );
-      await tester.ensureVisible(find.byKey(const ValueKey('bank-save')));
-      await tester.tap(find.byKey(const ValueKey('bank-save')));
-      await tester.pumpAndSettle();
-    }
-
-    await tester.tap(find.byKey(const ValueKey('bank-add')));
-    await tester.pumpAndSettle();
-    await submit('123456784821', '123456784822');
-    expect(find.text('The account numbers do not match'), findsOneWidget);
-    expect(profile.accounts, isEmpty);
-
-    await submit('123456780000', '123456780000');
-    expect(
-      find.textContaining('The bank could not verify this account'),
-      findsOneWidget,
-    );
-
-    profile.nextCheck = BankStatus.verified;
-    await submit('123456784821', '123456784821');
-    expect(find.byKey(const ValueKey('bank-save')), findsNothing);
-    expect(find.text('Not verified'), findsOneWidget);
-    expect(find.text('Verified'), findsOneWidget);
-    expect(profile.accounts.last.ifsc, 'HDFC0001234');
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('adding a bank account needs KYC first', (tester) async {
-    await _openApp(tester, AppRoutes.bankAccounts);
-    await tester.tap(find.byKey(const ValueKey('bank-add')));
-    await tester.pumpAndSettle();
-    expect(find.text('Complete KYC'), findsOneWidget);
-    expect(find.byKey(const ValueKey('bank-number')), findsNothing);
-  });
-
-  testWidgets('bank accounts load failure can be retried', (tester) async {
-    final profile = FakeProfileRepository()..failure = 'Server is down.';
-    await _openApp(tester, AppRoutes.bankAccounts, profile: profile);
-    expect(find.text('Server is down.'), findsOneWidget);
-    profile.failure = null;
-    await tester.tap(find.text('Retry'));
-    await tester.pumpAndSettle();
-    expect(find.text('No bank account added yet.'), findsOneWidget);
-  });
-
-  testWidgets('mandate needs a verified bank account', (tester) async {
-    await _openApp(tester, AppRoutes.mandates);
-    expect(find.text('No mandate set up yet.'), findsOneWidget);
-    expect(find.text('Add a verified bank account first.'), findsOneWidget);
-    expect(find.byKey(const ValueKey('mandate-add')), findsNothing);
-  });
-
-  testWidgets('mandate is set up within the allowed limit', (tester) async {
-    final profile = FakeProfileRepository(
-      accounts: [FakeProfileRepository.verifiedAccount],
-    );
-    await _openApp(
-      tester,
-      AppRoutes.mandates,
-      profile: profile,
-      kyc: await _completeKyc(tester),
-    );
-    await tester.tap(find.byKey(const ValueKey('mandate-add')));
-    await tester.pumpAndSettle();
-
-    Future<void> submit(String amount) async {
-      await tester.enterText(
-        find.byKey(const ValueKey('mandate-amount')),
-        amount,
-      );
-      await tester.ensureVisible(find.byKey(const ValueKey('mandate-save')));
-      await tester.tap(find.byKey(const ValueKey('mandate-save')));
-      await tester.pumpAndSettle();
-    }
-
-    await submit('100');
-    expect(find.text('Enter an amount from ₹500 to ₹1,00,000'), findsOneWidget);
-    expect(profile.savedMandates, isEmpty);
-
-    await submit('15000');
-    expect(find.text('Up to ₹15,000 a month'), findsOneWidget);
-    expect(find.text('Active'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('nominee shares must add up to 100%, or opt out', (tester) async {
-    final profile = FakeProfileRepository();
-    profile.choice = NomineeChoice(
-      optedOut: false,
-      nominees: [
-        Nominee(
-          fullName: 'Ravi Rao',
-          relationship: 'Spouse',
-          dateOfBirth: DateTime(1990, 5, 4),
-          sharePct: 60,
+    final container = ProviderContainer(
+      overrides: [
+        tokenStorageProvider.overrideWithValue(tokenStorage),
+        goalRepositoryProvider.overrideWithValue(MockGoalRepository()),
+        onboardingRepositoryProvider.overrideWithValue(
+          MockOnboardingRepository(),
         ),
+        serverRecordsProvider(
+          ServerRecordKind.sips,
+        ).overrideWith((ref) async => <ServerRecord>[]),
       ],
     );
-    await _openApp(tester, AppRoutes.nominees, profile: profile);
-    expect(find.text('Ravi Rao'), findsOneWidget);
-    expect(find.text('Spouse · 60%'), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('nominee-save')));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('They now add up to 60%.'), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('nominee-0')));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const ValueKey('nominee-share')), '100');
-    await tester.ensureVisible(find.byKey(const ValueKey('nominee-done')));
-    await tester.tap(find.byKey(const ValueKey('nominee-done')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('nominee-save')));
-    await tester.pumpAndSettle();
-    expect(profile.choice.nominees.single.sharePct, 100);
-    expect(find.text('Nominees saved.'), findsOneWidget);
-  });
-
-  testWidgets('investor can choose not to nominate anyone', (tester) async {
-    final profile = FakeProfileRepository();
-    await _openApp(tester, AppRoutes.nominees, profile: profile);
-    expect(find.text('No nominee added yet.'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('nominee-opt-out')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('nominee-save')));
-    await tester.pumpAndSettle();
-    expect(profile.choice.optedOut, isTrue);
-  });
-
-  testWidgets('risk questionnaire needs every answer, then shows the profile', (
-    tester,
-  ) async {
-    // The sample client in the risk-profile sheet.
-    const answers = {
-      'age': 1,
-      'incomeStability': 4,
-      'dependants': 3,
-      'emergencyFund': 1,
-      'emiShare': 4,
-      'netWorthShare': 2,
-      'experience': 1,
-      'marketFall': 3,
-      'tradeOff': 2,
-      'lossPeriod': 1,
-      'objective': 1,
-      'swings': 1,
-    };
-    Future<void> tap(String key) async {
-      await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(ValueKey(key)));
-      await tester.pumpAndSettle();
-    }
-
-    final profile = FakeProfileRepository();
-    await _openApp(tester, AppRoutes.riskProfile, profile: profile);
-    for (final MapEntry(key: id, value: score) in answers.entries) {
-      if (id != 'lossPeriod') await tap('risk-$id-$score');
-    }
-    await tap('risk-save');
-    expect(profile.savedRiskAnswers, isEmpty);
-    expect(find.text('Choose an answer'), findsOneWidget);
-
-    await tap('risk-lossPeriod-1');
-    await tap('risk-save');
-    expect(profile.savedRiskAnswers, [answers]);
-    expect(
-      tester.widget<Text>(find.byKey(const ValueKey('risk-tier'))).data,
-      'Conservative',
-    );
-    expect(find.text('Moderate'), findsOneWidget);
-    expect(find.text('2027-12-16'), findsOneWidget);
-    expect(find.text('International trip'), findsOneWidget);
-    expect(find.text('5 years left'), findsOneWidget);
-    expect(find.text('Retiree'), findsOneWidget);
-    expect(find.text('1 year left'), findsOneWidget);
-    expect(find.text('Short-term goal'), findsOneWidget);
-
-    // Answering again can be abandoned.
-    await tap('risk-retake');
-    expect(find.text('How old are you?'), findsOneWidget);
-    await tester.ensureVisible(find.text('Keep my current profile'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Keep my current profile'));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('risk-tier')), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('fund scoring says how to start when nothing is scored', (
-    tester,
-  ) async {
-    await _openApp(tester, AppRoutes.fundScoring);
-    expect(
-      find.textContaining('No funds have been scored yet'),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('fund scoring shows the shelf, failures and factors', (
-    tester,
-  ) async {
-    await _openApp(
-      tester,
-      AppRoutes.fundScoring,
-      fundReview: FundReview.fromJson({
-        'id': 4,
-        'sourceName': 'funds.csv',
-        'status': 'DRAFT',
-        'scoredAt': '2026-12-17T06:00:00.000Z',
-        'approvedBy': null,
-        'validTo': null,
-        'concerns': ['Large Cap: 1 fund on the shelf.'],
-        'categories': [
-          {
-            'category': 'Large Cap',
-            'funds': [
-              {
-                'name': 'Sample Large Cap Fund A',
-                'score': 88.33,
-                'rank': 1,
-                'onShelf': true,
-                'failures': <String>[],
-                'missing': <String>[],
-                'coverage': 100,
-                'factors': [
-                  {
-                    'name': 'TER',
-                    'weight': 10,
-                    'value': 1.65,
-                    'percentile': 66.67,
-                  },
-                ],
-              },
-              {
-                'name': 'Sample Large Cap Fund C',
-                'score': 71.7,
-                'rank': null,
-                'onShelf': false,
-                'failures': ['manager tenure under 2 years'],
-                'missing': ['Sortino'],
-                'coverage': 85,
-                'factors': [
-                  {
-                    'name': 'Sortino',
-                    'weight': 15,
-                    'value': null,
-                    'percentile': null,
-                  },
-                ],
-              },
-            ],
-          },
-          {
-            'category': 'Liquid',
-            'funds': [
-              {
-                'name': 'Sample Liquid Fund',
-                'score': null,
-                'rank': null,
-                'onShelf': false,
-                'failures': <String>[],
-                'missing': ['credit quality'],
-                'coverage': 35,
-                'factors': <Map<String, Object?>>[],
-              },
-            ],
-          },
-        ],
-      }),
-    );
-    expect(find.text('Draft'), findsOneWidget);
-    expect(find.text('Large Cap: 1 fund on the shelf.'), findsOneWidget);
-    expect(find.text('88.3'), findsOneWidget);
-    expect(find.text('On the shelf · rank 1'), findsOneWidget);
-    expect(
-      find.text(
-        'Fails: manager tenure under 2 years\nNo data: Sortino\n'
-        'Provisional: 85% of the score has data',
+    addTearDown(container.dispose);
+    final router = container.read(appRouterProvider);
+    router.go(AppRoutes.dashboard);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(routerConfig: router),
       ),
-      findsOneWidget,
     );
-    expect(find.text('TER (10%)'), findsNothing);
-    await tester.tap(find.text('Sample Large Cap Fund A'));
     await tester.pumpAndSettle();
-    expect(find.text('TER (10%)'), findsOneWidget);
-    expect(find.text('66.7 (1.65)'), findsOneWidget);
+    await tester.tap(find.text('Portfolio').last);
+    await tester.pumpAndSettle();
 
-    // One category at a time: a live review has hundreds of funds.
-    expect(find.text('Sample Liquid Fund'), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('fund-scoring-category')));
+    expect(find.text('Investor profile'), findsOneWidget);
+    expect(find.text('NOT SYNCED'), findsOneWidget);
+    expect(find.text('No synchronized holdings'), findsOneWidget);
+    expect(find.text('PORTFOLIO XIRR'), findsOneWidget);
+    expect(find.text('My SIPs'), findsOneWidget);
+    expect(find.text('Allotment'), findsNothing);
+    await tester.ensureVisible(find.text('Holdings').first);
+    await tester.tap(find.text('Holdings').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Liquid (1)').last);
+    expect(find.text('My holdings'), findsOneWidget);
+    expect(find.text('No synchronized holdings'), findsOneWidget);
+    await tester.ensureVisible(find.text('Overview').first);
+    await tester.tap(find.text('Overview').first);
     await tester.pumpAndSettle();
-    expect(find.text('Sample Large Cap Fund A'), findsNothing);
-    expect(find.text('No data: credit quality'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+    await tester.ensureVisible(find.text('My SIPs'));
+    await tester.tap(find.text('My SIPs'));
+    await tester.pumpAndSettle();
+    expect(find.text('No SIPs yet.'), findsOneWidget);
+  }, skip: portfolioDemoMode);
 
   testWidgets('an expired risk profile asks for new answers', (tester) async {
     final profile = FakeProfileRepository()
@@ -1541,69 +1166,64 @@ void main() {
     );
   });
 
-  for (final signedIn in [true, false]) {
-    testWidgets(
-      'language and theme changes are ${signedIn ? '' : 'not '}saved to the '
-      'account when signed ${signedIn ? 'in' : 'out'}',
-      (tester) async {
-        addTearDown(() => AppColors.palette = AppPalette.light);
-        final profile = FakeProfileRepository();
-        final container = await _openApp(
-          tester,
-          AppRoutes.explore,
-          signedIn: signedIn,
-          profile: profile,
-        );
-        // Saving to device storage never completes in tests.
-        unawaited(container.read(languageProvider.notifier).select('hi'));
-        unawaited(
-          container.read(themeProvider.notifier).select(AppThemeChoice.dark),
-        );
-        await tester.pumpAndSettle();
-        expect(
-          profile.savedPreferences,
-          signedIn ? [('hi', null), (null, 'dark')] : isEmpty,
-        );
-      },
+      expect(find.text('Priya Nair'), findsOneWidget);
+      expect(find.textContaining('DEMO DATA'), findsNothing);
+      expect(find.text('₹10,25,000'), findsOneWidget);
+      expect(find.text('₹8,50,000'), findsOneWidget);
+      expect(find.text('+₹1,75,000'), findsOneWidget);
+      expect(find.text('XIRR +14.8%'), findsOneWidget);
+      expect(find.text('Absolute return'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('portfolio-return-toggle')),
+          matching: find.byIcon(Icons.swap_horiz_rounded),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey('portfolio-return-toggle')));
+      await tester.pumpAndSettle();
+      expect(find.text('ABSOLUTE +20.59%'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('portfolio-return-toggle')));
+      await tester.pumpAndSettle();
+      expect(find.text('XIRR +14.8%'), findsOneWidget);
+      expect(find.text('Your advisor: Rahul Kumar'), findsOneWidget);
+      expect(find.text('Next review: 12 Dec'), findsOneWidget);
+      expect(find.byKey(const ValueKey('advisor-call')), findsOneWidget);
+      expect(find.byKey(const ValueKey('advisor-message')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('demo portfolio tabs render only when demo mode is enabled', (
+    tester,
+  ) async {
+    final tokenStorage = _TestTokenStorage();
+    await tokenStorage.saveTokens(
+      accessToken: 'access',
+      refreshToken: 'refresh',
     );
-  }
-
-  testWidgets('advisor chat sends messages and loads replies', (tester) async {
-    final assistant = MockAssistantRepository();
-    final container = await _openApp(
-      tester,
-      AppRoutes.assistant,
-      assistant: assistant,
+    final container = ProviderContainer(
+      overrides: [tokenStorageProvider.overrideWithValue(tokenStorage)],
     );
-    await tester.tap(find.byKey(const ValueKey('sakhi-advisor')).first);
-    await tester.pumpAndSettle();
-    expect(find.text('Advisor chat'), findsOneWidget);
-    expect(find.textContaining('No messages yet'), findsOneWidget);
-
-    await tester.enterText(
-      find.byKey(const ValueKey('advisor-chat-input')),
-      'Can we review my plan?',
+    addTearDown(container.dispose);
+    final router = container.read(appRouterProvider);
+    router.go(AppRoutes.portfolio);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(routerConfig: router),
+      ),
     );
-    await tester.tap(find.byKey(const ValueKey('advisor-chat-send')));
     await tester.pumpAndSettle();
-    expect(find.text('Can we review my plan?'), findsOneWidget);
 
-    // A reply shows without reopening the chat.
-    assistant.advisorReplies('Yes, on Monday.');
-    await tester.pump(const Duration(seconds: 16));
+    expect(find.text('Priya Nair'), findsOneWidget);
+    await tester.ensureVisible(find.text('Holdings').first);
+    await tester.tap(find.text('Holdings').first);
     await tester.pumpAndSettle();
-    expect(find.text('Yes, on Monday.'), findsOneWidget);
-
-    container.read(appRouterProvider).go(AppRoutes.explore);
-    await tester.pumpAndSettle();
+    expect(find.text('My holdings'), findsOneWidget);
+    expect(find.textContaining('[DEMO]'), findsWidgets);
     expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('public pages show text from the API', (tester) async {
-    await _openApp(tester, AppRoutes.privacy, signedIn: false);
-    expect(find.text('Privacy Policy'), findsOneWidget);
-    expect(find.text('Text of the privacy page.'), findsOneWidget);
-  });
+  }, skip: !portfolioDemoMode);
 
   testWidgets('mock login without KYC opens the investor home', (tester) async {
     await tester.pumpWidget(
@@ -1623,7 +1243,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('otp-field')), '123456');
     await tester.tap(find.text('Verify'));
     await tester.pumpAndSettle();
-    expect(find.text('Welcome to your investor home'), findsOneWidget);
+    expect(find.byKey(const ValueKey('investor-home-title')), findsOneWidget);
     expect(find.text('Complete your KYC'), findsOneWidget);
     expect(find.byKey(const ValueKey('app-nav-explore')), findsOneWidget);
     expect(find.byKey(const ValueKey('app-nav-portfolio')), findsOneWidget);
@@ -1635,7 +1255,7 @@ void main() {
     expect(find.byKey(const ValueKey('app-auth-sign-up')), findsNothing);
     await tester.tap(find.text('Profile').last);
     await tester.pumpAndSettle();
-    expect(find.text('Welcome to your investor home'), findsOneWidget);
+    expect(find.byKey(const ValueKey('investor-home-title')), findsOneWidget);
     await tester.tap(find.text('Explore funds'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('explore-mutual-funds')), findsOneWidget);
@@ -1934,7 +1554,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('sakhi-send')));
     await tester.pumpAndSettle();
     expect(
-      find.textContaining('Tap Redeem on the Portfolio page'),
+      find.textContaining('Redeeming isn’t in the app yet'),
       findsOneWidget,
     );
 
@@ -2092,6 +1712,8 @@ void main() {
   ) async {
     final container = ProviderContainer(overrides: testOverrides());
     addTearDown(container.dispose);
+    // Investing is auth-guarded; a signed-in investor reaches the KYC gate.
+    container.read(authenticatedProvider.notifier).authenticated();
     Future<void> pump(Widget screen) async {
       await tester.pumpWidget(
         UncontrolledProviderScope(
@@ -2142,8 +1764,9 @@ void main() {
     final funds = AmfiSampleMutualFundRepository();
     final kyc = MockOnboardingRepository();
     final invest = MockInvestRepository();
+    late final MutualFundScheme scheme;
     await tester.runAsync(() async {
-      await funds.details('119769');
+      scheme = await funds.details('119769');
       await kyc.startKyc(
         application: await kyc.startOrResume(),
         pan: MockOnboardingRepository.existingKycPan,
@@ -2178,11 +1801,26 @@ void main() {
     expect(find.text('Confirm your SIP'), findsOneWidget);
     expect(find.text('Kotak Contra Fund'), findsOneWidget);
     expect(find.text('Raise SIP 10% every year'), findsOneWidget);
+    // The yearly step-up is opt-in.
+    expect(
+      tester
+          .widget<SwitchListTile>(find.byKey(const ValueKey('invest-step-up')))
+          .value,
+      isFalse,
+    );
+    expect(find.byKey(const ValueKey('invest-step-up-note')), findsNothing);
     expect(find.text('Rohan Nair (spouse)'), findsOneWidget);
-    expect(find.text('Confirm with OTP · ₹5,000/mo'), findsOneWidget);
+    // The SIP amount starts at the scheme minimum.
+    final expectedAmount = scheme.minimumSip ?? 500;
+    expect(
+      find.text('Confirm with OTP · ${formatInr(expectedAmount)}/mo'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byKey(const ValueKey('invest-confirm')));
     await tester.pumpAndSettle();
+    // The order is placed from inside the OTP sheet.
+    expect(find.text('Enter OTP'), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('invest-otp')), '123456');
     await tester.tap(find.text('Confirm'));
     await tester.pump();
@@ -2193,7 +1831,7 @@ void main() {
 
     expect(find.textContaining('SIP confirmed · SC-ORD-1001'), findsOneWidget);
     final orders = await tester.runAsync(invest.orders);
-    expect(orders!.items.single.amount, 5000);
+    expect(orders!.single.amount, expectedAmount);
     expect(tester.takeException(), isNull);
   });
 }

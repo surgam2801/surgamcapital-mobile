@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -125,9 +126,10 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       if (!mounted) return;
       setState(() {
         _resending = false;
-        _error = error is AppException
-            ? error.message
-            : 'Unable to resend OTP.';
+        _error = friendlyError(
+          error,
+          "We couldn't resend the OTP. Please try again.",
+        );
       });
     }
   }
@@ -149,7 +151,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
           widget.signUp ? 'Verify your mobile number' : 'Verify your identity',
           style: Theme.of(
             context,
-          ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+          ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
         SizedBox(height: isMobile ? 6 : 8),
         Text(
@@ -163,11 +165,14 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
           key: const Key('otp-field'),
           controller: _otp,
           keyboardType: TextInputType.number,
+          autofillHints: const [AutofillHints.oneTimeCode],
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           maxLength: 6,
           textAlign: TextAlign.center,
           style: TextStyle(
-            letterSpacing: 10,
-            fontWeight: FontWeight.w800,
+            letterSpacing: 6,
+            fontWeight: FontWeight.w600,
+            fontFeatures: const [FontFeature.tabularFigures()],
             fontSize: isMobile ? 18 : 20,
           ),
           decoration: const InputDecoration(
@@ -199,8 +204,14 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
         ),
         Center(
           child: TextButton(
-            onPressed: () => context.go(AppRoutes.login),
-            child: const Text('Back to sign in'),
+            onPressed: widget.signUp
+                ? () => context.canPop()
+                      ? context.pop()
+                      : context.go(AppRoutes.registration)
+                : () => context.go(AppRoutes.login),
+            child: Text(
+              widget.signUp ? 'Change sign-up details' : 'Back to sign in',
+            ),
           ),
         ),
       ],

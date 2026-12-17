@@ -226,6 +226,7 @@ class _NomineeSheetState extends State<_NomineeSheet> {
   late final _guardian = TextEditingController(
     text: widget.nominee?.guardianName,
   );
+  final _pan = TextEditingController();
   late String? _relationship = widget.nominee?.relationship;
   late DateTime? _dateOfBirth = widget.nominee?.dateOfBirth;
 
@@ -236,6 +237,7 @@ class _NomineeSheetState extends State<_NomineeSheet> {
     _name.dispose();
     _share.dispose();
     _guardian.dispose();
+    _pan.dispose();
     super.dispose();
   }
 
@@ -262,6 +264,8 @@ class _NomineeSheetState extends State<_NomineeSheet> {
         dateOfBirth: _dateOfBirth!,
         sharePct: double.parse(_share.text),
         guardianName: _minor ? _guardian.text.trim() : null,
+        pan: _pan.text.isEmpty ? null : _pan.text.toUpperCase(),
+        panMasked: widget.nominee?.panMasked,
       ),
     );
   }
@@ -339,6 +343,31 @@ class _NomineeSheetState extends State<_NomineeSheet> {
                         : Text(formatDate(_dateOfBirth!)),
                   ),
                 ),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                key: const ValueKey('nominee-pan'),
+                controller: _pan,
+                textCapitalization: TextCapitalization.characters,
+                autocorrect: false,
+                enableSuggestions: false,
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]')),
+                  LengthLimitingTextInputFormatter(10),
+                ],
+                decoration: InputDecoration(
+                  labelText: l10n.nomineePan,
+                  helperText: widget.nominee?.panMasked == null
+                      ? null
+                      : l10n.nomineePanOnFile(widget.nominee!.panMasked!),
+                ),
+                validator: (value) =>
+                    (value ?? '').isEmpty ||
+                        RegExp(
+                          r'^[A-Z]{5}[0-9]{4}[A-Z]$',
+                        ).hasMatch(value!.toUpperCase())
+                    ? null
+                    : l10n.nomineePanError,
               ),
               if (_minor) ...[
                 const SizedBox(height: 12),

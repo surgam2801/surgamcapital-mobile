@@ -143,6 +143,8 @@ class Nominee {
     required this.dateOfBirth,
     required this.sharePct,
     this.guardianName,
+    this.pan,
+    this.panMasked,
   });
 
   factory Nominee.fromJson(Map<String, dynamic> json) => Nominee(
@@ -151,6 +153,7 @@ class Nominee {
     dateOfBirth: DateTime.parse(json['dateOfBirth'] as String),
     sharePct: (json['sharePct'] as num).toDouble(),
     guardianName: json['guardianName'] as String?,
+    panMasked: json['panMasked'] as String?,
   );
 
   final String fullName;
@@ -160,6 +163,12 @@ class Nominee {
 
   /// Needed while the nominee is under 18.
   final String? guardianName;
+
+  /// Only set when the investor types a PAN; the API never sends it back.
+  final String? pan;
+
+  /// What the API shows of a PAN already saved, such as "XXXXXX234F".
+  final String? panMasked;
 }
 
 /// Whether someone born on [dateOfBirth] is under 18 on [today].

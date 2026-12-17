@@ -79,7 +79,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,7 +88,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -2364,6 +2367,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your advisor needs to approve this profile before recommending funds. Each fund’s riskometer should be at or below your profile.'**
   String get riskApprovalNote;
+
+  /// No description provided for @aboutYou.
+  ///
+  /// In en, this message translates to:
+  /// **'About you'**
+  String get aboutYou;
+
+  /// No description provided for @aboutYouLinkNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Occupation, income and address for your investment account'**
+  String get aboutYouLinkNote;
+
+  /// No description provided for @aboutYouIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Fund houses and the exchange need these details to open your investment account. They stay private.'**
+  String get aboutYouIntro;
+
+  /// No description provided for @occupationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Occupation'**
+  String get occupationLabel;
+
+  /// No description provided for @yearlyIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly income'**
+  String get yearlyIncome;
+
+  /// No description provided for @sourceOfWealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Source of wealth'**
+  String get sourceOfWealth;
+
+  /// No description provided for @pepQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you, or a close relative, politically exposed?'**
+  String get pepQuestion;
+
+  /// No description provided for @birthPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Place of birth'**
+  String get birthPlace;
+
+  /// No description provided for @addressLine1.
+  ///
+  /// In en, this message translates to:
+  /// **'Address line 1'**
+  String get addressLine1;
+
+  /// No description provided for @addressLine2.
+  ///
+  /// In en, this message translates to:
+  /// **'Address line 2 (optional)'**
+  String get addressLine2;
+
+  /// No description provided for @addressLine3.
+  ///
+  /// In en, this message translates to:
+  /// **'Address line 3 (optional)'**
+  String get addressLine3;
+
+  /// No description provided for @cityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get cityLabel;
+
+  /// No description provided for @stateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get stateLabel;
+
+  /// No description provided for @pincodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN code'**
+  String get pincodeLabel;
+
+  /// No description provided for @ckycOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'CKYC number (optional)'**
+  String get ckycOptional;
+
+  /// No description provided for @bornInIndiaDeclaration.
+  ///
+  /// In en, this message translates to:
+  /// **'I was born in India'**
+  String get bornInIndiaDeclaration;
+
+  /// No description provided for @taxIndiaDeclaration.
+  ///
+  /// In en, this message translates to:
+  /// **'I pay tax only in India'**
+  String get taxIndiaDeclaration;
+
+  /// No description provided for @fatcaDeclaration.
+  ///
+  /// In en, this message translates to:
+  /// **'I confirm these details are correct'**
+  String get fatcaDeclaration;
+
+  /// No description provided for @aboutYouSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details are saved.'**
+  String get aboutYouSaved;
+
+  /// No description provided for @chooseAnOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an option'**
+  String get chooseAnOption;
+
+  /// No description provided for @addressError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your address (letters and numbers only, up to 40 characters).'**
+  String get addressError;
+
+  /// No description provided for @pincodeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid 6-digit PIN code.'**
+  String get pincodeError;
+
+  /// No description provided for @ckycError.
+  ///
+  /// In en, this message translates to:
+  /// **'A CKYC number has 14 digits.'**
+  String get ckycError;
+
+  /// No description provided for @declarationNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Please tick this to continue.'**
+  String get declarationNeeded;
+
+  /// No description provided for @saveDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Save details'**
+  String get saveDetails;
+
+  /// No description provided for @nomineePan.
+  ///
+  /// In en, this message translates to:
+  /// **'Nominee\'s PAN (optional)'**
+  String get nomineePan;
+
+  /// No description provided for @nomineePanError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid PAN, for example ABCDE1234F.'**
+  String get nomineePanError;
+
+  /// No description provided for @nomineePanOnFile.
+  ///
+  /// In en, this message translates to:
+  /// **'PAN on file: {pan}. Leave blank to keep it.'**
+  String nomineePanOnFile(String pan);
 }
 
 class _AppLocalizationsDelegate

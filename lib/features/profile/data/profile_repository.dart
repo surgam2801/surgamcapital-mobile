@@ -5,6 +5,7 @@ import '../../../core/network/api_data.dart';
 import '../../../core/utils/formatters.dart';
 import '../../authentication/application/auth_state.dart';
 import '../../authentication/data/authentication_providers.dart';
+import '../domain/exchange_profile.dart';
 import '../domain/investor_profile.dart';
 import '../domain/risk_profile.dart';
 
@@ -37,6 +38,15 @@ abstract interface class ProfileRepository {
 
   /// Replaces the saved nominees; an empty list opts out.
   Future<NomineeChoice> saveNominees(List<Nominee> nominees);
+
+  /// The choices for each About you question.
+  Future<ExchangeProfileOptions> exchangeProfileOptions();
+
+  /// Null until the investor has filled in the About you form.
+  Future<ExchangeProfile?> exchangeProfile();
+
+  /// Saves the About you answers. Needs completed KYC.
+  Future<ExchangeProfile> saveExchangeProfile(ExchangeProfile profile);
 
   /// Null until the questionnaire has been answered.
   Future<RiskProfile?> riskProfile();
@@ -85,6 +95,15 @@ final mandatesProvider = FutureProvider.autoDispose<List<Mandate>>(
 
 final nomineesProvider = FutureProvider.autoDispose<NomineeChoice>(
   (ref) => _repository(ref).nominees(),
+);
+
+final exchangeProfileOptionsProvider =
+    FutureProvider.autoDispose<ExchangeProfileOptions>(
+      (ref) => _repository(ref).exchangeProfileOptions(),
+    );
+
+final exchangeProfileProvider = FutureProvider.autoDispose<ExchangeProfile?>(
+  (ref) => _repository(ref).exchangeProfile(),
 );
 
 final riskProfileProvider = FutureProvider.autoDispose<RiskProfile?>(
@@ -187,6 +206,7 @@ class ApiProfileRepository implements ProfileRepository {
                     'dateOfBirth': formatDate(nominee.dateOfBirth),
                     'sharePct': nominee.sharePct,
                     'guardianName': ?nominee.guardianName,
+                    'pan': ?nominee.pan,
                   },
               ],
             },
@@ -194,6 +214,27 @@ class ApiProfileRepository implements ProfileRepository {
           fallback: _saveFailed,
         ),
       );
+
+  @override
+  Future<ExchangeProfileOptions> exchangeProfileOptions() async =>
+      ExchangeProfileOptions.fromJson(await _get('/exchange-profile/options'));
+
+  @override
+  Future<ExchangeProfile?> exchangeProfile() async {
+    final data = await _get<Map<String, dynamic>>('/exchange-profile');
+    final profile = data['profile'] as Map<String, dynamic>?;
+    return profile == null ? null : ExchangeProfile.fromJson(profile);
+  }
+
+  @override
+  Future<ExchangeProfile> saveExchangeProfile(ExchangeProfile profile) async {
+    final data = await apiData<Map<String, dynamic>>(
+      () =>
+          _dio.put<dynamic>('$_path/exchange-profile', data: profile.toJson()),
+      fallback: _saveFailed,
+    );
+    return ExchangeProfile.fromJson(data['profile'] as Map<String, dynamic>);
+  }
 
   @override
   Future<RiskProfile?> riskProfile() async {

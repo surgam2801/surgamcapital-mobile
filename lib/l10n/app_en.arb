@@ -656,5 +656,40 @@
       }
     }
   },
-  "riskApprovalNote": "Your advisor needs to approve this profile before recommending funds. Each fund’s riskometer should be at or below your profile."
+  "riskApprovalNote": "Your advisor needs to approve this profile before recommending funds. Each fund’s riskometer should be at or below your profile.",
+  "aboutYou": "About you",
+  "aboutYouLinkNote": "Occupation, income and address for your investment account",
+  "aboutYouIntro": "Fund houses and the exchange need these details to open your investment account. They stay private.",
+  "occupationLabel": "Occupation",
+  "yearlyIncome": "Yearly income",
+  "sourceOfWealth": "Source of wealth",
+  "pepQuestion": "Are you, or a close relative, politically exposed?",
+  "birthPlace": "Place of birth",
+  "addressLine1": "Address line 1",
+  "addressLine2": "Address line 2 (optional)",
+  "addressLine3": "Address line 3 (optional)",
+  "cityLabel": "City",
+  "stateLabel": "State",
+  "pincodeLabel": "PIN code",
+  "ckycOptional": "CKYC number (optional)",
+  "bornInIndiaDeclaration": "I was born in India",
+  "taxIndiaDeclaration": "I pay tax only in India",
+  "fatcaDeclaration": "I confirm these details are correct",
+  "aboutYouSaved": "Your details are saved.",
+  "chooseAnOption": "Choose an option",
+  "addressError": "Enter your address (letters and numbers only, up to 40 characters).",
+  "pincodeError": "Enter a valid 6-digit PIN code.",
+  "ckycError": "A CKYC number has 14 digits.",
+  "declarationNeeded": "Please tick this to continue.",
+  "saveDetails": "Save details",
+  "nomineePan": "Nominee's PAN (optional)",
+  "nomineePanError": "Enter a valid PAN, for example ABCDE1234F.",
+  "nomineePanOnFile": "PAN on file: {pan}. Leave blank to keep it.",
+  "@nomineePanOnFile": {
+    "placeholders": {
+      "pan": {
+        "type": "String"
+      }
+    }
+  }
 }

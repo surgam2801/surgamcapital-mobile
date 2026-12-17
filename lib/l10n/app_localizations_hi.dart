@@ -1260,4 +1260,93 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get riskApprovalNote =>
       'फ़ंड सुझाने से पहले आपके सलाहकार को इस प्रोफ़ाइल को मंज़ूरी देनी होगी। हर फ़ंड का रिस्कोमीटर आपकी प्रोफ़ाइल के बराबर या उससे कम होना चाहिए।';
+
+  @override
+  String get aboutYou => 'आपके बारे में';
+
+  @override
+  String get aboutYouLinkNote => 'आपके निवेश खाते के लिए व्यवसाय, आय और पता';
+
+  @override
+  String get aboutYouIntro =>
+      'निवेश खाता खोलने के लिए फंड हाउस और एक्सचेंज को ये जानकारियाँ चाहिए। ये निजी रहती हैं।';
+
+  @override
+  String get occupationLabel => 'व्यवसाय';
+
+  @override
+  String get yearlyIncome => 'वार्षिक आय';
+
+  @override
+  String get sourceOfWealth => 'संपत्ति का स्रोत';
+
+  @override
+  String get pepQuestion =>
+      'क्या आप या आपके करीबी रिश्तेदार राजनीतिक रूप से प्रभावशाली व्यक्ति हैं?';
+
+  @override
+  String get birthPlace => 'जन्म स्थान';
+
+  @override
+  String get addressLine1 => 'पता पंक्ति 1';
+
+  @override
+  String get addressLine2 => 'पता पंक्ति 2 (वैकल्पिक)';
+
+  @override
+  String get addressLine3 => 'पता पंक्ति 3 (वैकल्पिक)';
+
+  @override
+  String get cityLabel => 'शहर';
+
+  @override
+  String get stateLabel => 'राज्य';
+
+  @override
+  String get pincodeLabel => 'पिन कोड';
+
+  @override
+  String get ckycOptional => 'CKYC नंबर (वैकल्पिक)';
+
+  @override
+  String get bornInIndiaDeclaration => 'मेरा जन्म भारत में हुआ है';
+
+  @override
+  String get taxIndiaDeclaration => 'मैं केवल भारत में कर देता/देती हूँ';
+
+  @override
+  String get fatcaDeclaration =>
+      'मैं पुष्टि करता/करती हूँ कि ये जानकारियाँ सही हैं';
+
+  @override
+  String get aboutYouSaved => 'आपकी जानकारी सहेज ली गई।';
+
+  @override
+  String get chooseAnOption => 'एक विकल्प चुनें';
+
+  @override
+  String get addressError => 'अपना पता लिखें (केवल अक्षर और अंक, अधिकतम 40)।';
+
+  @override
+  String get pincodeError => 'सही 6 अंकों का पिन कोड लिखें।';
+
+  @override
+  String get ckycError => 'CKYC नंबर 14 अंकों का होता है।';
+
+  @override
+  String get declarationNeeded => 'आगे बढ़ने के लिए इसे चुनें।';
+
+  @override
+  String get saveDetails => 'जानकारी सहेजें';
+
+  @override
+  String get nomineePan => 'नामित व्यक्ति का PAN (वैकल्पिक)';
+
+  @override
+  String get nomineePanError => 'सही PAN लिखें, जैसे ABCDE1234F।';
+
+  @override
+  String nomineePanOnFile(String pan) {
+    return 'PAN दर्ज है: $pan। रखने के लिए खाली छोड़ें।';
+  }
 }

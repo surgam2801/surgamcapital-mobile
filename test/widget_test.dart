@@ -1332,13 +1332,91 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('nominee-0')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const ValueKey('nominee-share')), '100');
+    await tester.enterText(find.byKey(const ValueKey('nominee-pan')), 'ABC12');
     await tester.ensureVisible(find.byKey(const ValueKey('nominee-done')));
+    await tester.tap(find.byKey(const ValueKey('nominee-done')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Enter a valid PAN, for example ABCDE1234F.'),
+      findsOneWidget,
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('nominee-pan')),
+      'abcde1234f',
+    );
     await tester.tap(find.byKey(const ValueKey('nominee-done')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('nominee-save')));
     await tester.pumpAndSettle();
     expect(profile.choice.nominees.single.sharePct, 100);
+    expect(profile.choice.nominees.single.pan, 'ABCDE1234F');
     expect(find.text('Nominees saved.'), findsOneWidget);
+  });
+
+  testWidgets('About you needs every answer and the declarations', (
+    tester,
+  ) async {
+    final profile = FakeProfileRepository();
+    await _openApp(tester, AppRoutes.aboutYou, profile: profile);
+    Future<void> tap(String key, {bool lift = false}) async {
+      final finder = find.byKey(ValueKey(key));
+      await tester.ensureVisible(finder);
+      if (lift) {
+        // Clear of the bottom navigation bar.
+        await tester.drag(
+          find.byType(SingleChildScrollView).first,
+          const Offset(0, -120),
+        );
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> choose(String key, String label) async {
+      await tap(key);
+      await tester.tap(find.text(label).last);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> type(String key, String text) async {
+      final finder = find.byKey(ValueKey(key));
+      await tester.ensureVisible(finder);
+      await tester.enterText(finder, text);
+    }
+
+    await tap('about-save', lift: true);
+    expect(profile.savedExchangeProfile, isNull);
+    expect(find.text('Choose an option'), findsWidgets);
+
+    await choose('about-occupation', 'Salaried');
+    await choose('about-income', '₹10 to 25 lakh');
+    await choose('about-wealth', 'Salary');
+    await choose('about-pep', 'No');
+    await choose('about-state', 'Karnataka');
+    await type('about-birth-place', 'Pune');
+    await type('about-line1', 'Flat 4 | Tower');
+    await type('about-city', 'Bengaluru');
+    await type('about-pincode', '560038');
+    await tap('about-save', lift: true);
+    expect(profile.savedExchangeProfile, isNull);
+    expect(find.textContaining('letters and numbers only'), findsOneWidget);
+
+    await type('about-line1', '14 Lake View Road');
+    await tap('about-save', lift: true);
+    expect(profile.savedExchangeProfile, isNull);
+    expect(find.text('Please tick this to continue.'), findsWidgets);
+
+    await tap('about-born-india', lift: true);
+    await tap('about-tax-india', lift: true);
+    await tap('about-confirm', lift: true);
+    await tap('about-save', lift: true);
+    final saved = profile.savedExchangeProfile!;
+    expect(saved.occupation, 'SERVICE');
+    expect(saved.stateCode, 'KA');
+    expect(saved.pincode, '560038');
+    expect(saved.addressLine1, '14 Lake View Road');
+    expect(saved.addressLine2, isNull);
   });
 
   testWidgets('investor can choose not to nominate anyone', (tester) async {

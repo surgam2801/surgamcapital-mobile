@@ -107,6 +107,13 @@ class _InvestorDashboardScreenState
                       AppRoutes.riskProfile,
                     ),
                     (
+                      'profile-about-you',
+                      Icons.badge_outlined,
+                      context.l10n.aboutYou,
+                      context.l10n.aboutYouLinkNote,
+                      AppRoutes.aboutYou,
+                    ),
+                    (
                       'profile-bank-accounts',
                       Icons.account_balance_outlined,
                       context.l10n.bankAccounts,

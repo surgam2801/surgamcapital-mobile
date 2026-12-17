@@ -1261,4 +1261,94 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get riskApprovalNote =>
       'Your advisor needs to approve this profile before recommending funds. Each fund’s riskometer should be at or below your profile.';
+
+  @override
+  String get aboutYou => 'About you';
+
+  @override
+  String get aboutYouLinkNote =>
+      'Occupation, income and address for your investment account';
+
+  @override
+  String get aboutYouIntro =>
+      'Fund houses and the exchange need these details to open your investment account. They stay private.';
+
+  @override
+  String get occupationLabel => 'Occupation';
+
+  @override
+  String get yearlyIncome => 'Yearly income';
+
+  @override
+  String get sourceOfWealth => 'Source of wealth';
+
+  @override
+  String get pepQuestion =>
+      'Are you, or a close relative, politically exposed?';
+
+  @override
+  String get birthPlace => 'Place of birth';
+
+  @override
+  String get addressLine1 => 'Address line 1';
+
+  @override
+  String get addressLine2 => 'Address line 2 (optional)';
+
+  @override
+  String get addressLine3 => 'Address line 3 (optional)';
+
+  @override
+  String get cityLabel => 'City';
+
+  @override
+  String get stateLabel => 'State';
+
+  @override
+  String get pincodeLabel => 'PIN code';
+
+  @override
+  String get ckycOptional => 'CKYC number (optional)';
+
+  @override
+  String get bornInIndiaDeclaration => 'I was born in India';
+
+  @override
+  String get taxIndiaDeclaration => 'I pay tax only in India';
+
+  @override
+  String get fatcaDeclaration => 'I confirm these details are correct';
+
+  @override
+  String get aboutYouSaved => 'Your details are saved.';
+
+  @override
+  String get chooseAnOption => 'Choose an option';
+
+  @override
+  String get addressError =>
+      'Enter your address (letters and numbers only, up to 40 characters).';
+
+  @override
+  String get pincodeError => 'Enter a valid 6-digit PIN code.';
+
+  @override
+  String get ckycError => 'A CKYC number has 14 digits.';
+
+  @override
+  String get declarationNeeded => 'Please tick this to continue.';
+
+  @override
+  String get saveDetails => 'Save details';
+
+  @override
+  String get nomineePan => 'Nominee\'s PAN (optional)';
+
+  @override
+  String get nomineePanError => 'Enter a valid PAN, for example ABCDE1234F.';
+
+  @override
+  String nomineePanOnFile(String pan) {
+    return 'PAN on file: $pan. Leave blank to keep it.';
+  }
 }

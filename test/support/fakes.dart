@@ -25,6 +25,7 @@ import 'package:surgam_capital/features/portfolio/data/portfolio_repository.dart
 import 'package:surgam_capital/features/portfolio/domain/portfolio.dart';
 import 'package:surgam_capital/features/profile/data/content_repository.dart';
 import 'package:surgam_capital/features/profile/data/profile_repository.dart';
+import 'package:surgam_capital/features/profile/domain/exchange_profile.dart';
 import 'package:surgam_capital/features/profile/domain/investor_profile.dart';
 import 'package:surgam_capital/features/profile/domain/risk_profile.dart';
 
@@ -205,6 +206,27 @@ class FakeProfileRepository implements ProfileRepository {
   @override
   Future<NomineeChoice> saveNominees(List<Nominee> nominees) async =>
       choice = NomineeChoice(optedOut: nominees.isEmpty, nominees: nominees);
+
+  ExchangeProfile? savedExchangeProfile;
+
+  static const exchangeOptions = ExchangeProfileOptions(
+    occupations: [Choice(code: 'SERVICE', label: 'Salaried')],
+    incomeSlabs: [Choice(code: '10_TO_25_LAKH', label: '₹10 to 25 lakh')],
+    sourcesOfWealth: [Choice(code: 'SALARY', label: 'Salary')],
+    pepStatuses: [Choice(code: 'NO', label: 'No')],
+    states: [Choice(code: 'KA', label: 'Karnataka')],
+  );
+
+  @override
+  Future<ExchangeProfileOptions> exchangeProfileOptions() =>
+      _load(exchangeOptions);
+
+  @override
+  Future<ExchangeProfile?> exchangeProfile() => _load(savedExchangeProfile);
+
+  @override
+  Future<ExchangeProfile> saveExchangeProfile(ExchangeProfile profile) async =>
+      savedExchangeProfile = profile;
 
   RiskProfile? savedRiskProfile;
   final savedRiskAnswers = <Map<String, int>>[];

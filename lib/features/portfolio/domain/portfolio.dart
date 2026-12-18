@@ -28,16 +28,24 @@ class PortfolioTotals {
 
 /// A family member whose holdings the investor can see.
 class PortfolioMember {
-  const PortfolioMember({required this.memberId, required this.name});
+  const PortfolioMember({
+    required this.memberId,
+    required this.name,
+    this.isSelf = false,
+  });
 
   factory PortfolioMember.fromJson(Map<String, dynamic> json) =>
       PortfolioMember(
         memberId: json['memberId'] as String,
         name: json['name'] as String,
+        isSelf: json['self'] as bool? ?? false,
       );
 
   final String memberId;
   final String name;
+
+  /// The signed-in investor, as opposed to a family member they can see.
+  final bool isSelf;
 }
 
 class PortfolioSummary {

@@ -2553,6 +2553,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm with the fund house'**
   String get confirmWithFundHouse;
+
+  /// No description provided for @signedOutOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'You have been signed out on this device.'**
+  String get signedOutOnDevice;
+
+  /// No description provided for @investorHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Investor home'**
+  String get investorHome;
+
+  /// No description provided for @signingOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing out…'**
+  String get signingOut;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @investorWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Investor workspace'**
+  String get investorWorkspace;
+
+  /// No description provided for @welcomeInvestorHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to your investor home'**
+  String get welcomeInvestorHome;
+
+  /// No description provided for @investorHomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A clear place to continue onboarding, explore schemes and revisit your research.'**
+  String get investorHomeSubtitle;
+
+  /// No description provided for @explorePlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore your platform'**
+  String get explorePlatform;
+
+  /// No description provided for @explorePlatformNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your details, research funds and learn the basics.'**
+  String get explorePlatformNote;
+
+  /// No description provided for @yourWatchlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Your watchlist'**
+  String get yourWatchlist;
+
+  /// No description provided for @yourWatchlistNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to the schemes you have saved for research.'**
+  String get yourWatchlistNote;
+
+  /// No description provided for @planAnInvestment.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan an investment'**
+  String get planAnInvestment;
+
+  /// No description provided for @planAnInvestmentNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Use free calculators to explore goal and SIP projections.'**
+  String get planAnInvestmentNote;
+
+  /// No description provided for @learnTheBasics.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn the basics'**
+  String get learnTheBasics;
+
+  /// No description provided for @learnTheBasicsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Build your understanding with plain-language education.'**
+  String get learnTheBasicsNote;
+
+  /// No description provided for @researchDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Research information is not personalised investment advice. KYC and account activation require authorised verification.'**
+  String get researchDisclaimer;
+
+  /// No description provided for @yourKyc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your KYC'**
+  String get yourKyc;
+
+  /// No description provided for @startKyc.
+  ///
+  /// In en, this message translates to:
+  /// **'Start KYC'**
+  String get startKyc;
+
+  /// No description provided for @viewKycStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'View KYC status'**
+  String get viewKycStatus;
+
+  /// No description provided for @viewKycDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View KYC details'**
+  String get viewKycDetails;
+
+  /// No description provided for @continueKyc.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue KYC'**
+  String get continueKyc;
+
+  /// No description provided for @placeOfBirthError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your place of birth (letters and numbers only, up to 40 characters).'**
+  String get placeOfBirthError;
+
+  /// No description provided for @cityError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your city (letters and numbers only, up to 35 characters).'**
+  String get cityError;
+
+  /// No description provided for @refundPending.
+  ///
+  /// In en, this message translates to:
+  /// **'These funds were not bought, so the {amount} you paid goes back to the bank account it came from. If it does not arrive, contact your advisor.'**
+  String refundPending(String amount);
 }
 
 class _AppLocalizationsDelegate

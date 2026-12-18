@@ -28,6 +28,7 @@ import 'package:surgam_capital/features/onboarding/data/onboarding_providers.dar
 import 'package:surgam_capital/features/onboarding/domain/onboarding_application.dart';
 import 'package:surgam_capital/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:surgam_capital/features/portfolio/presentation/holding_detail_screen.dart';
+import 'package:surgam_capital/features/portfolio/presentation/order_details_sheet.dart';
 import 'package:surgam_capital/features/portfolio/presentation/portfolio_records_screens.dart';
 import 'package:surgam_capital/features/profile/domain/investor_profile.dart';
 
@@ -1091,6 +1092,92 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Redeem lists only the investor\'s own holdings', (tester) async {
+    final portfolio = FakePortfolioRepository.withRecords()..withFamily = true;
+    await _openApp(tester, AppRoutes.portfolio, portfolio: portfolio);
+    // The family view shows the spouse's fund...
+    expect(find.text('Spouse Index Fund'), findsWidgets);
+    await tester.tap(find.byKey(const ValueKey('portfolio-redeem')));
+    await tester.pumpAndSettle();
+    // ...but it cannot be redeemed from this account.
+    final sheet = find.byType(BottomSheet);
+    expect(
+      find.descendant(of: sheet, matching: find.text('Test Contra Fund')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: sheet, matching: find.text('Spouse Index Fund')),
+      findsNothing,
+    );
+  });
+
+  testWidgets(
+    'a paid order whose funds were refused says the money goes back',
+    (tester) async {
+      Future<void> open(PlacedOrder order) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            key: UniqueKey(),
+            overrides: [
+              ...testOverrides(),
+              orderProvider(order.reference).overrideWith((ref) => order),
+            ],
+            child: MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Scaffold(
+                body: Builder(
+                  builder: (context) => TextButton(
+                    onPressed: () => showOrderDetails(context, order.reference),
+                    child: const Text('open'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+      }
+
+      PlacedOrder order(OrderStatus status, List<OrderLine> lines) =>
+          PlacedOrder(
+            reference: 'SC-ORD-1',
+            type: OrderType.lumpsum,
+            status: status,
+            lines: lines,
+            createdAt: DateTime(2026, 12, 10),
+            amount: 25000,
+            payment: const OrderPayment(status: PaymentStatus.success),
+          );
+
+      await open(
+        order(OrderStatus.failed, const [
+          OrderLine(
+            schemeName: 'Test Contra Fund',
+            amount: 25000,
+            reason: 'Scheme closed for purchase',
+          ),
+        ]),
+      );
+      expect(find.byKey(const ValueKey('order-refund-note')), findsOneWidget);
+      expect(find.textContaining('₹25,000 you paid goes back'), findsOneWidget);
+
+      await open(
+        order(OrderStatus.successful, [
+          OrderLine(
+            schemeName: 'Test Contra Fund',
+            amount: 25000,
+            allottedUnits: 132.6,
+            allottedNav: 188.5,
+            allottedOn: DateTime(2026, 12, 11),
+          ),
+        ]),
+      );
+      expect(find.byKey(const ValueKey('order-refund-note')), findsNothing);
+    },
+  );
+
   testWidgets('portfolio load failure can be retried', (tester) async {
     final portfolio = FakePortfolioRepository()..failure = 'Server is down.';
     await _openApp(tester, AppRoutes.portfolio, portfolio: portfolio);
@@ -1487,7 +1574,17 @@ void main() {
     expect(profile.savedExchangeProfile, isNull);
     expect(find.textContaining('letters and numbers only'), findsOneWidget);
 
+    // After a save attempt each error clears as soon as the field is fixed,
+    // and each field says what it needs.
     await type('about-line1', '14 Lake View Road');
+    await tester.pump();
+    expect(find.textContaining('letters and numbers only'), findsNothing);
+    await type('about-city', 'Bengaluru | Urban');
+    await tester.pump();
+    expect(find.textContaining('Enter your city'), findsOneWidget);
+    await type('about-city', 'Bengaluru');
+    await tester.pump();
+    expect(find.textContaining('Enter your city'), findsNothing);
     await tap('about-save', lift: true);
     expect(profile.savedExchangeProfile, isNull);
     expect(find.text('Please tick this to continue.'), findsWidgets);
@@ -1575,14 +1672,10 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('fund scoring says how to start when nothing is scored', (
-    tester,
-  ) async {
+  testWidgets('fund scoring says when nothing is scored yet', (tester) async {
     await _openApp(tester, AppRoutes.fundScoring);
-    expect(
-      find.textContaining('No funds have been scored yet'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('No fund review yet'), findsOneWidget);
+    expect(find.textContaining('npm'), findsNothing);
   });
 
   testWidgets('fund scoring shows the shelf, failures and factors', (

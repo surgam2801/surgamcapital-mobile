@@ -1361,4 +1361,86 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get confirmWithFundHouse => 'Confirm with the fund house';
+
+  @override
+  String get signedOutOnDevice => 'You have been signed out on this device.';
+
+  @override
+  String get investorHome => 'Investor home';
+
+  @override
+  String get signingOut => 'Signing out…';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get investorWorkspace => 'Investor workspace';
+
+  @override
+  String get welcomeInvestorHome => 'Welcome to your investor home';
+
+  @override
+  String get investorHomeSubtitle =>
+      'A clear place to continue onboarding, explore schemes and revisit your research.';
+
+  @override
+  String get explorePlatform => 'Explore your platform';
+
+  @override
+  String get explorePlatformNote =>
+      'Manage your details, research funds and learn the basics.';
+
+  @override
+  String get yourWatchlist => 'Your watchlist';
+
+  @override
+  String get yourWatchlistNote =>
+      'Return to the schemes you have saved for research.';
+
+  @override
+  String get planAnInvestment => 'Plan an investment';
+
+  @override
+  String get planAnInvestmentNote =>
+      'Use free calculators to explore goal and SIP projections.';
+
+  @override
+  String get learnTheBasics => 'Learn the basics';
+
+  @override
+  String get learnTheBasicsNote =>
+      'Build your understanding with plain-language education.';
+
+  @override
+  String get researchDisclaimer =>
+      'Research information is not personalised investment advice. KYC and account activation require authorised verification.';
+
+  @override
+  String get yourKyc => 'Your KYC';
+
+  @override
+  String get startKyc => 'Start KYC';
+
+  @override
+  String get viewKycStatus => 'View KYC status';
+
+  @override
+  String get viewKycDetails => 'View KYC details';
+
+  @override
+  String get continueKyc => 'Continue KYC';
+
+  @override
+  String get placeOfBirthError =>
+      'Enter your place of birth (letters and numbers only, up to 40 characters).';
+
+  @override
+  String get cityError =>
+      'Enter your city (letters and numbers only, up to 35 characters).';
+
+  @override
+  String refundPending(String amount) {
+    return 'These funds were not bought, so the $amount you paid goes back to the bank account it came from. If it does not arrive, contact your advisor.';
+  }
 }

@@ -270,6 +270,20 @@ class FakePortfolioRepository implements PortfolioRepository {
 
   final bool _filled;
 
+  /// Adds a family member, 'spouse', whose holding shows in the family view.
+  bool withFamily = false;
+
+  static const spouseHolding = Holding(
+    id: 'holding-3',
+    schemeId: '119771',
+    schemeName: 'Spouse Index Fund',
+    assetClass: 'Equity',
+    value: 80000,
+    invested: 70000,
+    gain: 10000,
+    returnPct: 14.3,
+  );
+
   /// What the pretend exchange allows for SIPs.
   SipCapabilities sipCapabilities = const SipCapabilities();
 
@@ -320,8 +334,18 @@ class FakePortfolioRepository implements PortfolioRepository {
         );
 
   @override
-  Future<PortfolioSummary> summary({String? memberId}) =>
-      _load(PortfolioSummary(totals: _totals, monthlySip: _filled ? 5000 : 0));
+  Future<PortfolioSummary> summary({String? memberId}) => _load(
+    PortfolioSummary(
+      totals: _totals,
+      monthlySip: _filled ? 5000 : 0,
+      members: withFamily
+          ? const [
+              PortfolioMember(memberId: 'me', name: 'Me', isSelf: true),
+              PortfolioMember(memberId: 'spouse', name: 'Spouse'),
+            ]
+          : const [],
+    ),
+  );
 
   @override
   Future<HoldingList> holdings({
@@ -332,8 +356,11 @@ class FakePortfolioRepository implements PortfolioRepository {
     HoldingList(
       totals: _totals,
       items: [
-        for (final holding
-            in _filled ? const [equity, debt] : const <Holding>[])
+        for (final holding in [
+          if (_filled && memberId != 'spouse') ...const [equity, debt],
+          if (withFamily && (memberId == null || memberId == 'spouse'))
+            spouseHolding,
+        ])
           if (assetClass == null || holding.assetClass == assetClass) holding,
       ],
     ),

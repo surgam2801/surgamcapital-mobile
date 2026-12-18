@@ -13,6 +13,9 @@ import '../domain/exchange_profile.dart';
 // Letters, digits and the few marks the exchange accepts in an address.
 final _addressPattern = RegExp(r"^[A-Za-z0-9 .,/#&()'\-]{1,40}$");
 
+/// The API allows a shorter city than an address line.
+final _cityPattern = RegExp(r"^[A-Za-z0-9 .,/#&()'\-]{1,35}$");
+
 /// The details an investment account needs beyond KYC: occupation, income,
 /// address and the tax residency declaration. Needs completed KYC.
 class AboutYouScreen extends ConsumerWidget {
@@ -78,6 +81,9 @@ class _AboutYouFormState extends ConsumerState<_AboutYouForm> {
   bool _taxInIndia = false;
   bool _confirmed = false;
   bool _busy = false;
+
+  /// Set by the first save attempt; from then on errors update as fields change.
+  bool _submitted = false;
   String? _error;
 
   @override
@@ -98,6 +104,7 @@ class _AboutYouFormState extends ConsumerState<_AboutYouForm> {
 
   Future<void> _save() async {
     final l10n = context.l10n;
+    if (!_submitted) setState(() => _submitted = true);
     if (!(_formKey.currentState?.validate() ?? false)) return;
     setState(() {
       _busy = true;
@@ -218,6 +225,10 @@ class _AboutYouFormState extends ConsumerState<_AboutYouForm> {
     const gap = SizedBox(height: 12);
     return Form(
       key: _formKey,
+      // After the first save attempt, each error clears as soon as it is fixed.
+      autovalidateMode: _submitted
+          ? AutovalidateMode.onUserInteraction
+          : AutovalidateMode.disabled,
       // A plain scroll view, so every field exists at once and tests can reach them.
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
@@ -262,7 +273,9 @@ class _AboutYouFormState extends ConsumerState<_AboutYouForm> {
               key: const ValueKey('about-birth-place'),
               controller: _birthPlace,
               label: l10n.birthPlace,
-              validator: address,
+              validator: (v) => _addressPattern.hasMatch((v ?? '').trim())
+                  ? null
+                  : l10n.placeOfBirthError,
             ),
             gap,
             _text(
@@ -293,7 +306,9 @@ class _AboutYouFormState extends ConsumerState<_AboutYouForm> {
               key: const ValueKey('about-city'),
               controller: _city,
               label: l10n.cityLabel,
-              validator: address,
+              validator: (v) => _cityPattern.hasMatch((v ?? '').trim())
+                  ? null
+                  : l10n.cityError,
             ),
             gap,
             _dropdown(

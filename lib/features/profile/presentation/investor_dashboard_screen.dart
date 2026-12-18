@@ -31,6 +31,7 @@ class _InvestorDashboardScreenState
   bool _loggingOut = false;
 
   Future<void> _logout() async {
+    final signedOut = context.l10n.signedOutOnDevice;
     setState(() => _loggingOut = true);
     String? message;
     try {
@@ -38,7 +39,7 @@ class _InvestorDashboardScreenState
     } on AppException catch (error) {
       message = error.message;
     } catch (_) {
-      message = 'You have been signed out on this device.';
+      message = signedOut;
     } finally {
       await ref.read(authenticatedProvider.notifier).clear();
       if (mounted) {
@@ -60,11 +61,13 @@ class _InvestorDashboardScreenState
     final name = ref.watch(investorProfileProvider).value?.fullName;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Investor home'),
+        title: Text(context.l10n.investorHome),
         actions: [
           TextButton(
             onPressed: _loggingOut ? null : _logout,
-            child: Text(_loggingOut ? 'Signing out…' : 'Sign out'),
+            child: Text(
+              _loggingOut ? context.l10n.signingOut : context.l10n.signOut,
+            ),
           ),
           const AppAuthActions(),
         ],
@@ -80,12 +83,11 @@ class _InvestorDashboardScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   AppPageHeader(
-                    eyebrow: 'Investor workspace',
+                    eyebrow: context.l10n.investorWorkspace,
                     title: name == null
-                        ? 'Welcome to your investor home'
+                        ? context.l10n.welcomeInvestorHome
                         : context.l10n.welcomeName(name),
-                    subtitle:
-                        'A clear place to continue onboarding, explore schemes and revisit your research.',
+                    subtitle: context.l10n.investorHomeSubtitle,
                   ),
                   AppAsyncView(
                     value: ref.watch(kycApplicationProvider),
@@ -93,10 +95,9 @@ class _InvestorDashboardScreenState
                     builder: (application) => _kycCard(application.status),
                   ),
                   SizedBox(height: isMobile ? 12 : 16),
-                  const AppSectionHeading(
-                    title: 'Explore your platform',
-                    subtitle:
-                        'Manage your details, research funds and learn the basics.',
+                  AppSectionHeading(
+                    title: context.l10n.explorePlatform,
+                    subtitle: context.l10n.explorePlatformNote,
                   ),
                   for (final (key, icon, title, subtitle, route) in [
                     (
@@ -172,23 +173,23 @@ class _InvestorDashboardScreenState
                     ),
                     const SizedBox(height: 8),
                   ],
-                  for (final (icon, title, subtitle, route) in const [
+                  for (final (icon, title, subtitle, route) in [
                     (
                       Icons.bookmark_border_rounded,
-                      'Your watchlist',
-                      'Return to the schemes you have saved for research.',
+                      context.l10n.yourWatchlist,
+                      context.l10n.yourWatchlistNote,
                       AppRoutes.watchlist,
                     ),
                     (
                       Icons.calculate_outlined,
-                      'Plan an investment',
-                      'Use free calculators to explore goal and SIP projections.',
+                      context.l10n.planAnInvestment,
+                      context.l10n.planAnInvestmentNote,
                       AppRoutes.calculators,
                     ),
                     (
                       Icons.menu_book_outlined,
-                      'Learn the basics',
-                      'Build your understanding with plain-language education.',
+                      context.l10n.learnTheBasics,
+                      context.l10n.learnTheBasicsNote,
                       AppRoutes.education,
                     ),
                   ]) ...[
@@ -202,7 +203,7 @@ class _InvestorDashboardScreenState
                   ],
                   SizedBox(height: isMobile ? 16 : 20),
                   Text(
-                    'Research information is not personalised investment advice. KYC and account activation require authorised verification.',
+                    context.l10n.researchDisclaimer,
                     style: TextStyle(color: AppColors.secondaryText),
                   ),
                 ],
@@ -219,7 +220,7 @@ class _InvestorDashboardScreenState
     final (title, description) = kycStatusText(status);
     return AppSpotlightPanel(
       compact: true,
-      eyebrow: 'Your KYC',
+      eyebrow: context.l10n.yourKyc,
       title: title,
       description: description,
       icon: status == KycStatus.completed
@@ -233,10 +234,10 @@ class _InvestorDashboardScreenState
             onPressed: () => context.push(AppRoutes.onboarding),
             icon: const Icon(Icons.arrow_forward_rounded),
             label: Text(switch (status) {
-              KycStatus.notStarted => 'Start KYC',
-              KycStatus.underReview => 'View KYC status',
-              KycStatus.completed => 'View KYC details',
-              _ => 'Continue KYC',
+              KycStatus.notStarted => context.l10n.startKyc,
+              KycStatus.underReview => context.l10n.viewKycStatus,
+              KycStatus.completed => context.l10n.viewKycDetails,
+              _ => context.l10n.continueKyc,
             }),
           ),
           OutlinedButton.icon(
@@ -246,7 +247,7 @@ class _InvestorDashboardScreenState
             ),
             onPressed: () => context.go(AppRoutes.explore),
             icon: const Icon(Icons.search_rounded),
-            label: const Text('Explore funds'),
+            label: Text(context.l10n.exploreFunds),
           ),
         ],
       ),

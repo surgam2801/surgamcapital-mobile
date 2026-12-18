@@ -37,8 +37,8 @@ class FundScoringScreen extends ConsumerWidget {
                 ? const AppMessageState(
                     icon: Icons.leaderboard_outlined,
                     message:
-                        'No funds have been scored yet. Run "npm run shelf -- '
-                        'score" in the API project, then refresh.',
+                        'No fund review yet. Scores appear here once the '
+                        'next review has run.',
                   )
                 : _Review(review),
           ),

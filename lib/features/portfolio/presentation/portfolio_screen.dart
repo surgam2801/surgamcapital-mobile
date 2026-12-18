@@ -143,8 +143,17 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
     padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 16)),
   );
 
-  /// Asks which holding to redeem from, then how much.
+  /// Asks which holding to redeem from, then how much. Only the investor's
+  /// own holdings can be redeemed, so family members' holdings are left out.
   Future<void> _chooseHolding() async {
+    final members =
+        ref.read(portfolioSummaryProvider(_member)).value?.members ?? const [];
+    final self = members.where((m) => m.isSelf).firstOrNull;
+    final HoldingsQuery query = (
+      memberId: self?.memberId ?? _member,
+      assetClass: null,
+      sortByReturn: false,
+    );
     final holding = await showModalBottomSheet<Holding>(
       context: context,
       isScrollControlled: true,
@@ -167,7 +176,7 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
                     ),
                   ),
                   AppAsyncView(
-                    value: ref.watch(holdingsProvider(_holdingsQuery)),
+                    value: ref.watch(holdingsProvider(query)),
                     onRetry: () => ref.invalidate(holdingsProvider),
                     builder: (holdings) => holdings.items.isEmpty
                         ? AppMessageState(message: context.l10n.noHoldings)

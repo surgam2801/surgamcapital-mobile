@@ -694,5 +694,36 @@
   },
   "aboutYouNeededToInvest": "Tell us a little more about you before you invest. It takes a minute.",
   "completeAboutYou": "Complete About you",
-  "confirmWithFundHouse": "Confirm with the fund house"
+  "confirmWithFundHouse": "Confirm with the fund house",
+  "signedOutOnDevice": "You have been signed out on this device.",
+  "investorHome": "Investor home",
+  "signingOut": "Signing out…",
+  "signOut": "Sign out",
+  "investorWorkspace": "Investor workspace",
+  "welcomeInvestorHome": "Welcome to your investor home",
+  "investorHomeSubtitle": "A clear place to continue onboarding, explore schemes and revisit your research.",
+  "explorePlatform": "Explore your platform",
+  "explorePlatformNote": "Manage your details, research funds and learn the basics.",
+  "yourWatchlist": "Your watchlist",
+  "yourWatchlistNote": "Return to the schemes you have saved for research.",
+  "planAnInvestment": "Plan an investment",
+  "planAnInvestmentNote": "Use free calculators to explore goal and SIP projections.",
+  "learnTheBasics": "Learn the basics",
+  "learnTheBasicsNote": "Build your understanding with plain-language education.",
+  "researchDisclaimer": "Research information is not personalised investment advice. KYC and account activation require authorised verification.",
+  "yourKyc": "Your KYC",
+  "startKyc": "Start KYC",
+  "viewKycStatus": "View KYC status",
+  "viewKycDetails": "View KYC details",
+  "continueKyc": "Continue KYC",
+  "placeOfBirthError": "Enter your place of birth (letters and numbers only, up to 40 characters).",
+  "cityError": "Enter your city (letters and numbers only, up to 35 characters).",
+  "refundPending": "These funds were not bought, so the {amount} you paid goes back to the bank account it came from. If it does not arrive, contact your advisor.",
+  "@refundPending": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }

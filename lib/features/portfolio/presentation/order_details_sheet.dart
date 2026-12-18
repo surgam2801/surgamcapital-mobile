@@ -60,6 +60,14 @@ class _OrderDetailsState extends ConsumerState<_OrderDetails> {
     final open =
         order.status == OrderStatus.pending ||
         order.status == OrderStatus.processing;
+    // Money was taken but some funds were not bought: that part goes back.
+    final refund =
+        payment?.status == PaymentStatus.success &&
+            order.type != OrderType.redemption
+        ? order.lines
+              .where((l) => l.reason != null && l.allottedUnits == null)
+              .fold<double>(0, (sum, l) => sum + (l.amount ?? 0))
+        : 0.0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -102,6 +110,12 @@ class _OrderDetailsState extends ConsumerState<_OrderDetails> {
               payment!.failureReason!,
               style: TextStyle(color: AppColors.error),
             ),
+          ),
+        if (refund > 0)
+          Padding(
+            key: const ValueKey('order-refund-note'),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: Text(l10n.refundPending(formatInr(refund))),
           ),
         const Divider(),
         for (final line in order.lines) _line(line),

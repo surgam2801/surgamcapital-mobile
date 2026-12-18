@@ -1359,4 +1359,83 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get confirmWithFundHouse => 'फंड हाउस से पुष्टि करें';
+
+  @override
+  String get signedOutOnDevice => 'आप इस डिवाइस पर साइन आउट हो गए हैं।';
+
+  @override
+  String get investorHome => 'निवेशक होम';
+
+  @override
+  String get signingOut => 'साइन आउट हो रहा है…';
+
+  @override
+  String get signOut => 'साइन आउट';
+
+  @override
+  String get investorWorkspace => 'निवेशक कार्यक्षेत्र';
+
+  @override
+  String get welcomeInvestorHome => 'आपके निवेशक होम में स्वागत है';
+
+  @override
+  String get investorHomeSubtitle =>
+      'ऑनबोर्डिंग जारी रखने, स्कीम देखने और अपनी रिसर्च पर लौटने की एक साफ़ जगह।';
+
+  @override
+  String get explorePlatform => 'अपना प्लैटफ़ॉर्म देखें';
+
+  @override
+  String get explorePlatformNote =>
+      'अपनी जानकारी संभालें, फ़ंड पर रिसर्च करें और बुनियादी बातें सीखें।';
+
+  @override
+  String get yourWatchlist => 'आपकी वॉचलिस्ट';
+
+  @override
+  String get yourWatchlistNote => 'रिसर्च के लिए सहेजी गई स्कीमों पर लौटें।';
+
+  @override
+  String get planAnInvestment => 'निवेश की योजना बनाएँ';
+
+  @override
+  String get planAnInvestmentNote =>
+      'लक्ष्य और SIP के अनुमान देखने के लिए मुफ़्त कैलकुलेटर इस्तेमाल करें।';
+
+  @override
+  String get learnTheBasics => 'बुनियादी बातें सीखें';
+
+  @override
+  String get learnTheBasicsNote => 'सरल भाषा में सीखकर अपनी समझ बढ़ाएँ।';
+
+  @override
+  String get researchDisclaimer =>
+      'रिसर्च जानकारी व्यक्तिगत निवेश सलाह नहीं है। KYC और खाता चालू करने के लिए अधिकृत सत्यापन ज़रूरी है।';
+
+  @override
+  String get yourKyc => 'आपका KYC';
+
+  @override
+  String get startKyc => 'KYC शुरू करें';
+
+  @override
+  String get viewKycStatus => 'KYC स्थिति देखें';
+
+  @override
+  String get viewKycDetails => 'KYC विवरण देखें';
+
+  @override
+  String get continueKyc => 'KYC जारी रखें';
+
+  @override
+  String get placeOfBirthError =>
+      'अपना जन्म स्थान लिखें (केवल अक्षर और अंक, अधिकतम 40)।';
+
+  @override
+  String get cityError => 'अपना शहर लिखें (केवल अक्षर और अंक, अधिकतम 35)।';
+
+  @override
+  String refundPending(String amount) {
+    return 'ये फ़ंड नहीं खरीदे गए, इसलिए आपका $amount का भुगतान उसी बैंक खाते में लौटेगा जिससे आया था। अगर यह न पहुँचे, तो अपने सलाहकार से संपर्क करें।';
+  }
 }

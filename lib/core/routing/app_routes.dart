@@ -9,6 +9,12 @@ class AppRoutes {
   static const explore = '/explore';
   static const dashboard = '/investor';
   static const onboarding = '/investor/onboarding';
+  static const bankAccounts = '/investor/bank-accounts';
+  static const mandates = '/investor/mandates';
+  static const nominees = '/investor/nominees';
+  static const aboutYou = '/investor/about-you';
+  static const riskProfile = '/investor/risk-profile';
+  static const fundScoring = '/investor/fund-scoring';
   static const schemeDiscovery = '/investor/funds';
   static const schemeDetail = '/investor/funds';
   static const portfolio = '/investor/portfolio';
@@ -23,6 +29,7 @@ class AppRoutes {
   static const compareFunds = '/investor/compare';
   static const invest = '/investor/invest';
   static const assistant = '/assistant';
+  static const advisorChat = '/investor/advisor-chat';
   static const language = '/language';
   static const appearance = '/appearance';
   static const calculators = '/calculators';

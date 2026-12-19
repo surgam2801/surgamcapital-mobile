@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../features/profile/data/profile_repository.dart';
 import 'app_localizations.dart';
 
 export 'app_localizations.dart';
@@ -39,7 +42,8 @@ final localeProvider = Provider<Locale>(
   (ref) => ref.watch(languageProvider).locale,
 );
 
-/// Remembers the language choice on the device.
+/// Remembers the language choice on the device, and on the investor's
+/// account when signed in.
 class LanguageController extends Notifier<AppLanguage> {
   static const _currentKey = 'app_language';
   static const _preferredKey = 'preferred_language';
@@ -69,6 +73,7 @@ class LanguageController extends Notifier<AppLanguage> {
       current: code,
       preferred: code == 'en' ? state.preferred : code,
     );
+    unawaited(sharePreferences(ref, language: code));
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_currentKey, state.current);

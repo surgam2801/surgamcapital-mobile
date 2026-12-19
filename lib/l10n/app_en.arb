@@ -32,14 +32,11 @@
   "redeem": "Redeem",
   "allGoals": "All goals",
   "family": "Family",
-  "currentValueSample": "Current value · SAMPLE DATA",
   "invested": "Invested",
   "gain": "Gain",
   "monthlySip": "Monthly SIP",
-  "xirrNote": "*XIRR is an illustrative demo assumption, not computed performance.",
   "yourGoals": "Your goals",
   "seeAll": "See all",
-  "assetMixSample": "Asset mix (sample)",
   "rebalanceSuggested": "Rebalance suggested.",
   "equityAboveTarget": "Equity is {gap}% above your {target}% target.",
   "@equityAboveTarget": {
@@ -67,7 +64,6 @@
     }
   },
   "statusActive": "active",
-  "statusUpcoming": "upcoming",
   "sips": "SIPs",
   "orders": "Orders",
   "transactions": "Transactions",
@@ -90,8 +86,6 @@
   },
   "callAdvisor": "Call your advisor",
   "messageAdvisor": "Message your advisor",
-  "samplePortfolio": "Sample portfolio",
-  "samplePortfolioNote": "Fictional records and values; no real orders are placed.",
   "goalOnTrack": "{year} · on track",
   "@goalOnTrack": {
     "placeholders": {
@@ -210,5 +204,526 @@
   "themeDark": "Dark",
   "themeDarkNote": "Easier on the eyes at night.",
   "themeRose": "Rose",
-  "themeRoseNote": "Rose and violet on a soft blush background."
+  "themeRoseNote": "Rose and violet on a soft blush background.",
+  "somethingWentWrong": "Something went wrong. Please retry.",
+  "retry": "Retry",
+  "ok": "OK",
+  "cancel": "Cancel",
+  "save": "Save",
+  "edit": "Edit",
+  "change": "Change",
+  "done": "Done",
+  "remove": "Remove",
+  "confirm": "Confirm",
+  "none": "None",
+  "amount": "Amount",
+  "total": "Total",
+  "value": "Value",
+  "returns": "Returns",
+  "filterAll": "All",
+  "nothingForFilter": "Nothing to show for this filter.",
+  "previousPage": "Previous page",
+  "nextPage": "Next page",
+  "linkNotOpened": "The page could not be opened. Please retry.",
+  "confirmYourSip": "Confirm your SIP",
+  "confirmYourInvestment": "Confirm your investment",
+  "forGoal": "For",
+  "noGoal": "No goal",
+  "investFor": "Invest for",
+  "monthlyTotal": "Monthly total",
+  "sipDate": "SIP date",
+  "debitedMonthly": "Debited every month",
+  "dayOfMonth": "{day} of month",
+  "@dayOfMonth": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "raiseSip": "Raise SIP 10% every year",
+  "raiseSipNote": "Keeps pace with your income and cost inflation",
+  "nominee": "Nominee",
+  "setUpMandate": "Set up mandate",
+  "addBankAccount": "Add bank account",
+  "payWith": "Pay with",
+  "needMandate": "A SIP needs an active mandate.",
+  "needBankAccount": "A verified bank account is needed.",
+  "mandateTooLow": "This mandate allows up to {amount}. Choose another one or lower the amount.",
+  "@mandateTooLow": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "firstInstalmentNote": "First instalment of {amount} is debited on {date}. You can pause or stop any time from Portfolio.",
+  "@firstInstalmentNote": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "lumpSumNote": "{amount} is debited now. Units are allotted at the NAV of the day the money reaches the fund house.",
+  "@lumpSumNote": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "advisorServices": "Your advisor {name} ({arn}) services this account.",
+  "@advisorServices": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "arn": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmWithOtp": "Confirm with OTP",
+  "marketRisk": "Mutual fund investments are subject to market risks.",
+  "monthlyAmount": "Monthly amount",
+  "minimumAmount": "Minimum {amount}",
+  "@minimumAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderFailed": "The order could not be completed.",
+  "completePayment": "Complete the payment · {reference}",
+  "@completePayment": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "sipConfirmed": "SIP confirmed · {reference}",
+  "@sipConfirmed": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "orderPlaced": "Order placed · {reference}",
+  "@orderPlaced": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "enterOtp": "Enter OTP",
+  "otpSentToConfirm": "Sent to {destination} to confirm this request.",
+  "@otpSentToConfirm": {
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "sixDigitOtp": "Six-digit OTP",
+  "resendOtp": "Resend OTP",
+  "holdingDetails": "Holding details",
+  "currentValue": "Current value",
+  "units": "Units",
+  "averageNav": "Average NAV",
+  "latestNav": "Latest NAV",
+  "folio": "Folio",
+  "planAndOption": "Plan · option",
+  "valueVsInvested": "Value vs invested",
+  "noHistoryYet": "The chart will show once there is enough history.",
+  "investMore": "Invest more",
+  "myHoldings": "My holdings",
+  "noHoldings": "No holdings yet. Units show here after your first investment is allotted.",
+  "redeemFrom": "Redeem from",
+  "assetMix": "Asset mix",
+  "exploreFunds": "Explore funds",
+  "navAsOf": "NAV as of {date}",
+  "@navAsOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "xirrUnavailable": "XIRR needs a longer history.",
+  "absoluteReturn": "Absolute return",
+  "switchReturn": "Switch between XIRR and absolute return",
+  "mySips": "My SIPs",
+  "sipStatusActive": "Active",
+  "sipStatusPaused": "Paused",
+  "sipStatusStopped": "Stopped",
+  "noSips": "No SIPs yet. Start one from any fund page.",
+  "runningSips": "Running",
+  "sipNext": "Next {date}",
+  "@sipNext": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sipPausedUntil": "Paused until {date}",
+  "@sipPausedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "instalmentsPaid": "{count, plural, =1{1 instalment paid} other{{count} instalments paid}}",
+  "@instalmentsPaid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orderHistory": "Order history",
+  "statusPending": "Pending",
+  "statusProcessing": "Processing",
+  "statusSuccessful": "Successful",
+  "statusFailed": "Failed",
+  "noOrders": "No orders yet.",
+  "transactionHistory": "Transaction history",
+  "noTransactions": "No transactions yet. They show here once units are allotted or redeemed.",
+  "purchase": "Purchase",
+  "redemption": "Redemption",
+  "switchIn": "Switch in",
+  "switchOut": "Switch out",
+  "lumpSum": "Lump sum",
+  "unitsCount": "{units} units",
+  "@unitsCount": {
+    "placeholders": {
+      "units": {
+        "type": "String"
+      }
+    }
+  },
+  "assetClass": "Asset class",
+  "category": "Category",
+  "fundHouse": "Fund house",
+  "fund": "Fund",
+  "targetMix": "Target mix",
+  "orderType": "Type",
+  "orderedOn": "Ordered on",
+  "goal": "Goal",
+  "firstDebit": "First debit",
+  "expectedPayout": "Expected payout",
+  "payment": "Payment",
+  "paymentReceived": "Received",
+  "payNow": "Pay now",
+  "approvePayment": "Approve the payment request in your bank or UPI app.",
+  "refreshStatus": "Refresh status",
+  "redeemAmountError": "Enter an amount up to {max}",
+  "@redeemAmountError": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "redeemAll": "Redeem everything",
+  "redeemNote": "The money goes to your verified bank account. Exit load and tax may apply.",
+  "stopSipTitle": "Stop this SIP?",
+  "stopSipNote": "No more instalments will be debited. Units you already hold stay invested.",
+  "stopSip": "Stop SIP",
+  "started": "Started",
+  "nextInstalment": "Next instalment",
+  "startsAgain": "Starts again",
+  "yearlyStepUp": "Yearly step-up",
+  "paidSoFar": "Instalments paid",
+  "mandate": "Mandate",
+  "pauseSip": "Pause SIP",
+  "resumeSip": "Resume SIP",
+  "skipHowMany": "How many instalments to skip?",
+  "taxReports": "Tax reports",
+  "capitalGains": "Capital gains",
+  "transactionStatement": "Transaction statement",
+  "financialYear": "Financial year",
+  "downloadReport": "Download report",
+  "bankChecking": "Checking",
+  "bankVerified": "Verified",
+  "bankNotVerified": "Not verified",
+  "bankNameMismatch": "Name mismatch",
+  "bankAccounts": "Bank accounts",
+  "bankAccountsIntro": "Investments are paid from, and redemptions paid to, an account in your own name.",
+  "noBankAccounts": "No bank account added yet.",
+  "primaryAccount": "Primary",
+  "accountSavings": "Savings",
+  "accountCurrent": "Current",
+  "bankFailedNote": "The bank could not verify this account. Check the number and IFSC, then add it again.",
+  "bankMismatchNote": "The name on this account does not match your KYC name. Use an account in your own name.",
+  "accountNumber": "Account number",
+  "accountNumberError": "Enter a valid account number",
+  "confirmAccountNumber": "Confirm account number",
+  "accountNumberMismatch": "The account numbers do not match",
+  "ifscError": "Enter a valid IFSC, such as HDFC0001234",
+  "accountType": "Account type",
+  "bankCheckNote": "We check with your bank that the account is in your name.",
+  "verifyAccount": "Verify account",
+  "mandates": "Mandates",
+  "mandatesIntro": "A mandate lets your bank pay SIP instalments automatically, up to the limit you set.",
+  "noMandates": "No mandate set up yet.",
+  "mandateRejected": "Rejected",
+  "mandateCancelled": "Cancelled",
+  "tapToApprove": "Tap to approve with your bank",
+  "mandateLimit": "Up to {amount} a month",
+  "@mandateLimit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "mandateNeedsBank": "Add a verified bank account first.",
+  "mandateAmountError": "Enter an amount from {min} to {max}",
+  "@mandateAmountError": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "upiAutopayNote": "Approve once in your UPI app.",
+  "enachNote": "Approve with net banking or your debit card. Allows higher limits.",
+  "bankAccount": "Bank account",
+  "monthlyLimit": "Monthly limit",
+  "monthlyLimitNote": "The most your bank may debit in a month. Only your SIP amount is debited.",
+  "nominees": "Nominees",
+  "nomineesIntro": "A nominee can claim your investments if something happens to you.",
+  "nomineeRequired": "Add a nominee, or choose not to nominate anyone.",
+  "nomineeShareTotal": "Shares must add up to 100%. They now add up to {total}%.",
+  "@nomineeShareTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "nomineesSaved": "Nominees saved.",
+  "noNominees": "No nominee added yet.",
+  "guardianIs": "Guardian: {name}",
+  "@guardianIs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addNominee": "Add nominee",
+  "nomineeOptOut": "I do not want to nominate anyone",
+  "nomineeOptOutNote": "Your family may need court papers to claim your investments.",
+  "relationSpouse": "Spouse",
+  "relationFather": "Father",
+  "relationMother": "Mother",
+  "relationSon": "Son",
+  "relationDaughter": "Daughter",
+  "relationBrother": "Brother",
+  "relationSister": "Sister",
+  "relationOther": "Other",
+  "fullName": "Full name",
+  "nomineeNameError": "Enter the nominee’s full name",
+  "relationship": "Relationship",
+  "relationshipError": "Choose a relationship",
+  "dateOfBirth": "Date of birth",
+  "dateOfBirthError": "Choose the date of birth",
+  "guardianName": "Guardian’s name",
+  "guardianError": "A nominee under 18 needs a guardian",
+  "share": "Share",
+  "shareError": "Enter a share from 1 to 100",
+  "goalPlanEmpty": "Your advisor has not set a plan for this goal yet. You can invest here once the plan is ready.",
+  "welcomeName": "Welcome, {name}",
+  "@welcomeName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bankAccountsLinkNote": "The accounts you invest from and redeem to",
+  "mandatesLinkNote": "Automatic payments for your SIPs",
+  "nomineesLinkNote": "Who can claim your investments",
+  "advisorChatTitle": "Advisor chat",
+  "advisorChatEmpty": "No messages yet. Write to your advisor below; replies show here.",
+  "advisorChatHint": "Write a message",
+  "sendMessage": "Send",
+  "noArticles": "No articles yet.",
+  "articleNotFound": "This article could not be found.",
+  "pageEmpty": "This page has no content yet.",
+  "riskProfile": "Client risk profile",
+  "riskProfileLinkNote": "How much risk suits you, and a model portfolio for each goal",
+  "riskProfileIntro": "Answer 12 questions about your finances and how you feel about losses. There are no right or wrong answers.",
+  "riskCapacitySection": "Your finances",
+  "riskToleranceSection": "Your comfort with risk",
+  "riskAge": "How old are you?",
+  "riskAge1": "60 or older",
+  "riskAge2": "45–59",
+  "riskAge3": "35–44",
+  "riskAge4": "Under 35",
+  "riskIncome": "How steady is your income?",
+  "riskIncome1": "Irregular, or I am retired",
+  "riskIncome2": "It varies",
+  "riskIncome3": "Stable salary",
+  "riskIncome4": "Very stable and growing",
+  "riskDependants": "How many people depend on your income?",
+  "riskDependants1": "4 or more",
+  "riskDependants2": "3",
+  "riskDependants3": "1–2",
+  "riskDependants4": "None",
+  "riskEmergency": "How many months of expenses could your emergency savings cover?",
+  "riskEmergency1": "I have no emergency savings",
+  "riskEmergency2": "Under 3 months",
+  "riskEmergency3": "3–6 months",
+  "riskEmergency4": "More than 6 months",
+  "riskEmi": "How much of your income goes to EMIs?",
+  "riskNetWorth": "How much of your net worth will you invest here?",
+  "riskOver50": "Over 50%",
+  "riskUnder10": "Under 10%",
+  "riskExperience": "How long have you invested in mutual funds or shares?",
+  "riskExperience1": "I have not invested yet",
+  "riskExperience2": "Under 2 years",
+  "riskExperience3": "2–5 years",
+  "riskExperience4": "Over 5 years",
+  "riskFall": "If your portfolio fell 20% in a month, what would you do?",
+  "riskFall1": "Sell everything",
+  "riskFall2": "Sell some",
+  "riskFall3": "Hold",
+  "riskFall4": "Invest more",
+  "riskTradeOff": "Which would you choose?",
+  "riskTradeOff1": "Protect my capital",
+  "riskTradeOff2": "Mostly stability",
+  "riskTradeOff3": "A balance of stability and growth",
+  "riskTradeOff4": "Maximum growth",
+  "riskLossPeriod": "What is the longest you could wait for a loss to recover?",
+  "riskLossPeriod1": "Under 6 months",
+  "riskLossPeriod2": "6–12 months",
+  "riskLossPeriod3": "1–3 years",
+  "riskLossPeriod4": "Over 3 years",
+  "riskObjective": "What is your main objective?",
+  "riskObjective1": "Regular income",
+  "riskObjective2": "Beat inflation",
+  "riskObjective3": "Long-term growth",
+  "riskObjective4": "Aggressive wealth building",
+  "riskSwings": "How comfortable are you with returns that rise and fall each year?",
+  "riskSwings1": "Very low comfort",
+  "riskSwings2": "Low comfort",
+  "riskSwings3": "Medium comfort",
+  "riskSwings4": "High comfort",
+  "riskAnswerRequired": "Choose an answer",
+  "riskAnswerAll": "Answer every question to see your profile.",
+  "riskSeeProfile": "See my profile",
+  "riskRetake": "Answer again",
+  "riskKeepProfile": "Keep my current profile",
+  "riskResult": "Your risk profile",
+  "riskResultNote": "This is the lower of the two results below.",
+  "riskCapacity": "Risk capacity",
+  "riskCapacityNote": "The loss your finances can bear",
+  "riskTolerance": "Risk tolerance",
+  "riskToleranceNote": "The loss you are comfortable with",
+  "riskValidUntil": "Valid until",
+  "riskExpired": "This profile is more than 12 months old. Answer the questions again to update it.",
+  "riskConservative": "Conservative",
+  "riskModerate": "Moderate",
+  "riskModeratelyAggressive": "Moderately aggressive",
+  "riskAggressive": "Aggressive",
+  "riskModelPortfolios": "Model portfolio for each goal",
+  "riskModelPortfoliosNote": "Money you need in under 3 years always goes to the short-term goal portfolio.",
+  "riskNoGoals": "Add a goal to see which model portfolio fits it.",
+  "riskPortfolioShortTerm": "Short-term goal",
+  "riskPortfolioRetiree": "Retiree",
+  "riskPortfolioGrowthLite": "Growth-lite",
+  "riskPortfolioGrowth": "Growth",
+  "riskYearsLeft": "{years, plural, =0{Due now} =1{1 year left} other{{years} years left}}",
+  "@riskYearsLeft": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "riskApprovalNote": "Your advisor needs to approve this profile before recommending funds. Each fund’s riskometer should be at or below your profile.",
+  "aboutYou": "About you",
+  "aboutYouLinkNote": "Occupation, income and address for your investment account",
+  "aboutYouIntro": "Fund houses and the exchange need these details to open your investment account. They stay private.",
+  "occupationLabel": "Occupation",
+  "yearlyIncome": "Yearly income",
+  "sourceOfWealth": "Source of wealth",
+  "pepQuestion": "Are you, or a close relative, politically exposed?",
+  "birthPlace": "Place of birth",
+  "addressLine1": "Address line 1",
+  "addressLine2": "Address line 2 (optional)",
+  "addressLine3": "Address line 3 (optional)",
+  "cityLabel": "City",
+  "stateLabel": "State",
+  "pincodeLabel": "PIN code",
+  "ckycOptional": "CKYC number (optional)",
+  "bornInIndiaDeclaration": "I was born in India",
+  "taxIndiaDeclaration": "I pay tax only in India",
+  "fatcaDeclaration": "I confirm these details are correct",
+  "aboutYouSaved": "Your details are saved.",
+  "chooseAnOption": "Choose an option",
+  "addressError": "Enter your address (letters and numbers only, up to 40 characters).",
+  "pincodeError": "Enter a valid 6-digit PIN code.",
+  "ckycError": "A CKYC number has 14 digits.",
+  "declarationNeeded": "Please tick this to continue.",
+  "saveDetails": "Save details",
+  "nomineePan": "Nominee's PAN (optional)",
+  "nomineePanError": "Enter a valid PAN, for example ABCDE1234F.",
+  "nomineePanOnFile": "PAN on file: {pan}. Leave blank to keep it.",
+  "@nomineePanOnFile": {
+    "placeholders": {
+      "pan": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutYouNeededToInvest": "Tell us a little more about you before you invest. It takes a minute.",
+  "completeAboutYou": "Complete About you",
+  "confirmWithFundHouse": "Confirm with the fund house",
+  "signedOutOnDevice": "You have been signed out on this device.",
+  "investorHome": "Investor home",
+  "signingOut": "Signing out…",
+  "signOut": "Sign out",
+  "investorWorkspace": "Investor workspace",
+  "welcomeInvestorHome": "Welcome to your investor home",
+  "investorHomeSubtitle": "A clear place to continue onboarding, explore schemes and revisit your research.",
+  "explorePlatform": "Explore your platform",
+  "explorePlatformNote": "Manage your details, research funds and learn the basics.",
+  "yourWatchlist": "Your watchlist",
+  "yourWatchlistNote": "Return to the schemes you have saved for research.",
+  "planAnInvestment": "Plan an investment",
+  "planAnInvestmentNote": "Use free calculators to explore goal and SIP projections.",
+  "learnTheBasics": "Learn the basics",
+  "learnTheBasicsNote": "Build your understanding with plain-language education.",
+  "researchDisclaimer": "Research information is not personalised investment advice. KYC and account activation require authorised verification.",
+  "yourKyc": "Your KYC",
+  "startKyc": "Start KYC",
+  "viewKycStatus": "View KYC status",
+  "viewKycDetails": "View KYC details",
+  "continueKyc": "Continue KYC",
+  "placeOfBirthError": "Enter your place of birth (letters and numbers only, up to 40 characters).",
+  "cityError": "Enter your city (letters and numbers only, up to 35 characters).",
+  "refundPending": "These funds were not bought, so the {amount} you paid goes back to the bank account it came from. If it does not arrive, contact your advisor.",
+  "@refundPending": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }

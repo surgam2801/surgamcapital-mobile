@@ -1,13 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/article.dart';
 import 'education_repository.dart';
 
-final educationRepositoryProvider = Provider<EducationRepository>(
-  (ref) => MockEducationRepository(),
-);
-
+/// For AUTH_MODE=mock and tests only.
 class MockEducationRepository implements EducationRepository {
   static final _articles = <EducationArticle>[
     EducationArticle(

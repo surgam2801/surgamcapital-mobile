@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/assistant/presentation/advisor_chat_screen.dart';
 import '../../features/assistant/presentation/sakhi_screen.dart';
 import '../../features/authentication/presentation/forgot_password_screen.dart';
 import '../../features/authentication/presentation/login_screen.dart';
@@ -14,6 +16,7 @@ import '../../features/authentication/data/authentication_repository.dart';
 import '../../features/authentication/data/token_storage.dart';
 import '../../features/education/presentation/article_detail_screen.dart';
 import '../../features/education/presentation/education_listing_screen.dart';
+import '../../features/fund_scoring/presentation/fund_scoring_screen.dart';
 import '../../features/goals/presentation/goal_detail_screen.dart';
 import '../../features/invest/domain/invest_order.dart';
 import '../../features/invest/presentation/invest_screen.dart';
@@ -27,31 +30,21 @@ import '../../features/mutual_funds/presentation/scheme_comparison_screen.dart';
 import '../../features/mutual_funds/presentation/watchlist_screen.dart';
 import '../../features/onboarding/data/onboarding_providers.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
+import '../../features/portfolio/presentation/holding_detail_screen.dart';
+import '../../features/portfolio/presentation/portfolio_records_screens.dart';
 import '../../features/portfolio/presentation/portfolio_screen.dart';
 import '../../features/profile/presentation/info_screen.dart';
 import '../../features/profile/presentation/appearance_screen.dart';
+import '../../features/profile/presentation/bank_accounts_screen.dart';
 import '../../features/profile/presentation/language_screen.dart';
+import '../../features/profile/presentation/mandates_screen.dart';
+import '../../features/profile/presentation/about_you_screen.dart';
+import '../../features/profile/presentation/nominees_screen.dart';
+import '../../features/profile/presentation/risk_profile_screen.dart';
 import '../../features/registration/presentation/registration_screen.dart';
 import '../../features/profile/presentation/investor_dashboard_screen.dart';
 import 'app_routes.dart';
-import '../theme/app_motion.dart';
 import '../widgets/app_shell.dart';
-
-/// Tab destinations swap with a short cross-fade instead of a push, so the
-/// bottom bar feels like switching, not navigating. Pushed routes keep the
-/// platform transition (and the iOS back swipe).
-Page<void> _tabPage(GoRouterState state, Widget child) =>
-    CustomTransitionPage<void>(
-      key: state.pageKey,
-      name: state.name,
-      child: child,
-      transitionDuration: AppMotion.fast,
-      reverseTransitionDuration: AppMotion.fast,
-      transitionsBuilder: (context, animation, _, child) => FadeTransition(
-        opacity: CurvedAnimation(parent: animation, curve: AppMotion.easeOut),
-        child: child,
-      ),
-    );
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
@@ -62,8 +55,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final isProtected =
           path == AppRoutes.dashboard ||
           path == AppRoutes.onboarding ||
+          path == AppRoutes.bankAccounts ||
+          path == AppRoutes.mandates ||
+          path == AppRoutes.nominees ||
+          path == AppRoutes.aboutYou ||
+          path == AppRoutes.riskProfile ||
+          path == AppRoutes.fundScoring ||
+          path == AppRoutes.advisorChat ||
           path == AppRoutes.watchlist ||
-          path == AppRoutes.invest ||
           path.startsWith(AppRoutes.portfolio);
       if (!isLanding && !isProtected) return null;
 
@@ -78,7 +77,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.landing,
         name: 'landing',
-        pageBuilder: (_, state) => _tabPage(state, const LandingScreen()),
+        builder: (_, _) => const LandingScreen(),
       ),
       GoRoute(
         path: AppRoutes.login,
@@ -126,13 +125,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.dashboard,
         name: 'investor-dashboard',
-        pageBuilder: (_, state) =>
-            _tabPage(state, const InvestorDashboardScreen()),
+        builder: (_, _) => const InvestorDashboardScreen(),
       ),
       GoRoute(
         path: AppRoutes.explore,
         name: 'explore',
-        pageBuilder: (_, state) => _tabPage(state, const ExploreHubScreen()),
+        builder: (_, _) => const ExploreHubScreen(),
       ),
       GoRoute(
         path: AppRoutes.onboarding,
@@ -140,33 +138,46 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const OnboardingScreen(),
       ),
       GoRoute(
-        path: AppRoutes.portfolio,
-        name: 'investor-portfolio',
-        pageBuilder: (_, state) => _tabPage(state, const PortfolioScreen()),
+        path: AppRoutes.bankAccounts,
+        name: 'bank-accounts',
+        builder: (_, _) => const BankAccountsScreen(),
       ),
       GoRoute(
-        path: '${AppRoutes.portfolioHolding}/:schemeId',
-        name: 'portfolio-holding',
-        builder: (_, state) => PortfolioFeatureScreen(
-          title: 'Holding details',
-          description:
-              'Current units, confirmed allotments, purchase history and returns will appear here when the portfolio service is connected. Invest-more and redemption actions are not enabled until their order APIs and investor eligibility checks are available.',
-          icon: Icons.receipt_long_outlined,
-          contextLabel: 'Scheme reference: ${state.pathParameters['schemeId']}',
-          fields: const [
-            'Scheme and AMC',
-            'Category',
-            'Invested amount',
-            'Current value',
-            'Units held',
-            'Latest NAV and NAV date',
-            'Absolute return',
-            'XIRR',
-            'Purchase history',
-            'Transaction history',
-          ],
-          schemeId: state.pathParameters['schemeId'],
+        path: AppRoutes.mandates,
+        name: 'mandates',
+        builder: (_, _) => const MandatesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.nominees,
+        name: 'nominees',
+        builder: (_, _) => const NomineesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.aboutYou,
+        name: 'about-you',
+        builder: (_, _) => const AboutYouScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.riskProfile,
+        name: 'risk-profile',
+        builder: (_, _) => const RiskProfileScreen(),
+      ),
+      if (!kReleaseMode)
+        GoRoute(
+          path: AppRoutes.fundScoring,
+          name: 'fund-scoring',
+          builder: (_, _) => const FundScoringScreen(),
         ),
+      GoRoute(
+        path: AppRoutes.portfolio,
+        name: 'investor-portfolio',
+        builder: (_, _) => const PortfolioScreen(),
+      ),
+      GoRoute(
+        path: '${AppRoutes.portfolioHolding}/:holdingId',
+        name: 'portfolio-holding',
+        builder: (_, state) =>
+            HoldingDetailScreen(holdingId: state.pathParameters['holdingId']!),
       ),
       GoRoute(
         path: '${AppRoutes.portfolioGoal}/:goalId',
@@ -177,91 +188,27 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.portfolioHoldings,
         name: 'portfolio-holdings',
-        builder: (_, _) => const PortfolioFeatureScreen(
-          title: 'My holdings',
-          description:
-              'Holdings appear here once confirmed allotments are synchronized.',
-          icon: Icons.inventory_2_outlined,
-          contextLabel: 'No synchronized holdings.',
-          fields: [
-            'Scheme',
-            'Current value',
-            'Invested amount',
-            'Return',
-            'SIP status',
-          ],
-        ),
+        builder: (_, _) => const HoldingsScreen(),
       ),
       GoRoute(
         path: AppRoutes.portfolioSips,
         name: 'investor-sips',
-        builder: (_, _) => const PortfolioFeatureScreen(
-          title: 'My SIPs',
-          description:
-              'SIP schedules and mandate status are not available until verified SIP records are synchronized.',
-          icon: Icons.autorenew_rounded,
-          contextLabel: 'No SIP data has been synchronized.',
-          sections: [
-            'Active SIPs',
-            'Upcoming instalments',
-            'Completed SIPs',
-            'Paused SIPs',
-            'Failed instalments',
-            'Cancelled SIPs',
-          ],
-          fields: [
-            'Scheme',
-            'Instalment amount',
-            'Frequency',
-            'Next instalment date',
-            'Mandate status',
-          ],
-        ),
+        builder: (_, _) => const SipsScreen(),
       ),
       GoRoute(
         path: AppRoutes.portfolioTransactions,
         name: 'portfolio-transactions',
-        builder: (_, _) => const PortfolioFeatureScreen(
-          title: 'Transaction history',
-          description:
-              'Purchases, redemptions, switches and other confirmed transactions will appear after RTA or exchange records are integrated.',
-          icon: Icons.swap_horiz_rounded,
-          contextLabel: 'No confirmed transactions are available.',
-          sections: [
-            'Purchases',
-            'Redemptions',
-            'Switches',
-            'Dividends',
-            'Other transactions',
-          ],
-          fields: ['Transaction date', 'Scheme', 'Amount', 'Units', 'Status'],
-        ),
+        builder: (_, _) => const TransactionsScreen(),
       ),
       GoRoute(
         path: AppRoutes.portfolioOrders,
         name: 'portfolio-orders',
-        builder: (_, _) => const PortfolioFeatureScreen(
-          title: 'Order history',
-          description:
-              'Order status requires the order lifecycle from the transaction platform. An acknowledgement alone does not confirm allotment.',
-          icon: Icons.receipt_long_outlined,
-          contextLabel: 'No order records are available.',
-          sections: ['Pending', 'Processing', 'Successful', 'Failed'],
-          fields: ['Order date', 'Scheme', 'Amount', 'Units', 'Order status'],
-        ),
+        builder: (_, _) => const OrdersScreen(),
       ),
       GoRoute(
         path: AppRoutes.portfolioAllocation,
         name: 'portfolio-allocation',
-        builder: (_, _) => const PortfolioFeatureScreen(
-          title: 'Portfolio allocation',
-          description:
-              'Category allocation will be calculated from synchronized holdings and current units. No allocation is shown until those records are available.',
-          icon: Icons.donut_large_rounded,
-          contextLabel: 'Allocation data is not synchronized.',
-          sections: ['Equity', 'Debt', 'Hybrid', 'Solution-oriented', 'Other'],
-          fields: ['Category', 'Current value', 'Portfolio percentage'],
-        ),
+        builder: (_, _) => const AllocationScreen(),
       ),
       GoRoute(
         path: AppRoutes.schemeDiscovery,
@@ -274,8 +221,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.calculators,
         name: 'calculators',
-        pageBuilder: (_, state) =>
-            _tabPage(state, const CalculatorLandingScreen()),
+        builder: (_, _) => const CalculatorLandingScreen(),
       ),
       GoRoute(
         path: '${AppRoutes.calculator}/:calculatorId',
@@ -311,6 +257,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const SakhiScreen(),
       ),
       GoRoute(
+        path: AppRoutes.advisorChat,
+        name: 'advisor-chat',
+        builder: (_, state) => AdvisorChatScreen(
+          draft: state.extra is String ? state.extra! as String : null,
+        ),
+      ),
+      GoRoute(
         path: AppRoutes.invest,
         name: 'invest',
         builder: (_, state) => state.extra is InvestRequest
@@ -325,8 +278,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.education,
         name: 'education',
-        pageBuilder: (_, state) =>
-            _tabPage(state, const EducationListingScreen()),
+        builder: (_, _) => const EducationListingScreen(),
       ),
       GoRoute(
         path: AppRoutes.article,
@@ -337,48 +289,31 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.about,
         name: 'about',
-        builder: (_, _) => const InfoScreen(
-          title: 'About Us',
-          // TODO(owner): replace with the approved company description.
-          content:
-              'Surgam Capital helps investors learn about mutual funds and invest in them online.',
-        ),
+        builder: (_, _) => const InfoScreen(slug: 'about', title: 'About Us'),
       ),
       GoRoute(
         path: AppRoutes.contact,
         name: 'contact',
-        builder: (_, _) => const InfoScreen(
-          title: 'Contact Us',
-          // TODO(owner): add the support email, phone and office address.
-          content: 'Contact details will appear here.',
-        ),
+        builder: (_, _) =>
+            const InfoScreen(slug: 'contact', title: 'Contact Us'),
       ),
       GoRoute(
         path: AppRoutes.privacy,
         name: 'privacy',
-        builder: (_, _) => const InfoScreen(
-          title: 'Privacy Policy',
-          // TODO(owner): replace with the reviewed privacy policy.
-          content: 'The privacy policy will appear here.',
-        ),
+        builder: (_, _) =>
+            const InfoScreen(slug: 'privacy', title: 'Privacy Policy'),
       ),
       GoRoute(
         path: AppRoutes.terms,
         name: 'terms',
-        builder: (_, _) => const InfoScreen(
-          title: 'Terms and Conditions',
-          // TODO(owner): replace with the reviewed terms of use.
-          content: 'The terms of use will appear here.',
-        ),
+        builder: (_, _) =>
+            const InfoScreen(slug: 'terms', title: 'Terms and Conditions'),
       ),
       GoRoute(
         path: AppRoutes.risk,
         name: 'risk',
-        builder: (_, _) => const InfoScreen(
-          title: 'Risk Disclosure',
-          content:
-              'Mutual fund investments are subject to market risks. Read all scheme-related documents carefully before investing.',
-        ),
+        builder: (_, _) =>
+            const InfoScreen(slug: 'risk', title: 'Risk Disclosure'),
       ),
     ],
     errorBuilder: (context, state) => Scaffold(
@@ -393,11 +328,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text("We couldn't find that page."),
+                const Text('The requested page could not be found.'),
                 const SizedBox(height: 12),
                 ElevatedButton(
                   onPressed: () => context.go(AppRoutes.landing),
-                  child: const Text('Go to home'),
+                  child: const Text('Back to home'),
                 ),
               ],
             ),

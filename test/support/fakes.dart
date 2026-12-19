@@ -232,14 +232,75 @@ class FakeProfileRepository implements ProfileRepository {
   RiskProfile? savedRiskProfile;
   final savedRiskAnswers = <Map<String, int>>[];
 
+  /// The questionnaire version the fake API has in use. Change it after the
+  /// questions are shown to make saving fail as if they changed meanwhile.
+  int riskVersion = 1;
+
+  /// The languages the questions were asked for, in order.
+  final riskLanguages = <String>[];
+
+  @override
+  Future<RiskQuestionnaire> riskQuestionnaire(String language) {
+    riskLanguages.add(language);
+    return _load(sampleRiskQuestionnaire(riskVersion));
+  }
+
   @override
   Future<RiskProfile?> riskProfile() => _load(savedRiskProfile);
 
   /// Always gives the sample client's result; the API does the scoring.
   @override
-  Future<void> saveRiskProfile(Map<String, int> answers) async {
+  Future<void> saveRiskProfile(int version, Map<String, int> answers) async {
+    if (version != riskVersion) {
+      throw const AppException(
+        'The questions have changed. Please answer them again.',
+        statusCode: 409,
+        code: 'QUESTIONNAIRE_CHANGED',
+      );
+    }
     savedRiskAnswers.add({...answers});
     savedRiskProfile = sampleRiskProfile();
+  }
+
+  /// Twelve questions of four answers, as the API serves them. Version 2
+  /// rewords the first question.
+  static RiskQuestionnaire sampleRiskQuestionnaire([int version = 1]) {
+    RiskQuestion question(String code, String text) => RiskQuestion(
+      code: code,
+      text: text,
+      answers: [
+        for (var n = 1; n <= 4; n++)
+          RiskAnswer(number: n, text: '$code answer $n'),
+      ],
+    );
+    return RiskQuestionnaire(
+      version: version,
+      capacity: [
+        question(
+          'age',
+          version == 1 ? 'How old are you?' : 'What is your age?',
+        ),
+        question('incomeStability', 'How steady is your income?'),
+        question('dependants', 'How many people depend on your income?'),
+        question('emergencyFund', 'How many months could your savings cover?'),
+        question('emiShare', 'How much of your income goes to EMIs?'),
+        question('netWorthShare', 'How much of your net worth is invested?'),
+      ],
+      tolerance: [
+        question('experience', 'How long have you invested?'),
+        question(
+          'marketFall',
+          'If your portfolio fell 20%, what would you do?',
+        ),
+        question('tradeOff', 'Which would you choose?'),
+        question(
+          'lossPeriod',
+          'How long could you wait for a loss to recover?',
+        ),
+        question('objective', 'What is your main objective?'),
+        question('swings', 'How comfortable are you with ups and downs?'),
+      ],
+    );
   }
 
   static RiskProfile sampleRiskProfile({bool expired = false}) => RiskProfile(

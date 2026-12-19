@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_async_view.dart';
@@ -62,107 +63,7 @@ class _RiskProfileScreenState extends ConsumerState<RiskProfileScreen> {
   );
 }
 
-/// A question: the API's name for it, its text, and four answers. Their
-/// order matters, because the API scores them 1 to 4.
-typedef _Question = (String id, String text, List<String> answers);
-
-List<_Question> _capacityQuestions(AppLocalizations l10n) => [
-  (
-    'age',
-    l10n.riskAge,
-    [l10n.riskAge1, l10n.riskAge2, l10n.riskAge3, l10n.riskAge4],
-  ),
-  (
-    'incomeStability',
-    l10n.riskIncome,
-    [l10n.riskIncome1, l10n.riskIncome2, l10n.riskIncome3, l10n.riskIncome4],
-  ),
-  (
-    'dependants',
-    l10n.riskDependants,
-    [
-      l10n.riskDependants1,
-      l10n.riskDependants2,
-      l10n.riskDependants3,
-      l10n.riskDependants4,
-    ],
-  ),
-  (
-    'emergencyFund',
-    l10n.riskEmergency,
-    [
-      l10n.riskEmergency1,
-      l10n.riskEmergency2,
-      l10n.riskEmergency3,
-      l10n.riskEmergency4,
-    ],
-  ),
-  (
-    'emiShare',
-    l10n.riskEmi,
-    [l10n.riskOver50, '30–50%', '10–30%', l10n.riskUnder10],
-  ),
-  (
-    'netWorthShare',
-    l10n.riskNetWorth,
-    [l10n.riskOver50, '25–50%', '10–25%', l10n.riskUnder10],
-  ),
-];
-
-List<_Question> _toleranceQuestions(AppLocalizations l10n) => [
-  (
-    'experience',
-    l10n.riskExperience,
-    [
-      l10n.riskExperience1,
-      l10n.riskExperience2,
-      l10n.riskExperience3,
-      l10n.riskExperience4,
-    ],
-  ),
-  (
-    'marketFall',
-    l10n.riskFall,
-    [l10n.riskFall1, l10n.riskFall2, l10n.riskFall3, l10n.riskFall4],
-  ),
-  (
-    'tradeOff',
-    l10n.riskTradeOff,
-    [
-      l10n.riskTradeOff1,
-      l10n.riskTradeOff2,
-      l10n.riskTradeOff3,
-      l10n.riskTradeOff4,
-    ],
-  ),
-  (
-    'lossPeriod',
-    l10n.riskLossPeriod,
-    [
-      l10n.riskLossPeriod1,
-      l10n.riskLossPeriod2,
-      l10n.riskLossPeriod3,
-      l10n.riskLossPeriod4,
-    ],
-  ),
-  (
-    'objective',
-    l10n.riskObjective,
-    [
-      l10n.riskObjective1,
-      l10n.riskObjective2,
-      l10n.riskObjective3,
-      l10n.riskObjective4,
-    ],
-  ),
-  (
-    'swings',
-    l10n.riskSwings,
-    [l10n.riskSwings1, l10n.riskSwings2, l10n.riskSwings3, l10n.riskSwings4],
-  ),
-];
-
-class _Questionnaire extends ConsumerStatefulWidget {
+class _Questionnaire extends ConsumerWidget {
   const _Questionnaire({required this.onSaved, this.onCancel});
 
   final VoidCallback onSaved;
@@ -171,19 +72,48 @@ class _Questionnaire extends ConsumerStatefulWidget {
   final VoidCallback? onCancel;
 
   @override
-  ConsumerState<_Questionnaire> createState() => _QuestionnaireState();
+  Widget build(BuildContext context, WidgetRef ref) => AppAsyncView(
+    value: ref.watch(riskQuestionnaireProvider),
+    onRetry: () => ref.invalidate(riskQuestionnaireProvider),
+    builder: (questionnaire) => _Answers(
+      // New questions start a fresh set of answers.
+      key: ValueKey(questionnaire.version),
+      questionnaire: questionnaire,
+      onSaved: onSaved,
+      onCancel: onCancel,
+    ),
+  );
 }
 
-class _QuestionnaireState extends ConsumerState<_Questionnaire> {
+/// The questions come from the API, so the advisory team can change them
+/// without a new app release.
+class _Answers extends ConsumerStatefulWidget {
+  const _Answers({
+    super.key,
+    required this.questionnaire,
+    required this.onSaved,
+    this.onCancel,
+  });
+
+  final RiskQuestionnaire questionnaire;
+  final VoidCallback onSaved;
+  final VoidCallback? onCancel;
+
+  @override
+  ConsumerState<_Answers> createState() => _AnswersState();
+}
+
+class _AnswersState extends ConsumerState<_Answers> {
   final _answers = <String, int>{};
   final _cards = <String, GlobalKey>{};
   bool _checked = false;
   bool _busy = false;
   String? _error;
 
-  Future<void> _save(List<_Question> questions) async {
-    final missing = questions
-        .where((question) => !_answers.containsKey(question.$1))
+  Future<void> _save() async {
+    final questionnaire = widget.questionnaire;
+    final missing = questionnaire.all
+        .where((question) => !_answers.containsKey(question.code))
         .firstOrNull;
     if (missing != null) {
       setState(() {
@@ -191,7 +121,7 @@ class _QuestionnaireState extends ConsumerState<_Questionnaire> {
         _error = context.l10n.riskAnswerAll;
       });
       await Scrollable.ensureVisible(
-        _cards[missing.$1]!.currentContext!,
+        _cards[missing.code]!.currentContext!,
         duration: const Duration(milliseconds: 250),
       );
       return;
@@ -201,10 +131,20 @@ class _QuestionnaireState extends ConsumerState<_Questionnaire> {
       _error = null;
     });
     try {
-      await ref.read(profileRepositoryProvider).saveRiskProfile(_answers);
+      await ref
+          .read(profileRepositoryProvider)
+          .saveRiskProfile(questionnaire.version, _answers);
       ref.invalidate(riskProfileProvider);
       await ref.read(riskProfileProvider.future);
       if (mounted) widget.onSaved();
+    } on AppException catch (error) {
+      if (!mounted) return;
+      setState(() => _error = error.message);
+      // The questions changed while they were being answered: load the new ones.
+      if (error.code == 'QUESTIONNAIRE_CHANGED') {
+        showMessage(context, error.message);
+        ref.invalidate(riskQuestionnaireProvider);
+      }
     } catch (error) {
       if (mounted) setState(() => _error = errorMessage(context, error));
     } finally {
@@ -215,15 +155,14 @@ class _QuestionnaireState extends ConsumerState<_Questionnaire> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final capacity = _capacityQuestions(l10n);
-    final tolerance = _toleranceQuestions(l10n);
+    final questionnaire = widget.questionnaire;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(l10n.riskProfileIntro),
         for (final (title, questions) in [
-          (l10n.riskCapacitySection, capacity),
-          (l10n.riskToleranceSection, tolerance),
+          (l10n.riskCapacitySection, questionnaire.capacity),
+          (l10n.riskToleranceSection, questionnaire.tolerance),
         ]) ...[
           const SizedBox(height: 16),
           AppSectionHeading(title: title),
@@ -238,7 +177,7 @@ class _QuestionnaireState extends ConsumerState<_Questionnaire> {
           key: const ValueKey('risk-save'),
           label: l10n.riskSeeProfile,
           loading: _busy,
-          onPressed: () => _save([...capacity, ...tolerance]),
+          onPressed: _save,
         ),
         if (widget.onCancel != null)
           TextButton(
@@ -249,8 +188,8 @@ class _QuestionnaireState extends ConsumerState<_Questionnaire> {
     );
   }
 
-  Widget _card(_Question question) {
-    final (id, text, answers) = question;
+  Widget _card(RiskQuestion question) {
+    final id = question.code;
     return Card(
       key: _cards.putIfAbsent(id, GlobalKey.new),
       margin: const EdgeInsets.only(bottom: 8),
@@ -261,7 +200,10 @@ class _QuestionnaireState extends ConsumerState<_Questionnaire> {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(text, style: Theme.of(context).textTheme.titleSmall),
+              child: Text(
+                question.text,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
             ),
             if (_checked && !_answers.containsKey(id))
               Padding(
@@ -273,20 +215,20 @@ class _QuestionnaireState extends ConsumerState<_Questionnaire> {
               ),
             RadioGroup<int>(
               groupValue: _answers[id],
-              onChanged: (score) => setState(() {
-                _answers[id] = score!;
+              onChanged: (number) => setState(() {
+                _answers[id] = number!;
                 _error = null;
               }),
               child: Column(
                 children: [
-                  for (final (index, answer) in answers.indexed)
+                  for (final answer in question.answers)
                     RadioListTile<int>(
-                      key: ValueKey('risk-$id-${index + 1}'),
+                      key: ValueKey('risk-$id-${answer.number}'),
                       dense: true,
                       enabled: !_busy,
-                      value: index + 1,
+                      value: answer.number,
                       title: Text(
-                        answer,
+                        answer.text,
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                     ),

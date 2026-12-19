@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_data.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../l10n/l10n.dart';
 import '../../authentication/application/auth_state.dart';
 import '../../authentication/data/authentication_providers.dart';
 import '../domain/exchange_profile.dart';
@@ -48,11 +49,16 @@ abstract interface class ProfileRepository {
   /// Saves the About you answers. Needs completed KYC.
   Future<ExchangeProfile> saveExchangeProfile(ExchangeProfile profile);
 
+  /// The risk questions in use, in [language] (en, hi or mr).
+  Future<RiskQuestionnaire> riskQuestionnaire(String language);
+
   /// Null until the questionnaire has been answered.
   Future<RiskProfile?> riskProfile();
 
-  /// Saves a new profile from the answers: question name to a score of 1-4.
-  Future<void> saveRiskProfile(Map<String, int> answers);
+  /// Saves a new profile from the answers to questionnaire [version]: question
+  /// code to the number of the chosen answer. Fails with the code
+  /// QUESTIONNAIRE_CHANGED when the questions have changed since.
+  Future<void> saveRiskProfile(int version, Map<String, int> answers);
 }
 
 final profileRepositoryProvider = Provider<ProfileRepository>(
@@ -108,6 +114,12 @@ final exchangeProfileProvider = FutureProvider.autoDispose<ExchangeProfile?>(
 
 final riskProfileProvider = FutureProvider.autoDispose<RiskProfile?>(
   (ref) => _repository(ref).riskProfile(),
+);
+
+final riskQuestionnaireProvider = FutureProvider.autoDispose<RiskQuestionnaire>(
+  (ref) => _repository(
+    ref,
+  ).riskQuestionnaire(ref.watch(localeProvider).languageCode),
 );
 
 class ApiProfileRepository implements ProfileRepository {
@@ -244,8 +256,24 @@ class ApiProfileRepository implements ProfileRepository {
   }
 
   @override
-  Future<void> saveRiskProfile(Map<String, int> answers) => apiData<Object?>(
-    () => _dio.post<dynamic>('$_path/risk-profile', data: {'answers': answers}),
-    fallback: _saveFailed,
-  );
+  Future<RiskQuestionnaire> riskQuestionnaire(String language) async =>
+      RiskQuestionnaire.fromJson(
+        await apiData<Map<String, dynamic>>(
+          () => _dio.get<dynamic>(
+            '$_path/risk-profile/questions',
+            queryParameters: {'lang': language},
+          ),
+          fallback: _loadFailed,
+        ),
+      );
+
+  @override
+  Future<void> saveRiskProfile(int version, Map<String, int> answers) =>
+      apiData<Object?>(
+        () => _dio.post<dynamic>(
+          '$_path/risk-profile',
+          data: {'version': version, 'answers': answers},
+        ),
+        fallback: _saveFailed,
+      );
 }

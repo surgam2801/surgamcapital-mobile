@@ -1784,10 +1784,45 @@ void main() {
         expired: true,
       );
     await _openApp(tester, AppRoutes.riskProfile, profile: profile);
-    expect(
-      find.textContaining('This profile is more than 12 months old'),
-      findsOneWidget,
+    expect(find.textContaining('This profile has expired'), findsOneWidget);
+  });
+
+  testWidgets('risk questions come from the API, and changed ones reload', (
+    tester,
+  ) async {
+    Future<void> tap(String key) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+    }
+
+    final profile = FakeProfileRepository();
+    await _openApp(tester, AppRoutes.riskProfile, profile: profile);
+    expect(profile.riskLanguages, ['en']);
+    expect(find.text('age answer 1'), findsOneWidget);
+    final codes = FakeProfileRepository.sampleRiskQuestionnaire().all.map(
+      (question) => question.code,
     );
+    for (final code in codes) {
+      await tap('risk-$code-2');
+    }
+    // The advisory team activates new questions while these are answered.
+    profile.riskVersion = 2;
+    await tap('risk-save');
+    expect(profile.savedRiskAnswers, isEmpty);
+    expect(find.text('What is your age?'), findsOneWidget);
+    expect(find.text('Choose an answer'), findsNothing);
+
+    for (final code in codes) {
+      await tap('risk-$code-3');
+    }
+    await tap('risk-save');
+    expect(profile.savedRiskAnswers, [
+      {for (final code in codes) code: 3},
+    ]);
+    expect(find.byKey(const ValueKey('risk-tier')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   for (final signedIn in [true, false]) {

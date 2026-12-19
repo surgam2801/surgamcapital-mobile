@@ -80,3 +80,69 @@ class RiskProfile {
   final bool expired;
   final List<GoalPortfolio> goals;
 }
+
+/// One answer to a risk question. The API knows its points; the app only
+/// sends back [number].
+class RiskAnswer {
+  const RiskAnswer({required this.number, required this.text});
+
+  factory RiskAnswer.fromJson(Map<String, dynamic> json) =>
+      RiskAnswer(number: json['number'] as int, text: json['text'] as String);
+
+  final int number;
+  final String text;
+}
+
+class RiskQuestion {
+  const RiskQuestion({
+    required this.code,
+    required this.text,
+    required this.answers,
+  });
+
+  factory RiskQuestion.fromJson(Map<String, dynamic> json) => RiskQuestion(
+    code: json['code'] as String,
+    text: json['text'] as String,
+    answers: jsonObjects(json['answers']).map(RiskAnswer.fromJson).toList(),
+  );
+
+  /// The API's name for the question, such as `age`.
+  final String code;
+  final String text;
+  final List<RiskAnswer> answers;
+}
+
+/// The questions in use, in the investor's language. They come from the API,
+/// so the advisory team can change them without a new app release.
+class RiskQuestionnaire {
+  const RiskQuestionnaire({
+    required this.version,
+    required this.capacity,
+    required this.tolerance,
+  });
+
+  factory RiskQuestionnaire.fromJson(Map<String, dynamic> json) {
+    List<RiskQuestion> section(String code) => jsonObjects(
+      jsonObjects(json['sections']).firstWhere(
+        (section) => section['code'] == code,
+        orElse: () => const {},
+      )['questions'],
+    ).map(RiskQuestion.fromJson).toList();
+    return RiskQuestionnaire(
+      version: json['version'] as int,
+      capacity: section('CAPACITY'),
+      tolerance: section('TOLERANCE'),
+    );
+  }
+
+  /// Sent back with the answers, so answers to old questions are refused.
+  final int version;
+
+  /// Questions about the loss the investor's finances can bear.
+  final List<RiskQuestion> capacity;
+
+  /// Questions about the loss the investor is comfortable with.
+  final List<RiskQuestion> tolerance;
+
+  List<RiskQuestion> get all => [...capacity, ...tolerance];
+}

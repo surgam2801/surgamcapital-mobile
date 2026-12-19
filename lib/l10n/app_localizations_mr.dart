@@ -995,181 +995,13 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get riskProfileIntro =>
-      'तुमची आर्थिक स्थिती आणि तोट्याबद्दल तुम्हाला काय वाटते यावर 12 प्रश्नांची उत्तरे द्या. कोणतेही उत्तर बरोबर किंवा चूक नाही.';
+      'तुमची आर्थिक स्थिती आणि तोट्याबद्दल तुम्हाला काय वाटते यावर या प्रश्नांची उत्तरे द्या. कोणतेही उत्तर बरोबर किंवा चूक नाही.';
 
   @override
   String get riskCapacitySection => 'तुमची आर्थिक स्थिती';
 
   @override
   String get riskToleranceSection => 'जोखमीबाबत तुमची सहजता';
-
-  @override
-  String get riskAge => 'तुमचे वय किती आहे?';
-
-  @override
-  String get riskAge1 => '60 किंवा त्याहून जास्त';
-
-  @override
-  String get riskAge2 => '45–59';
-
-  @override
-  String get riskAge3 => '35–44';
-
-  @override
-  String get riskAge4 => '35 पेक्षा कमी';
-
-  @override
-  String get riskIncome => 'तुमचे उत्पन्न किती स्थिर आहे?';
-
-  @override
-  String get riskIncome1 => 'अनियमित, किंवा मी निवृत्त आहे';
-
-  @override
-  String get riskIncome2 => 'कमी-जास्त होते';
-
-  @override
-  String get riskIncome3 => 'स्थिर पगार';
-
-  @override
-  String get riskIncome4 => 'खूप स्थिर आणि वाढणारे';
-
-  @override
-  String get riskDependants => 'तुमच्या उत्पन्नावर किती जण अवलंबून आहेत?';
-
-  @override
-  String get riskDependants1 => '4 किंवा जास्त';
-
-  @override
-  String get riskDependants2 => '3';
-
-  @override
-  String get riskDependants3 => '1–2';
-
-  @override
-  String get riskDependants4 => 'कोणीही नाही';
-
-  @override
-  String get riskEmergency =>
-      'तुमची आपत्कालीन बचत किती महिन्यांचा खर्च भागवू शकते?';
-
-  @override
-  String get riskEmergency1 => 'माझ्याकडे आपत्कालीन बचत नाही';
-
-  @override
-  String get riskEmergency2 => '3 महिन्यांपेक्षा कमी';
-
-  @override
-  String get riskEmergency3 => '3–6 महिने';
-
-  @override
-  String get riskEmergency4 => '6 महिन्यांपेक्षा जास्त';
-
-  @override
-  String get riskEmi => 'तुमच्या उत्पन्नाचा किती भाग EMI मध्ये जातो?';
-
-  @override
-  String get riskNetWorth =>
-      'तुम्ही तुमच्या एकूण संपत्तीचा किती भाग इथे गुंतवणार आहात?';
-
-  @override
-  String get riskOver50 => '50% पेक्षा जास्त';
-
-  @override
-  String get riskUnder10 => '10% पेक्षा कमी';
-
-  @override
-  String get riskExperience =>
-      'तुम्ही किती काळापासून म्युच्युअल फंड किंवा शेअर्समध्ये गुंतवणूक करत आहात?';
-
-  @override
-  String get riskExperience1 => 'मी अजून गुंतवणूक केलेली नाही';
-
-  @override
-  String get riskExperience2 => '2 वर्षांपेक्षा कमी';
-
-  @override
-  String get riskExperience3 => '2–5 वर्षे';
-
-  @override
-  String get riskExperience4 => '5 वर्षांपेक्षा जास्त';
-
-  @override
-  String get riskFall =>
-      'तुमचा पोर्टफोलिओ एका महिन्यात 20% घसरला, तर तुम्ही काय कराल?';
-
-  @override
-  String get riskFall1 => 'सर्व विकेन';
-
-  @override
-  String get riskFall2 => 'काही भाग विकेन';
-
-  @override
-  String get riskFall3 => 'तसेच ठेवेन';
-
-  @override
-  String get riskFall4 => 'आणखी गुंतवणूक करेन';
-
-  @override
-  String get riskTradeOff => 'तुम्ही काय निवडाल?';
-
-  @override
-  String get riskTradeOff1 => 'माझे भांडवल सुरक्षित राहावे';
-
-  @override
-  String get riskTradeOff2 => 'मुख्यतः स्थिरता';
-
-  @override
-  String get riskTradeOff3 => 'स्थिरता आणि वाढ यांचा समतोल';
-
-  @override
-  String get riskTradeOff4 => 'जास्तीत जास्त वाढ';
-
-  @override
-  String get riskLossPeriod =>
-      'तोटा भरून निघण्यासाठी तुम्ही जास्तीत जास्त किती काळ थांबू शकता?';
-
-  @override
-  String get riskLossPeriod1 => '6 महिन्यांपेक्षा कमी';
-
-  @override
-  String get riskLossPeriod2 => '6–12 महिने';
-
-  @override
-  String get riskLossPeriod3 => '1–3 वर्षे';
-
-  @override
-  String get riskLossPeriod4 => '3 वर्षांपेक्षा जास्त';
-
-  @override
-  String get riskObjective => 'तुमचे मुख्य उद्दिष्ट काय आहे?';
-
-  @override
-  String get riskObjective1 => 'नियमित उत्पन्न';
-
-  @override
-  String get riskObjective2 => 'महागाईवर मात करणे';
-
-  @override
-  String get riskObjective3 => 'दीर्घकालीन वाढ';
-
-  @override
-  String get riskObjective4 => 'वेगाने संपत्ती निर्माण';
-
-  @override
-  String get riskSwings =>
-      'दरवर्षी कमी-जास्त होणाऱ्या परताव्याबाबत तुम्ही किती सहज आहात?';
-
-  @override
-  String get riskSwings1 => 'खूप कमी सहज';
-
-  @override
-  String get riskSwings2 => 'कमी सहज';
-
-  @override
-  String get riskSwings3 => 'मध्यम सहज';
-
-  @override
-  String get riskSwings4 => 'खूप सहज';
 
   @override
   String get riskAnswerRequired => 'एक उत्तर निवडा';
@@ -1210,7 +1042,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get riskExpired =>
-      'हे प्रोफाइल 12 महिन्यांपेक्षा जुने आहे. ते अपडेट करण्यासाठी प्रश्नांची उत्तरे पुन्हा द्या.';
+      'या प्रोफाइलची मुदत संपली आहे. ते अपडेट करण्यासाठी प्रश्नांची उत्तरे पुन्हा द्या.';
 
   @override
   String get riskConservative => 'कंझर्व्हेटिव्ह';
@@ -1229,7 +1061,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get riskModelPortfoliosNote =>
-      '3 वर्षांपेक्षा कमी काळात लागणारे पैसे नेहमी शॉर्ट-टर्म गोल पोर्टफोलिओमध्ये जातात.';
+      'तुमचे जोखीम प्रोफाइल आणि प्रत्येक उद्दिष्टापर्यंत उरलेली वर्षे यांवर आधारित.';
 
   @override
   String get riskNoGoals =>

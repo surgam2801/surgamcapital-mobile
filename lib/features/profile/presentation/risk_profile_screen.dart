@@ -160,14 +160,20 @@ class _AnswersState extends ConsumerState<_Answers> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(l10n.riskProfileIntro),
-        for (final (title, questions) in [
-          (l10n.riskCapacitySection, questionnaire.capacity),
-          (l10n.riskToleranceSection, questionnaire.tolerance),
-        ]) ...[
-          const SizedBox(height: 16),
-          AppSectionHeading(title: title),
-          for (final question in questions) _card(question),
-        ],
+        for (final (title, note, questions) in [
+          (l10n.riskCapacitySection, null, questionnaire.capacity),
+          (l10n.riskToleranceSection, null, questionnaire.tolerance),
+          (
+            l10n.riskComposureSection,
+            l10n.riskComposureSectionNote,
+            questionnaire.composure,
+          ),
+        ])
+          if (questions.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            AppSectionHeading(title: title, subtitle: note),
+            for (final question in questions) _card(question),
+          ],
         if (_error != null) ...[
           const SizedBox(height: 8),
           Text(_error!, style: TextStyle(color: AppColors.error)),
@@ -290,8 +296,22 @@ class _Result extends StatelessWidget {
             subtitle: l10n.riskToleranceNote,
             amount: _tierLabel(l10n, profile.tolerance),
           ),
+          if (profile.composure != null)
+            AppRecordRow(
+              title: l10n.riskComposure,
+              subtitle: l10n.riskComposureNote,
+              amount: _composureLabel(l10n, profile.composure!),
+            ),
           AppFactRow(l10n.riskValidUntil, formatDate(profile.validUntil)),
         ]),
+        if (profile.sayDoGap) ...[
+          const SizedBox(height: 12),
+          _Note(key: const ValueKey('risk-say-do'), text: l10n.riskSayDoGap),
+        ],
+        if (profile.composure == Composure.untested) ...[
+          const SizedBox(height: 12),
+          _Note(text: l10n.riskUntested),
+        ],
         const SizedBox(height: 16),
         AppSectionHeading(
           title: l10n.riskModelPortfolios,
@@ -308,9 +328,20 @@ class _Result extends StatelessWidget {
           AppRecordCard([
             for (final goal in profile.goals)
               AppRecordRow(
+                key: goal.goalId == null
+                    ? null
+                    : ValueKey('risk-goal-${goal.goalId}'),
                 title: goal.goalName,
                 subtitle: l10n.riskYearsLeft(goal.years),
                 amount: _portfolioLabel(l10n, goal.portfolio),
+                onTap: goal.goalId == null
+                    ? null
+                    : () => showModalBottomSheet<void>(
+                        context: context,
+                        isScrollControlled: true,
+                        showDragHandle: true,
+                        builder: (_) => _ProposalSheet(goal.goalId!),
+                      ),
               ),
           ]),
         const SizedBox(height: 12),
@@ -328,6 +359,99 @@ class _Result extends StatelessWidget {
     );
   }
 }
+
+/// A highlighted note in the result.
+class _Note extends StatelessWidget {
+  const _Note({super.key, required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: AppColors.warning.withValues(alpha: 0.1),
+      border: Border.all(color: AppColors.warning.withValues(alpha: 0.4)),
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Text(text),
+  );
+}
+
+/// The draft mix and SIP range for one goal. It names no fund.
+class _ProposalSheet extends ConsumerWidget {
+  const _ProposalSheet(this.goalId);
+
+  final String goalId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context).textTheme;
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: AppAsyncView(
+          value: ref.watch(goalProposalProvider(goalId)),
+          onRetry: () => ref.invalidate(goalProposalProvider(goalId)),
+          builder: (proposal) => proposal == null
+              ? Text(l10n.riskProposalNeedsProfile)
+              : Column(
+                  key: const ValueKey('risk-proposal'),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(proposal.goalName, style: theme.titleLarge),
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.riskProposalPortfolio(
+                        _portfolioLabel(l10n, proposal.portfolio),
+                        proposal.expectedReturnPct.toStringAsFixed(1),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    AppRecordCard([
+                      AppRecordRow(
+                        title: l10n.riskProposalSip,
+                        subtitle: l10n.riskProposalRange(
+                          formatInr(proposal.sipLowReturn),
+                          formatInr(proposal.sipHighReturn),
+                        ),
+                        amount: formatInr(proposal.sipExpected),
+                      ),
+                    ]),
+                    const SizedBox(height: 12),
+                    AppRecordCard([
+                      for (final line in proposal.lines)
+                        AppRecordRow(
+                          title: line.category,
+                          subtitle:
+                              '${line.assetClass} · ${line.weightPct.round()}%',
+                          amount: formatInr(line.monthlySip),
+                        ),
+                    ]),
+                    if (proposal.talkFirst) ...[
+                      const SizedBox(height: 12),
+                      _Note(text: l10n.riskProposalTalkFirst),
+                    ],
+                    const SizedBox(height: 12),
+                    Text(
+                      proposal.note,
+                      style: TextStyle(color: AppColors.secondaryText),
+                    ),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+String _composureLabel(AppLocalizations l10n, Composure composure) =>
+    switch (composure) {
+      Composure.passed => l10n.riskComposurePassed,
+      Composure.notPassed => l10n.riskComposureNotPassed,
+      Composure.untested => l10n.riskComposureUntested,
+    };
 
 String _tierLabel(AppLocalizations l10n, RiskTier tier) => switch (tier) {
   RiskTier.conservative => l10n.riskConservative,

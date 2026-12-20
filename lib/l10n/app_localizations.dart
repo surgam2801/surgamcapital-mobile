@@ -79,8 +79,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,9 +87,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -2041,7 +2038,7 @@ abstract class AppLocalizations {
   /// No description provided for @riskApprovalNote.
   ///
   /// In en, this message translates to:
-  /// **'Your advisor needs to approve this profile before recommending funds. Each fund’s riskometer should be at or below your profile.'**
+  /// **'Tap a goal to see its suggested mix. Your advisor approves this profile and picks the funds from Surgam\'s approved list.'**
   String get riskApprovalNote;
 
   /// No description provided for @aboutYou.
@@ -2373,6 +2370,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'These funds were not bought, so the {amount} you paid goes back to the bank account it came from. If it does not arrive, contact your advisor.'**
   String refundPending(String amount);
+
+  /// No description provided for @riskComposureSection.
+  ///
+  /// In en, this message translates to:
+  /// **'What you do when markets fall'**
+  String get riskComposureSection;
+
+  /// No description provided for @riskComposureSectionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'What you have done before counts more than what you expect to do.'**
+  String get riskComposureSectionNote;
+
+  /// No description provided for @riskComposure.
+  ///
+  /// In en, this message translates to:
+  /// **'Behaviour in market falls'**
+  String get riskComposure;
+
+  /// No description provided for @riskComposureNote.
+  ///
+  /// In en, this message translates to:
+  /// **'What you did, or would do, when prices fell'**
+  String get riskComposureNote;
+
+  /// No description provided for @riskComposurePassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Held steady'**
+  String get riskComposurePassed;
+
+  /// No description provided for @riskComposureNotPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold or paused'**
+  String get riskComposureNotPassed;
+
+  /// No description provided for @riskComposureUntested.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet tested'**
+  String get riskComposureUntested;
+
+  /// No description provided for @riskSayDoGap.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answers say you would hold on in a fall, but in a past fall you sold or paused. We have set your profile one step more careful, and your advisor will talk it through with you before you invest.'**
+  String get riskSayDoGap;
+
+  /// No description provided for @riskUntested.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not invested through a big fall yet, so long goals start with Growth-lite. We will look again after 12 months of SIPs.'**
+  String get riskUntested;
+
+  /// No description provided for @riskProposalNeedsProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer the risk questions to see the mix for this goal.'**
+  String get riskProposalNeedsProfile;
+
+  /// No description provided for @riskProposalPortfolio.
+  ///
+  /// In en, this message translates to:
+  /// **'{portfolio} portfolio, about {pct}% a year expected'**
+  String riskProposalPortfolio(String portfolio, String pct);
+
+  /// No description provided for @riskProposalSip.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly SIP needed with this mix'**
+  String get riskProposalSip;
+
+  /// No description provided for @riskProposalRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{low} if returns are lower, {high} if higher'**
+  String riskProposalRange(String low, String high);
+
+  /// No description provided for @riskProposalTalkFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Your advisor will talk to you before anything is bought for this goal.'**
+  String get riskProposalTalkFirst;
 }
 
 class _AppLocalizationsDelegate

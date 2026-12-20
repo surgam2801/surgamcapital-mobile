@@ -1093,7 +1093,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get riskApprovalNote =>
-      'Your advisor needs to approve this profile before recommending funds. Each fund’s riskometer should be at or below your profile.';
+      'Tap a goal to see its suggested mix. Your advisor approves this profile and picks the funds from Surgam\'s approved list.';
 
   @override
   String get aboutYou => 'About you';
@@ -1276,4 +1276,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String refundPending(String amount) {
     return 'These funds were not bought, so the $amount you paid goes back to the bank account it came from. If it does not arrive, contact your advisor.';
   }
+
+  @override
+  String get riskComposureSection => 'What you do when markets fall';
+
+  @override
+  String get riskComposureSectionNote =>
+      'What you have done before counts more than what you expect to do.';
+
+  @override
+  String get riskComposure => 'Behaviour in market falls';
+
+  @override
+  String get riskComposureNote => 'What you did, or would do, when prices fell';
+
+  @override
+  String get riskComposurePassed => 'Held steady';
+
+  @override
+  String get riskComposureNotPassed => 'Sold or paused';
+
+  @override
+  String get riskComposureUntested => 'Not yet tested';
+
+  @override
+  String get riskSayDoGap =>
+      'Your answers say you would hold on in a fall, but in a past fall you sold or paused. We have set your profile one step more careful, and your advisor will talk it through with you before you invest.';
+
+  @override
+  String get riskUntested =>
+      'You have not invested through a big fall yet, so long goals start with Growth-lite. We will look again after 12 months of SIPs.';
+
+  @override
+  String get riskProposalNeedsProfile =>
+      'Answer the risk questions to see the mix for this goal.';
+
+  @override
+  String riskProposalPortfolio(String portfolio, String pct) {
+    return '$portfolio portfolio, about $pct% a year expected';
+  }
+
+  @override
+  String get riskProposalSip => 'Monthly SIP needed with this mix';
+
+  @override
+  String riskProposalRange(String low, String high) {
+    return '$low if returns are lower, $high if higher';
+  }
+
+  @override
+  String get riskProposalTalkFirst =>
+      'Your advisor will talk to you before anything is bought for this goal.';
 }

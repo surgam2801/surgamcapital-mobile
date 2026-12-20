@@ -602,7 +602,7 @@
       }
     }
   },
-  "riskApprovalNote": "Your advisor needs to approve this profile before recommending funds. Each fund’s riskometer should be at or below your profile.",
+  "riskApprovalNote": "Tap a goal to see its suggested mix. Your advisor approves this profile and picks the funds from Surgam's approved list.",
   "aboutYou": "About you",
   "aboutYouLinkNote": "Occupation, income and address for your investment account",
   "aboutYouIntro": "Fund houses and the exchange need these details to open your investment account. They stay private.",
@@ -671,5 +671,39 @@
         "type": "String"
       }
     }
-  }
+  },
+  "riskComposureSection": "What you do when markets fall",
+  "riskComposureSectionNote": "What you have done before counts more than what you expect to do.",
+  "riskComposure": "Behaviour in market falls",
+  "riskComposureNote": "What you did, or would do, when prices fell",
+  "riskComposurePassed": "Held steady",
+  "riskComposureNotPassed": "Sold or paused",
+  "riskComposureUntested": "Not yet tested",
+  "riskSayDoGap": "Your answers say you would hold on in a fall, but in a past fall you sold or paused. We have set your profile one step more careful, and your advisor will talk it through with you before you invest.",
+  "riskUntested": "You have not invested through a big fall yet, so long goals start with Growth-lite. We will look again after 12 months of SIPs.",
+  "riskProposalNeedsProfile": "Answer the risk questions to see the mix for this goal.",
+  "riskProposalPortfolio": "{portfolio} portfolio, about {pct}% a year expected",
+  "@riskProposalPortfolio": {
+    "placeholders": {
+      "portfolio": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "riskProposalSip": "Monthly SIP needed with this mix",
+  "riskProposalRange": "{low} if returns are lower, {high} if higher",
+  "@riskProposalRange": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "riskProposalTalkFirst": "Your advisor will talk to you before anything is bought for this goal."
 }

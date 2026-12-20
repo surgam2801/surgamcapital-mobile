@@ -236,17 +236,72 @@ class FakeProfileRepository implements ProfileRepository {
   /// questions are shown to make saving fail as if they changed meanwhile.
   int riskVersion = 1;
 
+  /// Serve version 2's COMPOSURE section too.
+  bool composureQuestions = false;
+
   /// The languages the questions were asked for, in order.
   final riskLanguages = <String>[];
 
   @override
   Future<RiskQuestionnaire> riskQuestionnaire(String language) {
     riskLanguages.add(language);
-    return _load(sampleRiskQuestionnaire(riskVersion));
+    final q = sampleRiskQuestionnaire(riskVersion);
+    return _load(
+      composureQuestions
+          ? RiskQuestionnaire(
+              version: q.version,
+              capacity: q.capacity,
+              tolerance: q.tolerance,
+              composure: const [
+                RiskQuestion(
+                  code: 'pastFall',
+                  text: 'In a past fall, what did you do?',
+                  answers: [
+                    RiskAnswer(number: 1, text: 'I was not investing then'),
+                    RiskAnswer(number: 2, text: 'Sold most'),
+                    RiskAnswer(number: 3, text: 'Held on'),
+                  ],
+                ),
+              ],
+            )
+          : q,
+    );
   }
 
   @override
   Future<RiskProfile?> riskProfile() => _load(savedRiskProfile);
+
+  /// Served for every goal once a profile is saved, like the API.
+  GoalProposal? proposal = sampleProposal();
+
+  @override
+  Future<GoalProposal?> goalProposal(String goalId) =>
+      _load(savedRiskProfile == null ? null : proposal);
+
+  static GoalProposal sampleProposal() => const GoalProposal(
+    goalName: 'Retirement',
+    portfolio: ModelPortfolio.growthLite,
+    expectedReturnPct: 8.9,
+    sipLowReturn: 41000,
+    sipExpected: 35000,
+    sipHighReturn: 29800,
+    lines: [
+      ProposalLine(
+        category: 'Large Cap',
+        assetClass: 'Equity',
+        weightPct: 25,
+        monthlySip: 8800,
+      ),
+      ProposalLine(
+        category: 'Short Duration',
+        assetClass: 'Debt',
+        weightPct: 25,
+        monthlySip: 8800,
+      ),
+    ],
+    talkFirst: true,
+    note: 'A draft for discussion with your advisor.',
+  );
 
   /// Always gives the sample client's result; the API does the scoring.
   @override

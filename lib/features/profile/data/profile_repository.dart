@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/errors/app_exception.dart';
 import '../../../core/network/api_data.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../l10n/l10n.dart';
@@ -59,6 +60,10 @@ abstract interface class ProfileRepository {
   /// code to the number of the chosen answer. Fails with the code
   /// QUESTIONNAIRE_CHANGED when the questions have changed since.
   Future<void> saveRiskProfile(int version, Map<String, int> answers);
+
+  /// The draft mix and SIP range for goal [goalId]; null until the risk
+  /// questionnaire has been answered.
+  Future<GoalProposal?> goalProposal(String goalId);
 }
 
 final profileRepositoryProvider = Provider<ProfileRepository>(
@@ -121,6 +126,13 @@ final riskQuestionnaireProvider = FutureProvider.autoDispose<RiskQuestionnaire>(
     ref,
   ).riskQuestionnaire(ref.watch(localeProvider).languageCode),
 );
+
+/// The draft mix for a goal, by goal id. Reloads with the risk profile.
+final goalProposalProvider = FutureProvider.autoDispose
+    .family<GoalProposal?, String>((ref, goalId) {
+      ref.watch(riskProfileProvider);
+      return _repository(ref).goalProposal(goalId);
+    });
 
 class ApiProfileRepository implements ProfileRepository {
   ApiProfileRepository(this._dio);
@@ -276,4 +288,19 @@ class ApiProfileRepository implements ProfileRepository {
         ),
         fallback: _saveFailed,
       );
+
+  @override
+  Future<GoalProposal?> goalProposal(String goalId) async {
+    try {
+      return GoalProposal.fromJson(
+        await apiData<Map<String, dynamic>>(
+          () => _dio.get<dynamic>('/api/v1/goals/$goalId/proposal'),
+          fallback: _loadFailed,
+        ),
+      );
+    } on AppException catch (error) {
+      if (error.code == 'RISK_PROFILE_NEEDED') return null;
+      rethrow;
+    }
+  }
 }

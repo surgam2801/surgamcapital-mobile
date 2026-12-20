@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:surgam_capital/features/profile/domain/risk_profile.dart';
 import 'package:surgam_capital/core/errors/app_exception.dart';
 import 'package:surgam_capital/core/widgets/app_shell.dart';
 import 'package:surgam_capital/app.dart';
@@ -1671,6 +1672,62 @@ void main() {
     expect(find.byKey(const ValueKey('risk-tier')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'behaviour questions show when the API has them, and a goal opens its mix',
+    (tester) async {
+      Future<void> tap(String key) async {
+        await tester.ensureVisible(find.byKey(ValueKey(key)));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(ValueKey(key)));
+        await tester.pumpAndSettle();
+      }
+
+      final profile = FakeProfileRepository()
+        ..composureQuestions = true
+        ..savedRiskProfile = RiskProfile(
+          tier: RiskTier.moderate,
+          capacity: RiskTier.moderatelyAggressive,
+          tolerance: RiskTier.aggressive,
+          validUntil: DateTime(2027, 12, 16),
+          expired: false,
+          composure: Composure.notPassed,
+          sayDoGap: true,
+          goals: const [
+            GoalPortfolio(
+              goalId: '7',
+              goalName: 'Retirement',
+              years: 19,
+              portfolio: ModelPortfolio.growthLite,
+            ),
+          ],
+        );
+      await _openApp(tester, AppRoutes.riskProfile, profile: profile);
+      expect(find.text('Sold or paused'), findsOneWidget);
+      expect(find.byKey(const ValueKey('risk-say-do')), findsOneWidget);
+
+      await tap('risk-goal-7');
+      expect(find.byKey(const ValueKey('risk-proposal')), findsOneWidget);
+      expect(
+        find.text('Growth-lite portfolio, about 8.9% a year expected'),
+        findsOneWidget,
+      );
+      expect(find.text('Large Cap'), findsOneWidget);
+      expect(
+        find.textContaining('Your advisor will talk to you'),
+        findsOneWidget,
+      );
+      Navigator.of(
+        tester.element(find.byKey(const ValueKey('risk-proposal'))),
+      ).pop();
+      await tester.pumpAndSettle();
+
+      await tap('risk-retake');
+      expect(find.text('What you do when markets fall'), findsOneWidget);
+      expect(find.text('In a past fall, what did you do?'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('fund scoring says when nothing is scored yet', (tester) async {
     await _openApp(tester, AppRoutes.fundScoring);

@@ -1093,7 +1093,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get riskApprovalNote =>
-      'फंड सुचवण्यापूर्वी तुमच्या सल्लागाराने हे प्रोफाइल मंजूर करणे आवश्यक आहे. प्रत्येक फंडाचा रिस्कोमीटर तुमच्या प्रोफाइलइतका किंवा त्यापेक्षा कमी असावा.';
+      'उद्दिष्टावर टॅप करून त्याचे सुचवलेले मिश्रण पाहा. तुमचे सल्लागार ही प्रोफाइल मंजूर करतात आणि Surgam च्या मंजूर यादीतून फंड निवडतात.';
 
   @override
   String get aboutYou => 'तुमच्याबद्दल';
@@ -1273,4 +1273,56 @@ class AppLocalizationsMr extends AppLocalizations {
   String refundPending(String amount) {
     return 'हे फंड खरेदी झाले नाहीत, त्यामुळे तुम्ही भरलेले $amount ज्या बँक खात्यातून आले त्याच खात्यात परत जातील. ते न आल्यास तुमच्या सल्लागाराशी संपर्क साधा.';
   }
+
+  @override
+  String get riskComposureSection => 'बाजार घसरल्यावर तुम्ही काय करता';
+
+  @override
+  String get riskComposureSectionNote =>
+      'तुम्ही आधी जे केले ते तुमच्या अपेक्षेपेक्षा जास्त महत्त्वाचे आहे.';
+
+  @override
+  String get riskComposure => 'बाजार घसरणीतील वर्तन';
+
+  @override
+  String get riskComposureNote =>
+      'किमती घसरल्यावर तुम्ही काय केले, किंवा काय कराल';
+
+  @override
+  String get riskComposurePassed => 'स्थिर राहिलात';
+
+  @override
+  String get riskComposureNotPassed => 'विकले किंवा थांबवले';
+
+  @override
+  String get riskComposureUntested => 'अजून तपासले नाही';
+
+  @override
+  String get riskSayDoGap =>
+      'तुमची उत्तरे सांगतात की घसरणीत तुम्ही टिकून राहाल, पण मागील घसरणीत तुम्ही विकले किंवा थांबवले. आम्ही तुमची प्रोफाइल एक पाऊल अधिक सावध ठेवली आहे, आणि गुंतवणुकीपूर्वी तुमचे सल्लागार तुमच्याशी बोलतील.';
+
+  @override
+  String get riskUntested =>
+      'तुम्ही अजून मोठ्या घसरणीत गुंतवणूक केलेली नाही, त्यामुळे दीर्घ उद्दिष्टे Growth-lite ने सुरू होतात. 12 महिन्यांच्या SIP नंतर आम्ही पुन्हा पाहू.';
+
+  @override
+  String get riskProposalNeedsProfile =>
+      'या उद्दिष्टाचे मिश्रण पाहण्यासाठी जोखमीच्या प्रश्नांची उत्तरे द्या.';
+
+  @override
+  String riskProposalPortfolio(String portfolio, String pct) {
+    return '$portfolio पोर्टफोलिओ, वार्षिक सुमारे $pct% अपेक्षित';
+  }
+
+  @override
+  String get riskProposalSip => 'या मिश्रणासह आवश्यक मासिक SIP';
+
+  @override
+  String riskProposalRange(String low, String high) {
+    return 'परतावा कमी असल्यास $low, जास्त असल्यास $high';
+  }
+
+  @override
+  String get riskProposalTalkFirst =>
+      'या उद्दिष्टासाठी काहीही खरेदी करण्यापूर्वी तुमचे सल्लागार तुमच्याशी बोलतील.';
 }

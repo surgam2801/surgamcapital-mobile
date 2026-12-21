@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_tokens.dart';
-import '../../../core/utils/formatters.dart';
 import '../domain/mutual_fund_scheme.dart';
+import '../../../core/utils/formatters.dart';
 
 class MutualFundSchemeCardSummary extends StatelessWidget {
   const MutualFundSchemeCardSummary({
@@ -18,58 +17,71 @@ class MutualFundSchemeCardSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final risk = scheme.sebiRiskLabel;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          scheme.schemeName,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: textTheme.labelLarge?.copyWith(
-            color: AppColors.primaryText,
-            height: 1.15,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: AppSpace.xs),
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Flexible(
+            Expanded(
               child: Text(
-                '${scheme.planLabel} · ${scheme.optionLabel}',
-                maxLines: 1,
+                scheme.schemeName,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: textTheme.labelSmall?.copyWith(
-                  color: AppColors.secondaryText,
-                  fontSize: 12,
-                  height: 1.2,
+                style: textTheme.labelLarge?.copyWith(
+                  color: AppColors.primaryText,
+                  height: 1.1,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
-            if (risk != null) ...[
-              const SizedBox(width: AppSpace.sm),
-              RiskChip(label: risk),
+            if (scheme.corePick) ...[
+              const SizedBox(width: 6),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceRaised,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 4,
+                  ),
+                  child: Text(
+                    'Core Pick',
+                    style: textTheme.labelSmall?.copyWith(
+                      color: AppColors.success,
+                      height: 1,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
             ],
           ],
         ),
+        const SizedBox(height: 3),
+        Text(
+          '${scheme.planLabel} · ${scheme.optionLabel} · ${scheme.riskLabel} risk',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: textTheme.labelSmall?.copyWith(
+            color: AppColors.secondaryText,
+            height: 1.1,
+          ),
+        ),
         const SizedBox(height: 6),
         SizedBox(
-          height: trailingMetricAction == null ? null : 48,
+          height: trailingMetricAction == null ? null : 44,
           child: Row(
             key: const ValueKey('scheme-card-metrics-row'),
             children: [
-              Expanded(flex: 4, child: _return('3Y')),
-              Expanded(flex: 4, child: _return('5Y')),
+              Expanded(flex: 4, child: _metric('3Y', _returnFor('3Y'))),
+              Expanded(flex: 4, child: _metric('5Y', _returnFor('5Y'))),
               Expanded(
                 flex: 5,
-                child: _metric(
-                  'Expense',
-                  scheme.expenseRatio == null
-                      ? '—'
-                      : '${scheme.expenseRatio!.toStringAsFixed(2)}%',
-                ),
+                child: _metric('Expense', _percentage(scheme.expenseRatio)),
               ),
               Expanded(
                 flex: 5,
@@ -88,35 +100,22 @@ class MutualFundSchemeCardSummary extends StatelessWidget {
     );
   }
 
-  Widget _return(String period) {
-    final value = scheme.returnFor(period);
-    return _metric(
-      period,
-      value == null ? '—' : formatSignedPct(value),
-      valueColor: value == null
-          ? AppColors.secondaryText
-          : value < 0
-          ? AppColors.loss
-          : AppColors.gain,
-    );
-  }
-
-  Widget _metric(String label, String value, {Color? valueColor}) => Text.rich(
+  Widget _metric(String label, String value) => Text.rich(
     TextSpan(
       children: [
         TextSpan(
           text: '$label ',
           style: TextStyle(
             color: AppColors.secondaryText,
-            fontSize: 12,
+            fontSize: 11,
             height: 1,
           ),
         ),
         TextSpan(
           text: value,
           style: TextStyle(
-            color: valueColor ?? AppColors.primaryText,
-            fontSize: 12,
+            color: AppColors.primaryText,
+            fontSize: 11,
             height: 1,
             fontWeight: FontWeight.w700,
           ),
@@ -127,38 +126,9 @@ class MutualFundSchemeCardSummary extends StatelessWidget {
     overflow: TextOverflow.ellipsis,
     softWrap: false,
   );
-}
 
-/// Small chip with SEBI riskometer wording, for example "Very high risk".
-class RiskChip extends StatelessWidget {
-  const RiskChip({required this.label, super.key});
+  String _returnFor(String period) => _percentage(scheme.returnFor(period));
 
-  /// SEBI wording without the word "risk", for example "Moderately high".
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: 'Riskometer: $label risk',
-    excludeSemantics: true,
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surfaceRaised,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        child: Text(
-          '$label risk',
-          maxLines: 1,
-          style: TextStyle(
-            color: AppColors.secondaryText,
-            fontSize: 12,
-            height: 1.1,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-    ),
-  );
+  String _percentage(double? value) =>
+      value == null ? '—' : '${value.toStringAsFixed(1)}%';
 }

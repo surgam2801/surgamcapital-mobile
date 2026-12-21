@@ -107,9 +107,6 @@ class AppLocalizationsMr extends AppLocalizations {
   String get family => 'कुटुंब';
 
   @override
-  String get currentValueSample => 'सध्याचे मूल्य · नमुना डेटा';
-
-  @override
   String get invested => 'गुंतवणूक';
 
   @override
@@ -119,17 +116,10 @@ class AppLocalizationsMr extends AppLocalizations {
   String get monthlySip => 'मासिक SIP';
 
   @override
-  String get xirrNote =>
-      '*XIRR हे उदाहरणादाखल गृहीत धरलेले आहे, प्रत्यक्ष गणना नाही.';
-
-  @override
   String get yourGoals => 'तुमची उद्दिष्टे';
 
   @override
   String get seeAll => 'सर्व पहा';
-
-  @override
-  String get assetMixSample => 'मालमत्ता मिश्रण (नमुना)';
 
   @override
   String get rebalanceSuggested => 'पुनर्संतुलनाचा सल्ला.';
@@ -155,9 +145,6 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get statusActive => 'सक्रिय';
-
-  @override
-  String get statusUpcoming => 'आगामी';
 
   @override
   String get sips => 'SIP';
@@ -186,13 +173,6 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get messageAdvisor => 'सल्लागाराला संदेश पाठवा';
-
-  @override
-  String get samplePortfolio => 'नमुना पोर्टफोलिओ';
-
-  @override
-  String get samplePortfolioNote =>
-      'काल्पनिक नोंदी आणि मूल्ये; कोणतीही खरी ऑर्डर दिली जात नाही.';
 
   @override
   String goalOnTrack(String year) {
@@ -327,4 +307,1022 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get themeRoseNote => 'गुलाबी आणि जांभळे रंग, हलकी ब्लश पार्श्वभूमी.';
+
+  @override
+  String get somethingWentWrong => 'काहीतरी चुकले. पुन्हा प्रयत्न करा.';
+
+  @override
+  String get retry => 'पुन्हा प्रयत्न करा';
+
+  @override
+  String get ok => 'ठीक आहे';
+
+  @override
+  String get cancel => 'रद्द करा';
+
+  @override
+  String get save => 'सेव्ह करा';
+
+  @override
+  String get edit => 'बदला';
+
+  @override
+  String get change => 'बदला';
+
+  @override
+  String get done => 'झाले';
+
+  @override
+  String get remove => 'काढून टाका';
+
+  @override
+  String get confirm => 'पुष्टी करा';
+
+  @override
+  String get none => 'नाही';
+
+  @override
+  String get amount => 'रक्कम';
+
+  @override
+  String get total => 'एकूण';
+
+  @override
+  String get value => 'मूल्य';
+
+  @override
+  String get returns => 'परतावा';
+
+  @override
+  String get filterAll => 'सर्व';
+
+  @override
+  String get nothingForFilter => 'या फिल्टरसाठी काहीही नाही.';
+
+  @override
+  String get previousPage => 'मागील पान';
+
+  @override
+  String get nextPage => 'पुढील पान';
+
+  @override
+  String get linkNotOpened => 'पान उघडता आले नाही. पुन्हा प्रयत्न करा.';
+
+  @override
+  String get confirmYourSip => 'तुमच्या SIP ची पुष्टी करा';
+
+  @override
+  String get confirmYourInvestment => 'तुमच्या गुंतवणुकीची पुष्टी करा';
+
+  @override
+  String get forGoal => 'उद्दिष्ट:';
+
+  @override
+  String get noGoal => 'उद्दिष्ट नाही';
+
+  @override
+  String get investFor => 'कशासाठी गुंतवणूक';
+
+  @override
+  String get monthlyTotal => 'मासिक एकूण';
+
+  @override
+  String get sipDate => 'SIP ची तारीख';
+
+  @override
+  String get debitedMonthly => 'दर महिन्याला वजा होईल';
+
+  @override
+  String dayOfMonth(String day) {
+    return 'महिन्याची $day';
+  }
+
+  @override
+  String get raiseSip => 'दरवर्षी SIP 10% वाढवा';
+
+  @override
+  String get raiseSipNote => 'तुमचे उत्पन्न आणि महागाईसोबत राहते';
+
+  @override
+  String get nominee => 'नॉमिनी';
+
+  @override
+  String get setUpMandate => 'मँडेट तयार करा';
+
+  @override
+  String get addBankAccount => 'बँक खाते जोडा';
+
+  @override
+  String get payWith => 'पेमेंटची पद्धत';
+
+  @override
+  String get needMandate => 'SIP साठी सक्रिय मँडेट आवश्यक आहे.';
+
+  @override
+  String get needBankAccount => 'पडताळलेले बँक खाते आवश्यक आहे.';
+
+  @override
+  String mandateTooLow(String amount) {
+    return 'या मँडेटची मर्यादा $amount आहे. दुसरे मँडेट निवडा किंवा रक्कम कमी करा.';
+  }
+
+  @override
+  String firstInstalmentNote(String amount, String date) {
+    return '$amount चा पहिला हप्ता $date रोजी वजा होईल. तुम्ही पोर्टफोलिओमधून कधीही थांबवू किंवा बंद करू शकता.';
+  }
+
+  @override
+  String lumpSumNote(String amount) {
+    return '$amount आता वजा होईल. पैसे फंड हाउसला पोहोचतील त्या दिवसाच्या NAV ने युनिट मिळतील.';
+  }
+
+  @override
+  String advisorServices(String name, String arn) {
+    return 'तुमचे सल्लागार $name ($arn) या खात्याला सेवा देतात.';
+  }
+
+  @override
+  String get confirmWithOtp => 'OTP ने पुष्टी करा';
+
+  @override
+  String get marketRisk =>
+      'Mutual fund investments are subject to market risks.';
+
+  @override
+  String get monthlyAmount => 'मासिक रक्कम';
+
+  @override
+  String minimumAmount(String amount) {
+    return 'किमान $amount';
+  }
+
+  @override
+  String get orderFailed => 'ऑर्डर पूर्ण होऊ शकली नाही.';
+
+  @override
+  String completePayment(String reference) {
+    return 'पेमेंट पूर्ण करा · $reference';
+  }
+
+  @override
+  String sipConfirmed(String reference) {
+    return 'SIP ची पुष्टी झाली · $reference';
+  }
+
+  @override
+  String orderPlaced(String reference) {
+    return 'ऑर्डर दिली · $reference';
+  }
+
+  @override
+  String get enterOtp => 'OTP टाका';
+
+  @override
+  String otpSentToConfirm(String destination) {
+    return 'या विनंतीच्या पुष्टीसाठी $destination वर पाठवला.';
+  }
+
+  @override
+  String get sixDigitOtp => 'सहा अंकी OTP';
+
+  @override
+  String get resendOtp => 'OTP पुन्हा पाठवा';
+
+  @override
+  String get holdingDetails => 'होल्डिंगचा तपशील';
+
+  @override
+  String get currentValue => 'सध्याचे मूल्य';
+
+  @override
+  String get units => 'युनिट';
+
+  @override
+  String get averageNav => 'सरासरी NAV';
+
+  @override
+  String get latestNav => 'नवीनतम NAV';
+
+  @override
+  String get folio => 'फोलिओ';
+
+  @override
+  String get planAndOption => 'प्लॅन · पर्याय';
+
+  @override
+  String get valueVsInvested => 'मूल्य विरुद्ध गुंतवणूक';
+
+  @override
+  String get noHistoryYet => 'पुरेसा इतिहास झाल्यावर चार्ट दिसेल.';
+
+  @override
+  String get investMore => 'आणखी गुंतवा';
+
+  @override
+  String get myHoldings => 'माझ्या होल्डिंग्ज';
+
+  @override
+  String get noHoldings =>
+      'अजून होल्डिंग नाही. पहिल्या गुंतवणुकीची युनिट मिळाल्यावर येथे दिसतील.';
+
+  @override
+  String get redeemFrom => 'कोणत्या फंडातून रिडीम करायचे';
+
+  @override
+  String get assetMix => 'मालमत्ता मिश्रण';
+
+  @override
+  String get exploreFunds => 'फंड शोधा';
+
+  @override
+  String navAsOf(String date) {
+    return '$date ची NAV';
+  }
+
+  @override
+  String get xirrUnavailable => 'XIRR साठी जास्त कालावधीचा इतिहास लागतो.';
+
+  @override
+  String get absoluteReturn => 'एकूण परतावा';
+
+  @override
+  String get switchReturn => 'XIRR आणि एकूण परतावा यांत बदला';
+
+  @override
+  String get mySips => 'माझ्या SIP';
+
+  @override
+  String get sipStatusActive => 'सक्रिय';
+
+  @override
+  String get sipStatusPaused => 'थांबवलेली';
+
+  @override
+  String get sipStatusStopped => 'बंद';
+
+  @override
+  String get noSips => 'अजून SIP नाही. कोणत्याही फंड पानावरून सुरू करा.';
+
+  @override
+  String get runningSips => 'चालू';
+
+  @override
+  String sipNext(String date) {
+    return 'पुढील $date';
+  }
+
+  @override
+  String sipPausedUntil(String date) {
+    return '$date पर्यंत थांबवली आहे';
+  }
+
+  @override
+  String instalmentsPaid(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count हप्ते भरले',
+      one: '1 हप्ता भरला',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orderHistory => 'ऑर्डरचा इतिहास';
+
+  @override
+  String get statusPending => 'प्रलंबित';
+
+  @override
+  String get statusProcessing => 'प्रक्रियेत';
+
+  @override
+  String get statusSuccessful => 'यशस्वी';
+
+  @override
+  String get statusFailed => 'अयशस्वी';
+
+  @override
+  String get noOrders => 'अजून ऑर्डर नाही.';
+
+  @override
+  String get transactionHistory => 'व्यवहारांचा इतिहास';
+
+  @override
+  String get noTransactions =>
+      'अजून व्यवहार नाहीत. युनिट मिळाल्यावर किंवा रिडीम झाल्यावर येथे दिसतील.';
+
+  @override
+  String get purchase => 'खरेदी';
+
+  @override
+  String get redemption => 'रिडेम्प्शन';
+
+  @override
+  String get switchIn => 'स्विच इन';
+
+  @override
+  String get switchOut => 'स्विच आउट';
+
+  @override
+  String get lumpSum => 'एकरकमी';
+
+  @override
+  String unitsCount(String units) {
+    return '$units युनिट';
+  }
+
+  @override
+  String get assetClass => 'मालमत्ता वर्ग';
+
+  @override
+  String get category => 'श्रेणी';
+
+  @override
+  String get fundHouse => 'फंड हाउस';
+
+  @override
+  String get fund => 'फंड';
+
+  @override
+  String get targetMix => 'लक्ष्य मिश्रण';
+
+  @override
+  String get orderType => 'प्रकार';
+
+  @override
+  String get orderedOn => 'ऑर्डरची तारीख';
+
+  @override
+  String get goal => 'उद्दिष्ट';
+
+  @override
+  String get firstDebit => 'पहिली वजावट';
+
+  @override
+  String get expectedPayout => 'पैसे मिळण्याची अपेक्षित तारीख';
+
+  @override
+  String get payment => 'पेमेंट';
+
+  @override
+  String get paymentReceived => 'मिळाले';
+
+  @override
+  String get payNow => 'आता पैसे भरा';
+
+  @override
+  String get approvePayment =>
+      'तुमच्या बँक किंवा UPI ॲपमध्ये पेमेंट विनंतीला मंजुरी द्या.';
+
+  @override
+  String get refreshStatus => 'स्थिती रिफ्रेश करा';
+
+  @override
+  String redeemAmountError(String max) {
+    return '$max पर्यंतची रक्कम टाका';
+  }
+
+  @override
+  String get redeemAll => 'सर्व रिडीम करा';
+
+  @override
+  String get redeemNote =>
+      'पैसे तुमच्या पडताळलेल्या बँक खात्यात जातात. एक्झिट लोड आणि कर लागू होऊ शकतो.';
+
+  @override
+  String get stopSipTitle => 'ही SIP बंद करायची?';
+
+  @override
+  String get stopSipNote =>
+      'यापुढे हप्ते वजा होणार नाहीत. तुमची सध्याची युनिट गुंतवलेली राहतील.';
+
+  @override
+  String get stopSip => 'SIP बंद करा';
+
+  @override
+  String get started => 'सुरू झाली';
+
+  @override
+  String get nextInstalment => 'पुढील हप्ता';
+
+  @override
+  String get startsAgain => 'पुन्हा सुरू होईल';
+
+  @override
+  String get yearlyStepUp => 'वार्षिक वाढ';
+
+  @override
+  String get paidSoFar => 'भरलेले हप्ते';
+
+  @override
+  String get mandate => 'मँडेट';
+
+  @override
+  String get pauseSip => 'SIP थांबवा';
+
+  @override
+  String get resumeSip => 'SIP पुन्हा सुरू करा';
+
+  @override
+  String get skipHowMany => 'किती हप्ते वगळायचे?';
+
+  @override
+  String get taxReports => 'कर अहवाल';
+
+  @override
+  String get capitalGains => 'भांडवली नफा';
+
+  @override
+  String get transactionStatement => 'व्यवहार विवरण';
+
+  @override
+  String get financialYear => 'आर्थिक वर्ष';
+
+  @override
+  String get downloadReport => 'अहवाल डाउनलोड करा';
+
+  @override
+  String get bankChecking => 'तपासणी सुरू';
+
+  @override
+  String get bankVerified => 'पडताळलेले';
+
+  @override
+  String get bankNotVerified => 'पडताळलेले नाही';
+
+  @override
+  String get bankNameMismatch => 'नाव जुळत नाही';
+
+  @override
+  String get bankAccounts => 'बँक खाती';
+
+  @override
+  String get bankAccountsIntro =>
+      'गुंतवणूक आणि रिडेम्प्शनचे पैसे तुमच्या स्वतःच्या नावाच्या खात्यातूनच होतात.';
+
+  @override
+  String get noBankAccounts => 'अजून बँक खाते जोडलेले नाही.';
+
+  @override
+  String get primaryAccount => 'मुख्य';
+
+  @override
+  String get accountSavings => 'बचत';
+
+  @override
+  String get accountCurrent => 'चालू';
+
+  @override
+  String get bankFailedNote =>
+      'बँक हे खाते पडताळू शकली नाही. क्रमांक आणि IFSC तपासून पुन्हा जोडा.';
+
+  @override
+  String get bankMismatchNote =>
+      'या खात्यावरील नाव तुमच्या KYC नावाशी जुळत नाही. स्वतःच्या नावाचे खाते वापरा.';
+
+  @override
+  String get accountNumber => 'खाते क्रमांक';
+
+  @override
+  String get accountNumberError => 'योग्य खाते क्रमांक टाका';
+
+  @override
+  String get confirmAccountNumber => 'खाते क्रमांक पुन्हा टाका';
+
+  @override
+  String get accountNumberMismatch => 'खाते क्रमांक जुळत नाहीत';
+
+  @override
+  String get ifscError => 'योग्य IFSC टाका, जसे HDFC0001234';
+
+  @override
+  String get accountType => 'खात्याचा प्रकार';
+
+  @override
+  String get bankCheckNote =>
+      'खाते तुमच्या नावावर असल्याची आम्ही बँकेकडून खात्री करतो.';
+
+  @override
+  String get verifyAccount => 'खाते पडताळा';
+
+  @override
+  String get mandates => 'मँडेट';
+
+  @override
+  String get mandatesIntro =>
+      'मँडेटमुळे तुमची बँक तुम्ही ठरवलेल्या मर्यादेपर्यंत SIP चे हप्ते आपोआप भरते.';
+
+  @override
+  String get noMandates => 'अजून मँडेट तयार केलेले नाही.';
+
+  @override
+  String get mandateRejected => 'नाकारले';
+
+  @override
+  String get mandateCancelled => 'रद्द';
+
+  @override
+  String get tapToApprove => 'बँकेकडून मंजुरीसाठी टॅप करा';
+
+  @override
+  String mandateLimit(String amount) {
+    return 'दरमहा $amount पर्यंत';
+  }
+
+  @override
+  String get mandateNeedsBank => 'आधी पडताळलेले बँक खाते जोडा.';
+
+  @override
+  String mandateAmountError(String min, String max) {
+    return '$min ते $max दरम्यान रक्कम टाका';
+  }
+
+  @override
+  String get upiAutopayNote => 'तुमच्या UPI ॲपमध्ये एकदा मंजुरी द्या.';
+
+  @override
+  String get enachNote =>
+      'नेट बँकिंग किंवा डेबिट कार्डने मंजुरी द्या. यात मर्यादा जास्त असते.';
+
+  @override
+  String get bankAccount => 'बँक खाते';
+
+  @override
+  String get monthlyLimit => 'मासिक मर्यादा';
+
+  @override
+  String get monthlyLimitNote =>
+      'बँक एका महिन्यात जास्तीत जास्त इतके वजा करू शकते. फक्त तुमची SIP रक्कम वजा होते.';
+
+  @override
+  String get nominees => 'नॉमिनी';
+
+  @override
+  String get nomineesIntro =>
+      'तुम्हाला काही झाल्यास नॉमिनी तुमच्या गुंतवणुकीवर दावा करू शकतो.';
+
+  @override
+  String get nomineeRequired =>
+      'नॉमिनी जोडा, किंवा कोणालाही नॉमिनी न करण्याचा पर्याय निवडा.';
+
+  @override
+  String nomineeShareTotal(String total) {
+    return 'हिस्से मिळून 100% व्हायला हवेत. सध्या एकूण $total% आहे.';
+  }
+
+  @override
+  String get nomineesSaved => 'नॉमिनी सेव्ह झाले.';
+
+  @override
+  String get noNominees => 'अजून नॉमिनी जोडलेला नाही.';
+
+  @override
+  String guardianIs(String name) {
+    return 'पालक: $name';
+  }
+
+  @override
+  String get addNominee => 'नॉमिनी जोडा';
+
+  @override
+  String get nomineeOptOut => 'मला कोणालाही नॉमिनी करायचे नाही';
+
+  @override
+  String get nomineeOptOutNote =>
+      'तुमच्या कुटुंबाला गुंतवणुकीवर दावा करण्यासाठी न्यायालयाची कागदपत्रे लागू शकतात.';
+
+  @override
+  String get relationSpouse => 'पती/पत्नी';
+
+  @override
+  String get relationFather => 'वडील';
+
+  @override
+  String get relationMother => 'आई';
+
+  @override
+  String get relationSon => 'मुलगा';
+
+  @override
+  String get relationDaughter => 'मुलगी';
+
+  @override
+  String get relationBrother => 'भाऊ';
+
+  @override
+  String get relationSister => 'बहीण';
+
+  @override
+  String get relationOther => 'इतर';
+
+  @override
+  String get fullName => 'पूर्ण नाव';
+
+  @override
+  String get nomineeNameError => 'नॉमिनीचे पूर्ण नाव टाका';
+
+  @override
+  String get relationship => 'नाते';
+
+  @override
+  String get relationshipError => 'नाते निवडा';
+
+  @override
+  String get dateOfBirth => 'जन्मतारीख';
+
+  @override
+  String get dateOfBirthError => 'जन्मतारीख निवडा';
+
+  @override
+  String get guardianName => 'पालकाचे नाव';
+
+  @override
+  String get guardianError => '18 वर्षांखालील नॉमिनीसाठी पालक आवश्यक आहे';
+
+  @override
+  String get share => 'हिस्सा';
+
+  @override
+  String get shareError => '1 ते 100 दरम्यान हिस्सा टाका';
+
+  @override
+  String get goalPlanEmpty =>
+      'तुमच्या सल्लागारांनी अजून या उद्दिष्टाची योजना ठरवलेली नाही. योजना तयार झाल्यावर तुम्ही येथे गुंतवणूक करू शकाल.';
+
+  @override
+  String welcomeName(String name) {
+    return 'स्वागत आहे, $name';
+  }
+
+  @override
+  String get bankAccountsLinkNote => 'गुंतवणूक आणि रिडेम्प्शनसाठीची खाती';
+
+  @override
+  String get mandatesLinkNote => 'तुमच्या SIP साठी स्वयंचलित पेमेंट';
+
+  @override
+  String get nomineesLinkNote => 'तुमच्या गुंतवणुकीवर कोण दावा करू शकते';
+
+  @override
+  String get advisorChatTitle => 'सल्लागाराशी चॅट';
+
+  @override
+  String get advisorChatEmpty =>
+      'अजून संदेश नाहीत. खाली तुमच्या सल्लागाराला लिहा; उत्तरे येथे दिसतील.';
+
+  @override
+  String get advisorChatHint => 'संदेश लिहा';
+
+  @override
+  String get sendMessage => 'पाठवा';
+
+  @override
+  String get noArticles => 'अजून लेख नाहीत.';
+
+  @override
+  String get articleNotFound => 'हा लेख सापडला नाही.';
+
+  @override
+  String get pageEmpty => 'या पानावर अजून मजकूर नाही.';
+
+  @override
+  String get riskProfile => 'क्लायंट रिस्क प्रोफाइल';
+
+  @override
+  String get riskProfileLinkNote =>
+      'तुमच्यासाठी किती जोखीम योग्य आहे, आणि प्रत्येक ध्येयासाठी मॉडेल पोर्टफोलिओ';
+
+  @override
+  String get riskProfileIntro =>
+      'तुमची आर्थिक स्थिती आणि तोट्याबद्दल तुम्हाला काय वाटते यावर या प्रश्नांची उत्तरे द्या. कोणतेही उत्तर बरोबर किंवा चूक नाही.';
+
+  @override
+  String get riskCapacitySection => 'तुमची आर्थिक स्थिती';
+
+  @override
+  String get riskToleranceSection => 'जोखमीबाबत तुमची सहजता';
+
+  @override
+  String get riskAnswerRequired => 'एक उत्तर निवडा';
+
+  @override
+  String get riskAnswerAll =>
+      'तुमचे प्रोफाइल पाहण्यासाठी प्रत्येक प्रश्नाचे उत्तर द्या.';
+
+  @override
+  String get riskSeeProfile => 'माझे प्रोफाइल पहा';
+
+  @override
+  String get riskRetake => 'पुन्हा उत्तरे द्या';
+
+  @override
+  String get riskKeepProfile => 'सध्याचे प्रोफाइल ठेवा';
+
+  @override
+  String get riskResult => 'तुमचे रिस्क प्रोफाइल';
+
+  @override
+  String get riskResultNote => 'हे खालील दोन निकालांपैकी कमी असलेले आहे.';
+
+  @override
+  String get riskCapacity => 'जोखीम क्षमता';
+
+  @override
+  String get riskCapacityNote => 'तुमची आर्थिक स्थिती सहन करू शकेल असा तोटा';
+
+  @override
+  String get riskTolerance => 'जोखीम सहनशीलता';
+
+  @override
+  String get riskToleranceNote => 'तुम्हाला सहज वाटेल इतका तोटा';
+
+  @override
+  String get riskValidUntil => 'कधीपर्यंत वैध';
+
+  @override
+  String get riskExpired =>
+      'या प्रोफाइलची मुदत संपली आहे. ते अपडेट करण्यासाठी प्रश्नांची उत्तरे पुन्हा द्या.';
+
+  @override
+  String get riskConservative => 'कंझर्व्हेटिव्ह';
+
+  @override
+  String get riskModerate => 'मॉडरेट';
+
+  @override
+  String get riskModeratelyAggressive => 'मॉडरेटली अ‍ॅग्रेसिव्ह';
+
+  @override
+  String get riskAggressive => 'अ‍ॅग्रेसिव्ह';
+
+  @override
+  String get riskModelPortfolios => 'प्रत्येक ध्येयासाठी मॉडेल पोर्टफोलिओ';
+
+  @override
+  String get riskModelPortfoliosNote =>
+      'तुमचे जोखीम प्रोफाइल आणि प्रत्येक उद्दिष्टापर्यंत उरलेली वर्षे यांवर आधारित.';
+
+  @override
+  String get riskNoGoals =>
+      'कोणता मॉडेल पोर्टफोलिओ योग्य आहे हे पाहण्यासाठी ध्येय जोडा.';
+
+  @override
+  String get riskPortfolioShortTerm => 'शॉर्ट-टर्म गोल';
+
+  @override
+  String get riskPortfolioRetiree => 'रिटायरी';
+
+  @override
+  String get riskPortfolioGrowthLite => 'ग्रोथ-लाइट';
+
+  @override
+  String get riskPortfolioGrowth => 'ग्रोथ';
+
+  @override
+  String riskYearsLeft(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years वर्षे बाकी',
+      one: '1 वर्ष बाकी',
+      zero: 'वेळ आली आहे',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get riskApprovalNote =>
+      'उद्दिष्टावर टॅप करून त्याचे सुचवलेले मिश्रण पाहा. तुमचे सल्लागार ही प्रोफाइल मंजूर करतात आणि Surgam च्या मंजूर यादीतून फंड निवडतात.';
+
+  @override
+  String get aboutYou => 'तुमच्याबद्दल';
+
+  @override
+  String get aboutYouLinkNote =>
+      'तुमच्या गुंतवणूक खात्यासाठी व्यवसाय, उत्पन्न आणि पत्ता';
+
+  @override
+  String get aboutYouIntro =>
+      'गुंतवणूक खाते उघडण्यासाठी फंड हाऊस आणि एक्स्चेंजला ही माहिती लागते. ती खासगी राहते.';
+
+  @override
+  String get occupationLabel => 'व्यवसाय';
+
+  @override
+  String get yearlyIncome => 'वार्षिक उत्पन्न';
+
+  @override
+  String get sourceOfWealth => 'संपत्तीचा स्रोत';
+
+  @override
+  String get pepQuestion =>
+      'तुम्ही किंवा जवळचे नातेवाईक राजकीयदृष्ट्या प्रभावशाली व्यक्ती आहात का?';
+
+  @override
+  String get birthPlace => 'जन्मस्थान';
+
+  @override
+  String get addressLine1 => 'पत्ता ओळ 1';
+
+  @override
+  String get addressLine2 => 'पत्ता ओळ 2 (ऐच्छिक)';
+
+  @override
+  String get addressLine3 => 'पत्ता ओळ 3 (ऐच्छिक)';
+
+  @override
+  String get cityLabel => 'शहर';
+
+  @override
+  String get stateLabel => 'राज्य';
+
+  @override
+  String get pincodeLabel => 'पिन कोड';
+
+  @override
+  String get ckycOptional => 'CKYC क्रमांक (ऐच्छिक)';
+
+  @override
+  String get bornInIndiaDeclaration => 'माझा जन्म भारतात झाला आहे';
+
+  @override
+  String get taxIndiaDeclaration => 'मी फक्त भारतात कर भरतो/भरते';
+
+  @override
+  String get fatcaDeclaration => 'मी पुष्टी करतो/करते की ही माहिती बरोबर आहे';
+
+  @override
+  String get aboutYouSaved => 'तुमची माहिती जतन झाली.';
+
+  @override
+  String get chooseAnOption => 'एक पर्याय निवडा';
+
+  @override
+  String get addressError => 'तुमचा पत्ता लिहा (फक्त अक्षरे आणि अंक, कमाल 40).';
+
+  @override
+  String get pincodeError => 'योग्य 6 अंकी पिन कोड लिहा.';
+
+  @override
+  String get ckycError => 'CKYC क्रमांक 14 अंकी असतो.';
+
+  @override
+  String get declarationNeeded => 'पुढे जाण्यासाठी हे निवडा.';
+
+  @override
+  String get saveDetails => 'माहिती जतन करा';
+
+  @override
+  String get nomineePan => 'नामनिर्देशित व्यक्तीचा PAN (ऐच्छिक)';
+
+  @override
+  String get nomineePanError => 'योग्य PAN लिहा, उदा. ABCDE1234F.';
+
+  @override
+  String nomineePanOnFile(String pan) {
+    return 'PAN नोंदवलेला आहे: $pan. ठेवण्यासाठी रिकामे सोडा.';
+  }
+
+  @override
+  String get aboutYouNeededToInvest =>
+      'गुंतवणूक करण्यापूर्वी तुमच्याबद्दल थोडी माहिती द्या. यास एक मिनिट लागतो.';
+
+  @override
+  String get completeAboutYou => 'तुमच्याबद्दलची माहिती पूर्ण करा';
+
+  @override
+  String get confirmWithFundHouse => 'फंड हाऊसकडे पुष्टी करा';
+
+  @override
+  String get signedOutOnDevice => 'तुम्ही या डिव्हाइसवर साइन आउट झाला आहात.';
+
+  @override
+  String get investorHome => 'गुंतवणूकदार होम';
+
+  @override
+  String get signingOut => 'साइन आउट होत आहे…';
+
+  @override
+  String get signOut => 'साइन आउट';
+
+  @override
+  String get investorWorkspace => 'गुंतवणूकदार कार्यक्षेत्र';
+
+  @override
+  String get welcomeInvestorHome => 'तुमच्या गुंतवणूकदार होममध्ये स्वागत आहे';
+
+  @override
+  String get investorHomeSubtitle =>
+      'ऑनबोर्डिंग पुढे सुरू ठेवण्यासाठी, स्कीम पाहण्यासाठी आणि तुमचे संशोधन पुन्हा पाहण्यासाठी एक स्पष्ट जागा.';
+
+  @override
+  String get explorePlatform => 'तुमचे प्लॅटफॉर्म पाहा';
+
+  @override
+  String get explorePlatformNote =>
+      'तुमची माहिती सांभाळा, फंडांचा अभ्यास करा आणि मूलभूत गोष्टी शिका.';
+
+  @override
+  String get yourWatchlist => 'तुमची वॉचलिस्ट';
+
+  @override
+  String get yourWatchlistNote => 'संशोधनासाठी जतन केलेल्या स्कीमकडे परत जा.';
+
+  @override
+  String get planAnInvestment => 'गुंतवणुकीचे नियोजन करा';
+
+  @override
+  String get planAnInvestmentNote =>
+      'ध्येय आणि SIP अंदाज पाहण्यासाठी मोफत कॅल्क्युलेटर वापरा.';
+
+  @override
+  String get learnTheBasics => 'मूलभूत गोष्टी शिका';
+
+  @override
+  String get learnTheBasicsNote => 'सोप्या भाषेतील माहितीतून तुमची समज वाढवा.';
+
+  @override
+  String get researchDisclaimer =>
+      'संशोधन माहिती हा वैयक्तिक गुंतवणूक सल्ला नाही. KYC आणि खाते सुरू करण्यासाठी अधिकृत पडताळणी आवश्यक आहे.';
+
+  @override
+  String get yourKyc => 'तुमचे KYC';
+
+  @override
+  String get startKyc => 'KYC सुरू करा';
+
+  @override
+  String get viewKycStatus => 'KYC स्थिती पाहा';
+
+  @override
+  String get viewKycDetails => 'KYC तपशील पाहा';
+
+  @override
+  String get continueKyc => 'KYC पुढे सुरू ठेवा';
+
+  @override
+  String get placeOfBirthError =>
+      'तुमचे जन्मस्थान लिहा (फक्त अक्षरे आणि अंक, जास्तीत जास्त 40).';
+
+  @override
+  String get cityError =>
+      'तुमचे शहर लिहा (फक्त अक्षरे आणि अंक, जास्तीत जास्त 35).';
+
+  @override
+  String refundPending(String amount) {
+    return 'हे फंड खरेदी झाले नाहीत, त्यामुळे तुम्ही भरलेले $amount ज्या बँक खात्यातून आले त्याच खात्यात परत जातील. ते न आल्यास तुमच्या सल्लागाराशी संपर्क साधा.';
+  }
+
+  @override
+  String get riskComposureSection => 'बाजार घसरल्यावर तुम्ही काय करता';
+
+  @override
+  String get riskComposureSectionNote =>
+      'तुम्ही आधी जे केले ते तुमच्या अपेक्षेपेक्षा जास्त महत्त्वाचे आहे.';
+
+  @override
+  String get riskComposure => 'बाजार घसरणीतील वर्तन';
+
+  @override
+  String get riskComposureNote =>
+      'किमती घसरल्यावर तुम्ही काय केले, किंवा काय कराल';
+
+  @override
+  String get riskComposurePassed => 'स्थिर राहिलात';
+
+  @override
+  String get riskComposureNotPassed => 'विकले किंवा थांबवले';
+
+  @override
+  String get riskComposureUntested => 'अजून तपासले नाही';
+
+  @override
+  String get riskSayDoGap =>
+      'तुमची उत्तरे सांगतात की घसरणीत तुम्ही टिकून राहाल, पण मागील घसरणीत तुम्ही विकले किंवा थांबवले. आम्ही तुमची प्रोफाइल एक पाऊल अधिक सावध ठेवली आहे, आणि गुंतवणुकीपूर्वी तुमचे सल्लागार तुमच्याशी बोलतील.';
+
+  @override
+  String get riskUntested =>
+      'तुम्ही अजून मोठ्या घसरणीत गुंतवणूक केलेली नाही, त्यामुळे दीर्घ उद्दिष्टे Growth-lite ने सुरू होतात. 12 महिन्यांच्या SIP नंतर आम्ही पुन्हा पाहू.';
+
+  @override
+  String get riskProposalNeedsProfile =>
+      'या उद्दिष्टाचे मिश्रण पाहण्यासाठी जोखमीच्या प्रश्नांची उत्तरे द्या.';
+
+  @override
+  String riskProposalPortfolio(String portfolio, String pct) {
+    return '$portfolio पोर्टफोलिओ, वार्षिक सुमारे $pct% अपेक्षित';
+  }
+
+  @override
+  String get riskProposalSip => 'या मिश्रणासह आवश्यक मासिक SIP';
+
+  @override
+  String riskProposalRange(String low, String high) {
+    return 'परतावा कमी असल्यास $low, जास्त असल्यास $high';
+  }
+
+  @override
+  String get riskProposalTalkFirst =>
+      'या उद्दिष्टासाठी काहीही खरेदी करण्यापूर्वी तुमचे सल्लागार तुमच्याशी बोलतील.';
 }

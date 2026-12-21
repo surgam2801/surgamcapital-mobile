@@ -73,6 +73,7 @@ class MutualFundScheme {
     this.financialStatsAreMock = false,
     this.advisorNote,
     this.advisorServiceShare,
+    this.corePick = false,
   });
 
   final String id;
@@ -116,9 +117,13 @@ class MutualFundScheme {
   /// Share of the expense ratio paid to the advisor, as disclosed.
   final String? advisorServiceShare;
 
+  /// Whether the advisor marked this fund as a "Core Pick".
+  final bool corePick;
+
   String get planLabel => switch (planType.toUpperCase()) {
     'DIRECT' => 'Direct plan',
     'REGULAR' => 'Regular plan',
+    'UNKNOWN' => '—',
     _ => _titleCase(planType),
   };
 
@@ -183,12 +188,12 @@ class MutualFundScheme {
       isinDivPayoutOrGrowth: json['isinDivPayoutOrGrowth'] as String?,
       isinDivReinvestment: json['isinDivReinvestment'] as String?,
       schemeName: json['schemeName'] as String? ?? 'Scheme',
-      amcName: json['amcName'] as String? ?? 'AMC unavailable',
+      amcName: json['amcName'] as String? ?? '—',
       category: json['category'] as String? ?? 'Other',
       categoryCode: json['categoryCode'] as String? ?? '',
       assetClass: json['assetClass'] as String? ?? 'Other',
       subCategory: json['subCategory'] as String?,
-      planType: json['planType'] as String? ?? 'REGULAR',
+      planType: json['planType'] as String? ?? 'UNKNOWN',
       optionType: json['optionType'] as String? ?? 'UNKNOWN',
       riskometer: json['riskometer'] as String?,
       schemeStatus: json['schemeStatus'] as String? ?? 'UNKNOWN',
@@ -215,6 +220,7 @@ class MutualFundScheme {
       sourceUpdatedAt: json['sourceUpdatedAt'] as String?,
       advisorNote: json['advisorNote'] as String?,
       advisorServiceShare: json['advisorServiceShare'] as String?,
+      corePick: json['corePick'] as bool? ?? false,
       performance: (json['performance'] as List<dynamic>? ?? const [])
           .whereType<Map<String, dynamic>>()
           .map(PerformanceMetric.fromJson)

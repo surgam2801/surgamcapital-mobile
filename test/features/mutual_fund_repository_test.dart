@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:surgam_capital/features/mutual_funds/data/amfi_sample_mutual_fund_repository.dart';
+import 'package:surgam_capital/features/mutual_funds/data/api_mutual_fund_repository.dart';
 import 'package:surgam_capital/features/mutual_funds/data/mutual_fund_providers.dart';
 import 'package:surgam_capital/features/mutual_funds/domain/amfi_scheme_classification.dart';
 import 'package:surgam_capital/features/mutual_funds/domain/fund_browse_categories.dart';
@@ -9,14 +10,14 @@ import 'package:surgam_capital/features/mutual_funds/domain/mutual_fund_scheme.d
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('Explore uses the bundled AMFI snapshot by default', () {
+  test('Explore uses the API by default', () {
     final container = ProviderContainer();
     addTearDown(container.dispose);
 
-    expect(isAmfiSampleMode, isTrue);
+    expect(isAmfiSampleMode, isFalse);
     expect(
       container.read(mutualFundRepositoryProvider),
-      isA<AmfiSampleMutualFundRepository>(),
+      isA<ApiMutualFundRepository>(),
     );
   });
 

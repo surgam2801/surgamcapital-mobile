@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../features/profile/data/profile_repository.dart';
 import 'app_colors.dart';
 
 /// App themes an investor can pick in Profile → Appearance.
@@ -18,7 +21,8 @@ final themeProvider = NotifierProvider<ThemeController, AppThemeChoice>(
   ThemeController.new,
 );
 
-/// Remembers the theme choice on the device.
+/// Remembers the theme choice on the device, and on the investor's account
+/// when signed in.
 class ThemeController extends Notifier<AppThemeChoice> {
   static const _key = 'app_theme';
 
@@ -41,6 +45,7 @@ class ThemeController extends Notifier<AppThemeChoice> {
 
   Future<void> select(AppThemeChoice choice) async {
     state = choice;
+    unawaited(sharePreferences(ref, theme: choice.name));
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_key, choice.name);

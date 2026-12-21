@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/app_async_view.dart';
 import '../../../core/widgets/app_financial_widgets.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../../invest/data/invest_repository.dart';
@@ -13,55 +14,42 @@ import '../data/goal_repository.dart';
 import '../domain/investment_goal.dart';
 
 /// How a goal is doing and the funds behind it. Only a goal that needs
-/// action (behind plan, or SIP not started) offers to invest.
-class GoalDetailScreen extends ConsumerStatefulWidget {
+/// action (behind plan, or SIP not started) and has a plan offers to invest.
+class GoalDetailScreen extends ConsumerWidget {
   const GoalDetailScreen({super.key, required this.goalId});
 
   final String goalId;
 
   @override
-  ConsumerState<GoalDetailScreen> createState() => _GoalDetailScreenState();
-}
-
-class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
-  /// The goal's fund plan, fetched once and again only on retry.
-  late Future<List<InvestLine>> _plan = _loadPlan();
-
-  Future<List<InvestLine>> _loadPlan() =>
-      ref.read(investRepositoryProvider).goalPlan(widget.goalId);
-
-  @override
-  void didUpdateWidget(covariant GoalDetailScreen oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.goalId != widget.goalId) _plan = _loadPlan();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final goals = ref.watch(goalsProvider);
-    final goal = goals.value
-        ?.where((goal) => goal.id == widget.goalId)
-        .firstOrNull;
+    final goal = goals.value?.where((goal) => goal.id == goalId).firstOrNull;
+    final plan = ref.watch(goalPlanProvider(goalId));
+    final lines = plan.value ?? const <InvestLine>[];
     return Scaffold(
       appBar: AppBar(title: Text(goal?.name ?? 'Goal')),
       body: AppAdaptiveBody(
-        contentMaxWidth: 720,
         selectedTab: AppTab.portfolio,
-        bottomAction: goal == null || goal.onTrack
+        bottomAction: goal == null || goal.onTrack || lines.isEmpty
             ? null
-            : _investBar(context, goal),
-        child: goal == null
-            ? Center(
-                child: goals.isLoading
-                    ? const CircularProgressIndicator()
-                    : Text(context.l10n.goalNotFound),
-              )
-            : _details(context, goal),
+            : _investBar(context, ref, goal, lines),
+        child: AppAsyncView(
+          value: goals,
+          onRetry: () => ref.invalidate(goalsProvider),
+          builder: (_) => goal == null
+              ? AppMessageState(message: context.l10n.goalNotFound)
+              : _details(context, ref, goal, plan),
+        ),
       ),
     );
   }
 
-  Widget _details(BuildContext context, InvestmentGoal goal) {
+  Widget _details(
+    BuildContext context,
+    WidgetRef ref,
+    InvestmentGoal goal,
+    AsyncValue<List<InvestLine>> plan,
+  ) {
     final l10n = context.l10n;
     final started = goal.monthlySip > 0;
     final (status, tone) = !started
@@ -130,85 +118,54 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
         ]),
         const SizedBox(height: 16),
         AppSectionHeading(title: l10n.goalFunds),
-        FutureBuilder<List<InvestLine>>(
-          future: _plan,
-          builder: (context, snapshot) => switch (snapshot) {
-            AsyncSnapshot(connectionState: ConnectionState.waiting) =>
-              const Padding(
-                padding: EdgeInsets.all(24),
-                child: Center(child: CircularProgressIndicator.adaptive()),
-              ),
-            AsyncSnapshot(hasError: true) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      "We couldn't load this goal's funds.",
-                      style: TextStyle(color: AppColors.secondaryText),
+        AppAsyncView(
+          value: plan,
+          onRetry: () => ref.invalidate(goalPlanProvider(goal.id)),
+          builder: (lines) => lines.isEmpty
+              ? AppMessageState(message: l10n.goalPlanEmpty)
+              : AppRecordCard([
+                  for (final line in lines)
+                    AppRecordRow(
+                      title: line.schemeName,
+                      subtitle: l10n.goalShareOfSip(
+                        line.assetClass,
+                        (line.share * 100).round(),
+                      ),
+                      amount: started
+                          ? l10n.perMonth(
+                              formatInr(goal.monthlySip * line.share),
+                            )
+                          : '—',
                     ),
-                  ),
-                  TextButton(
-                    onPressed: () => setState(() => _plan = _loadPlan()),
-                    child: const Text('Try again'),
-                  ),
-                ],
-              ),
-            ),
-            _ => AppRecordCard([
-              for (final line in snapshot.data ?? const <InvestLine>[])
-                AppRecordRow(
-                  title: line.schemeName,
-                  subtitle: l10n.goalShareOfSip(
-                    line.assetClass,
-                    (line.share * 100).round(),
-                  ),
-                  amount: started
-                      ? l10n.perMonth(formatInr(goal.monthlySip * line.share))
-                      : '—',
-                ),
-            ]),
-          },
+                ]),
         ),
       ],
     );
   }
 
-  /// Shown only when the goal needs more money each month.
-  Widget _investBar(BuildContext context, InvestmentGoal goal) => SafeArea(
+  /// Shown only when the goal needs more money each month and the advisor
+  /// has set the funds for it.
+  Widget _investBar(
+    BuildContext context,
+    WidgetRef ref,
+    InvestmentGoal goal,
+    List<InvestLine> lines,
+  ) => SafeArea(
     top: false,
     child: Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: ElevatedButton(
         key: const ValueKey('goal-invest'),
-        onPressed: () async {
-          final List<InvestLine> lines;
-          try {
-            lines = await _plan;
-          } catch (_) {
-            if (!context.mounted) return;
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text(
-                  "We couldn't load this goal's funds. Please try again.",
-                ),
-              ),
-            );
-            setState(() => _plan = _loadPlan());
-            return;
-          }
-          if (!context.mounted) return;
-          await startInvesting(
-            context,
-            ref,
-            InvestRequest(
-              mode: InvestMode.sip,
-              lines: lines,
-              amount: goal.monthlyShortfall,
-              goalId: goal.id,
-            ),
-          );
-        },
+        onPressed: () => startInvesting(
+          context,
+          ref,
+          InvestRequest(
+            mode: InvestMode.sip,
+            lines: lines,
+            amount: goal.monthlyShortfall,
+            goalId: goal.id,
+          ),
+        ),
         child: Text(
           goal.monthlySip > 0
               ? context.l10n.goalAddToStayOnTrack(

@@ -46,7 +46,8 @@ class _NomineeEditor extends ConsumerStatefulWidget {
 }
 
 class _NomineeEditorState extends ConsumerState<_NomineeEditor> {
-  static const _maxNominees = 10;
+  // The most a mutual fund folio takes, and the most the API and its database accept.
+  static const _maxNominees = 3;
 
   late bool _optOut = widget.saved.optedOut;
   late final List<Nominee> _nominees = [...widget.saved.nominees];

@@ -227,7 +227,7 @@ class ApiProfileRepository implements ProfileRepository {
                   {
                     'fullName': nominee.fullName,
                     'relationship': nominee.relationship,
-                    'dateOfBirth': formatDate(nominee.dateOfBirth),
+                    'dateOfBirth': formatIsoDate(nominee.dateOfBirth),
                     'sharePct': nominee.sharePct,
                     'guardianName': ?nominee.guardianName,
                     'pan': ?nominee.pan,
